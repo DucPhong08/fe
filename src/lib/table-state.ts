@@ -1,3 +1,5 @@
+import { createTranslator } from 'next-intl';
+import table from '@/i18n/messages/vi/table.json';
 import type { SortOrder } from '@/types/api';
 
 export interface TableQueryState {
@@ -281,11 +283,18 @@ export function getPageSelectionState(
   };
 }
 
-export function selectionText(total: number, onPage?: number): string {
+export function selectionText(
+  total: number,
+  onPage?: number,
+  t = createTranslator({
+    locale: 'vi',
+    messages: { table },
+    namespace: 'table',
+  }),
+): string {
   const safeTotal = Math.max(0, Math.trunc(total));
-  if (onPage === undefined) return `Đã chọn ${safeTotal} dòng`;
+  if (onPage === undefined) return t('selected', { total: safeTotal });
   const safeOnPage = Math.min(Math.max(0, Math.trunc(onPage)), safeTotal);
-  if (safeOnPage === safeTotal)
-    return `Đã chọn ${safeTotal} dòng trên trang này`;
-  return `Đã chọn ${safeTotal} dòng (${safeOnPage} trên trang này)`;
+  if (safeOnPage === safeTotal) return t('onPage', { total: safeTotal });
+  return t('acrossPages', { total: safeTotal, current: safeOnPage });
 }

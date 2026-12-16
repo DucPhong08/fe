@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from '@/hooks/use-theme';
@@ -9,11 +10,11 @@ export interface ThemeControlsProps {
 }
 
 export function ThemeControls({ className }: ThemeControlsProps) {
+  const t = useTranslations();
+
   const { isDark, mounted, toggleTheme } = useTheme();
   const label =
-    mounted && isDark
-      ? 'Chuyển sang giao diện sáng'
-      : 'Chuyển sang giao diện tối';
+    mounted && isDark ? t('common.lightMode') : t('common.darkMode');
 
   return (
     <button

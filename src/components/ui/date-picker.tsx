@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations, useLocale } from 'next-intl';
 
 import {
   useCallback,
@@ -38,22 +39,6 @@ export interface DatePickerProps {
 
 type CalendarView = 'days' | 'months' | 'years';
 
-const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'] as const;
-const MONTH_NAMES = [
-  'Th1',
-  'Th2',
-  'Th3',
-  'Th4',
-  'Th5',
-  'Th6',
-  'Th7',
-  'Th8',
-  'Th9',
-  'Th10',
-  'Th11',
-  'Th12',
-] as const;
-
 function parseIsoDate(iso?: string | null): Date | null {
   if (!iso) return null;
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
@@ -77,12 +62,6 @@ function toIsoDate(d: Date): string {
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
-}
-
-function formatDisplayDate(d: Date): string {
-  const day = String(d.getDate()).padStart(2, '0');
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  return `${day}/${m}/${d.getFullYear()}`;
 }
 
 function calendarCells(year: number, month: number) {
@@ -110,7 +89,7 @@ function calendarCells(year: number, month: number) {
 export function DatePicker({
   value = null,
   onValueChange,
-  placeholder = 'Chọn ngày',
+  placeholder: placeholderProp,
   minDate,
   maxDate,
   clearable = true,
@@ -121,6 +100,41 @@ export function DatePicker({
   'aria-describedby': ariaDescribedBy,
   className,
 }: DatePickerProps) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const dateFormat = new Intl.DateTimeFormat(locale, {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+  const monthFormat = new Intl.DateTimeFormat(locale, {
+    month: 'long',
+    year: 'numeric',
+  });
+  const longDateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long' });
+  const WEEKDAYS =
+    locale === 'vi'
+      ? ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
+      : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const MONTH_NAMES =
+    locale === 'vi'
+      ? Array.from({ length: 12 }, (_, i) => `Th${i + 1}`)
+      : [
+          'Jan',
+          'Feb',
+          'Mar',
+          'Apr',
+          'May',
+          'Jun',
+          'Jul',
+          'Aug',
+          'Sep',
+          'Oct',
+          'Nov',
+          'Dec',
+        ];
+
+  const placeholder = placeholderProp ?? t('common.chooseDate');
   const generatedId = useId();
   const triggerId = providedId ?? generatedId;
 
@@ -230,14 +244,14 @@ export function DatePicker({
           )}
         >
           <span className={selectedDate ? 'text-foreground' : 'text-muted'}>
-            {selectedDate ? formatDisplayDate(selectedDate) : placeholder}
+            {selectedDate ? dateFormat.format(selectedDate) : placeholder}
           </span>
         </button>
 
         {clearable && selectedDate && !disabled ? (
           <button
             type="button"
-            aria-label="Xóa ngày đã chọn"
+            aria-label={t('common.clearDate')}
             onClick={(e) => {
               e.stopPropagation();
               onValueChange?.(null);
@@ -260,7 +274,7 @@ export function DatePicker({
             <div
               ref={floatingRef}
               role="dialog"
-              aria-label="Chọn ngày trên lịch"
+              aria-label={t('common.calendar')}
               data-side={portal.resolvedSide}
               style={portal.style}
               className="z-[70] w-72 max-w-[calc(100vw-2rem)] rounded-card border border-border bg-surface-overlay p-3 shadow-popover"
@@ -280,7 +294,7 @@ export function DatePicker({
                   className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-control px-2 text-sm font-medium text-foreground transition-colors hover:bg-item-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   {view === 'days'
-                    ? `Tháng ${cursorMonth + 1}, ${cursorYear}`
+                    ? monthFormat.format(new Date(cursorYear, cursorMonth, 1))
                     : view === 'months'
                       ? `${cursorYear}`
                       : `${yearBlockStart} – ${yearBlockStart + 11}`}
@@ -293,7 +307,7 @@ export function DatePicker({
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
-                    aria-label="Khoảng trước"
+                    aria-label={t('common.previousRange')}
                     onClick={handleHeaderPrev}
                     className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-item-hover hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   >
@@ -301,7 +315,7 @@ export function DatePicker({
                   </button>
                   <button
                     type="button"
-                    aria-label="Khoảng sau"
+                    aria-label={t('common.nextRange')}
                     onClick={handleHeaderNext}
                     className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-item-hover hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   >
@@ -332,8 +346,10 @@ export function DatePicker({
                       const isSelected = cell.iso === selectedIso;
                       const isToday = cell.iso === todayIso;
                       const isDisabled = isOutOfRange(cell.iso);
-                      const fullDateLabel = `Ngày ${cell.date.getDate()} tháng ${cell.date.getMonth() + 1} năm ${cell.date.getFullYear()}${isToday ? ' (Hôm nay)' : ''}`;
-
+                      const date = longDateFormat.format(cell.date);
+                      const fullDateLabel = isToday
+                        ? t('common.today', { date })
+                        : date;
                       return (
                         <button
                           key={cell.iso}
@@ -382,14 +398,16 @@ export function DatePicker({
                     {MONTH_NAMES.map((label, mIdx) => {
                       const isSelectedMonth = Boolean(
                         selectedDate &&
-                          selectedDate.getFullYear() === cursorYear &&
-                          selectedDate.getMonth() === mIdx,
+                        selectedDate.getFullYear() === cursorYear &&
+                        selectedDate.getMonth() === mIdx,
                       );
                       return (
                         <button
                           key={label}
                           type="button"
-                          aria-label={`Tháng ${mIdx + 1} năm ${cursorYear}`}
+                          aria-label={monthFormat.format(
+                            new Date(cursorYear, mIdx, 1),
+                          )}
                           aria-pressed={isSelectedMonth}
                           onClick={() => {
                             setCursorMonth(mIdx);
@@ -418,7 +436,7 @@ export function DatePicker({
                         <button
                           key={year}
                           type="button"
-                          aria-label={`Năm ${year}`}
+                          aria-label={t('common.year', { year })}
                           aria-pressed={isSelectedYear}
                           onClick={() => {
                             setCursorYear(year);

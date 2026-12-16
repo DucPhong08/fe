@@ -25,7 +25,7 @@ export function useAppShellState(): AppShellContextValue {
   const ctx = useContext(AppShellContext);
   if (!ctx) {
     throw new Error(
-      'useAppShellState phải được gọi bên trong <AppShellStateProvider>.',
+      'useAppShellState must be used within <AppShellStateProvider>.',
     );
   }
   return ctx;

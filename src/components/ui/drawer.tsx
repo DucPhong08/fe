@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -36,6 +37,8 @@ export function Drawer({
   size = 'md',
   children,
 }: DrawerProps) {
+  const t = useTranslations();
+
   const titleId = useId();
   const descId = useId();
   const [mounted, setMounted] = useState(false);
@@ -92,10 +95,7 @@ export function Drawer({
       >
         <header className="flex items-start justify-between gap-3 border-b border-border px-6 pb-4 pt-5">
           <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
-            <h2
-              id={titleId}
-              className="text-lg font-semibold text-foreground"
-            >
+            <h2 id={titleId} className="text-lg font-semibold text-foreground">
               {title}
             </h2>
             {description ? (
@@ -107,7 +107,7 @@ export function Drawer({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Đóng bảng chi tiết"
+            aria-label={t('common.closeDrawer')}
             className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:h-8 sm:w-8"
           >
             <X className="h-4 w-4" aria-hidden="true" />

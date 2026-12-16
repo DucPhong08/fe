@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -29,6 +30,8 @@ export function BaseModal({
   closeOnBackdropClick = true,
   children,
 }: BaseModalProps) {
+  const t = useTranslations();
+
   const titleId = useId();
   const descId = useId();
   const [mounted, setMounted] = useState(false);
@@ -96,7 +99,7 @@ export function BaseModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Đóng hộp thoại"
+            aria-label={t('common.closeDialog')}
             className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:h-8 sm:w-8"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -138,11 +141,15 @@ export function ConfirmDialog({
   onConfirm,
   title,
   description,
-  confirmLabel = 'Xác nhận',
-  cancelLabel = 'Hủy',
+  confirmLabel: confirmLabelProp,
+  cancelLabel: cancelLabelProp,
   tone = 'danger',
   isLoading = false,
 }: ConfirmDialogProps) {
+  const t = useTranslations();
+
+  const cancelLabel = cancelLabelProp ?? t('common.cancel');
+  const confirmLabel = confirmLabelProp ?? t('common.confirm');
   const titleId = useId();
   const descId = useId();
   const [mounted, setMounted] = useState(false);

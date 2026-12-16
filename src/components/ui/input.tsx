@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 
 import {
   forwardRef,
@@ -101,8 +102,10 @@ export function FormField({
   );
 }
 
-export interface SearchInputProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'onChange'> {
+export interface SearchInputProps extends Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  'type' | 'onChange'
+> {
   value: string;
   onValueChange: (next: string) => void;
   clearLabel?: string;
@@ -111,10 +114,13 @@ export interface SearchInputProps
 export function SearchInput({
   value,
   onValueChange,
-  clearLabel = 'Xóa từ khóa tìm kiếm',
+  clearLabel: clearLabelProp,
   className,
   ...rest
 }: SearchInputProps) {
+  const t = useTranslations();
+
+  const clearLabel = clearLabelProp ?? t('common.clearSearch');
   const inputRef = useRef<HTMLInputElement>(null);
   const hasWidthOverride = Boolean(
     className && /(?:^|\s)(?:[a-z]+:)?w-/.test(className),

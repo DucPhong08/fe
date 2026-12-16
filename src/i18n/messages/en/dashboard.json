@@ -1,0 +1,12 @@
+{
+  "description": "Track account status and recent sign-ups.",
+  "meta": "Monitor accounts and access status.",
+  "total": "Total accounts",
+  "active": "Active accounts",
+  "locked": "Suspended accounts",
+  "admins": "Administrators",
+  "loadError": "Couldn’t load account statistics",
+  "stats": "Account statistics",
+  "recent": "Newest accounts",
+  "viewAll": "View all"
+}

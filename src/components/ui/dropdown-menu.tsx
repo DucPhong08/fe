@@ -37,7 +37,7 @@ const DropdownContext = createContext<DropdownContextValue | null>(null);
 function useDropdownContext() {
   const ctx = useContext(DropdownContext);
   if (!ctx) {
-    throw new Error('Thành phần DropdownMenu phải nằm trong <DropdownMenu>.');
+    throw new Error('DropdownMenu components must be used within <DropdownMenu>.');
   }
   return ctx;
 }

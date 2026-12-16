@@ -1,7 +1,18 @@
 'use client';
+import { useTranslations } from 'next-intl';
+import { LanguageSwitch } from './language-switch';
 
-import type { ReactNode } from 'react';
-import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { useCallback, useEffect, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import { useSession } from '@/providers/session-provider';
+import { Button } from '@/components/ui/button';
+import {
+  LogOut,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Search,
+} from 'lucide-react';
 import { useAppShellState } from './app-shell-context';
 import { Breadcrumbs, type BreadcrumbItem } from './breadcrumbs';
 import { ThemeControls } from './theme-controls';
@@ -19,7 +30,36 @@ export function Topbar({
   hasOwnPageHeader = false,
   headerActions,
 }: TopbarProps) {
-  const { isCollapsed, toggleCollapse, isMobileOpen, openMobile } = useAppShellState();
+  const t = useTranslations();
+
+  const { isCollapsed, toggleCollapse, isMobileOpen, openMobile } =
+    useAppShellState();
+
+  const { user, logout, signingOut } = useSession();
+  const router = useRouter();
+
+  const search = useCallback(() => {
+    const input = document.querySelector<HTMLInputElement>(
+      '#user-list input[type=search]',
+    );
+    if (input) input.focus();
+    else router.push('/users#search');
+  }, [router]);
+
+  useEffect(() => {
+    function shortcut(e: KeyboardEvent) {
+      if (
+        (!e.metaKey && !e.ctrlKey) ||
+        e.key.toLowerCase() !== 'k' ||
+        document.querySelector('[aria-modal=true]')
+      )
+        return;
+      e.preventDefault();
+      search();
+    }
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, [search]);
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between gap-1 border-b border-border bg-surface px-2 sm:gap-3 sm:px-6">
@@ -27,7 +67,7 @@ export function Topbar({
         <button
           type="button"
           onClick={openMobile}
-          aria-label="Mở menu điều hướng"
+          aria-label={t('common.openNav')}
           aria-expanded={isMobileOpen}
           aria-controls={isMobileOpen ? 'mobile-nav' : undefined}
           className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus lg:hidden"
@@ -38,7 +78,11 @@ export function Topbar({
         <button
           type="button"
           onClick={toggleCollapse}
-          aria-label={isCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+          aria-label={
+            isCollapsed
+              ? t('common.expandSidebar')
+              : t('common.collapseSidebar')
+          }
           aria-expanded={!isCollapsed}
           className="hidden h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus lg:inline-flex"
         >
@@ -67,12 +111,32 @@ export function Topbar({
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-light px-2.5 py-1 text-xs font-medium text-primary sm:mr-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-          Dữ liệu mẫu
-        </span>
+        <button
+          type="button"
+          onClick={search}
+          aria-keyshortcuts="Control+k Meta+k"
+          className="hidden items-center gap-2 rounded-control border border-border px-3 py-1.5 text-sm text-muted hover:bg-background focus-visible:ring-2 focus-visible:ring-focus md:flex"
+        >
+          <Search aria-hidden className="size-4" />
+          {t('common.findUsers')}{' '}
+          <kbd className="ml-3 rounded border border-border bg-background px-1 text-xs">
+            Ctrl K
+          </kbd>
+        </button>
         {headerActions}
+        <LanguageSwitch />
         <ThemeControls />
+        <span className="hidden max-w-40 truncate border-l border-border pl-3 text-sm font-medium xl:block">
+          {`${user.lastName} ${user.firstName}`.trim()}
+        </span>
+        <Button
+          icon={LogOut}
+          aria-label={t('auth.signOut')}
+          title={t('auth.signOut')}
+          variant="ghost"
+          onClick={logout}
+          isLoading={signingOut}
+        />
       </div>
     </header>
   );

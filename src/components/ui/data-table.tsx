@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 
 import {
   Fragment,
@@ -8,18 +9,10 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
-  ChevronRight,
-} from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight } from 'lucide-react';
 import type { DensityMode } from '@/hooks/use-theme';
 import { cn } from '@/lib/cn';
-import {
-  getPageSelectionState,
-  togglePageSelection,
-} from '@/lib/table-state';
+import { getPageSelectionState, togglePageSelection } from '@/lib/table-state';
 import type { SortOrder } from '@/types/api';
 import { Checkbox } from './checkbox';
 import { DataTableToolbar } from './data-table-toolbar';
@@ -127,8 +120,7 @@ const CELL_PAD: Record<DensityMode, CellPad> = {
 
 const DEFAULT_CELL_PAD: CellPad = {
   thBtn: 'px-[var(--density-cell-x,1rem)]',
-  thPlain:
-    'px-[var(--density-cell-x,1rem)] py-[var(--density-cell-y,0.75rem)]',
+  thPlain: 'px-[var(--density-cell-x,1rem)] py-[var(--density-cell-y,0.75rem)]',
   td: 'px-[var(--density-cell-x,1rem)] py-[var(--density-cell-y,0.75rem)]',
 };
 
@@ -153,7 +145,7 @@ export function DataTable<T>({
   searchValue,
   appliedSearch,
   onSearchChange,
-  searchPlaceholder = 'Tìm kiếm…',
+  searchPlaceholder: searchPlaceholderProp,
   filterSlot,
   filterChips,
   hasActiveFilter = false,
@@ -176,7 +168,7 @@ export function DataTable<T>({
   expandedKeys: controlledExpandedKeys,
   onToggleExpand,
   rowActions,
-  rowActionsHeader = 'Thao tác',
+  rowActionsHeader: rowActionsHeaderProp,
   stickyHeader = false,
   stickyFirstColumn = false,
   renderMobileRow,
@@ -184,6 +176,10 @@ export function DataTable<T>({
   tableClassName,
   className,
 }: DataTableProps<T>) {
+  const t = useTranslations();
+
+  const rowActionsHeader = rowActionsHeaderProp ?? t('table.actions');
+  const searchPlaceholder = searchPlaceholderProp ?? t('common.search');
   const [internalColVis, setInternalColVis] = useState<Record<string, boolean>>(
     () => {
       const init: Record<string, boolean> = {};
@@ -299,8 +295,8 @@ export function DataTable<T>({
   const showEmptyOrError = !isLoading && (Boolean(error) || rows.length === 0);
   const showMobileSort = Boolean(
     renderMobileRow &&
-      sortableColumns.length > 0 &&
-      (onSortChange || onSortSelect),
+    sortableColumns.length > 0 &&
+    (onSortChange || onSortSelect),
   );
 
   const totalColSpan =
@@ -364,7 +360,7 @@ export function DataTable<T>({
                 <div className="h-full w-1/3 animate-progress-slide bg-primary motion-reduce:animate-pulse" />
               </div>
               <span className="sr-only" role="status">
-                Đang cập nhật dữ liệu bảng
+                {t('table.update')}
               </span>
             </>
           ) : null}
@@ -391,7 +387,7 @@ export function DataTable<T>({
                             onCheckedChange={(checked) =>
                               handleToggleRow(key, checked)
                             }
-                            aria-label={`Chọn dòng ${key}`}
+                            aria-label={t('table.select', { key })}
                           />
                         </div>
                       ) : null}
@@ -405,8 +401,8 @@ export function DataTable<T>({
                             aria-expanded={isExpanded}
                             aria-label={
                               isExpanded
-                                ? 'Thu gọn chi tiết'
-                                : 'Mở rộng chi tiết'
+                                ? t('table.collapse')
+                                : t('table.expandDetail')
                             }
                             onClick={() => toggleExpand(key)}
                             className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:h-8 sm:w-8"
@@ -450,11 +446,11 @@ export function DataTable<T>({
                 tableClassName,
               )}
             >
-              {caption ? <caption className="sr-only">{caption}</caption> : null}
+              {caption ? (
+                <caption className="sr-only">{caption}</caption>
+              ) : null}
               <thead
-                className={cn(
-                  stickyHeader && 'sticky top-0 z-20 bg-surface',
-                )}
+                className={cn(stickyHeader && 'sticky top-0 z-20 bg-surface')}
               >
                 <tr className="border-b border-border bg-surface">
                   {renderExpandedRow ? (
@@ -469,7 +465,7 @@ export function DataTable<T>({
                           ),
                       )}
                     >
-                      <span className="sr-only">Mở rộng</span>
+                      <span className="sr-only">{t('table.expand')}</span>
                     </th>
                   ) : null}
 
@@ -491,7 +487,7 @@ export function DataTable<T>({
                           checked={allOnPageSelected}
                           indeterminate={someOnPageSelected}
                           onCheckedChange={togglePageRows}
-                          aria-label="Chọn tất cả bản ghi trên trang này"
+                          aria-label={t('table.selectPage')}
                         />
                       ) : (
                         <span
@@ -628,8 +624,8 @@ export function DataTable<T>({
                                 aria-expanded={isExpanded}
                                 aria-label={
                                   isExpanded
-                                    ? `Thu gọn dòng ${key}`
-                                    : `Mở rộng dòng ${key}`
+                                    ? t('table.collapseRow', { key })
+                                    : t('table.expandRow', { key })
                                 }
                                 onClick={() => toggleExpand(key)}
                                 className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
@@ -664,7 +660,7 @@ export function DataTable<T>({
                                 onCheckedChange={(checked) =>
                                   handleToggleRow(key, checked)
                                 }
-                                aria-label={`Chọn dòng ${key}`}
+                                aria-label={t('table.select', { key })}
                               />
                             </td>
                           ) : null}
@@ -708,9 +704,7 @@ export function DataTable<T>({
                                   col.cellClassName,
                                 )}
                               >
-                                {value ?? (
-                                  <span className="text-muted">—</span>
-                                )}
+                                {value ?? <span className="text-muted">—</span>}
                               </td>
                             );
                           })}
@@ -751,7 +745,7 @@ export function DataTable<T>({
             <div className="px-4">
               {error ? (
                 <ErrorState
-                  title="Không tải được danh sách bản ghi"
+                  title={t('table.listError')}
                   reason={error}
                   onRetry={onRetry}
                 />

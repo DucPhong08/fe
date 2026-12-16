@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 
 import { Fragment, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, Check, Columns3, Rows3, X } from 'lucide-react';
@@ -28,12 +29,6 @@ export interface ToolbarFilterChip {
   label: string;
   onRemove: () => void;
 }
-
-const DENSITY_OPTIONS: readonly { value: DensityMode; label: string }[] = [
-  { value: 'compact', label: 'Thu gọn' },
-  { value: 'comfortable', label: 'Tiêu chuẩn' },
-  { value: 'spacious', label: 'Thoáng' },
-];
 
 export interface DataTableToolbarProps {
   selectable: boolean;
@@ -99,6 +94,15 @@ export function DataTableToolbar({
   hasActiveFilter,
   onClearFilters,
 }: DataTableToolbarProps) {
+  const t = useTranslations();
+  const tableText = useTranslations('table');
+
+  const DENSITY_OPTIONS: readonly { value: DensityMode; label: string }[] = [
+    { value: 'compact', label: t('settings.compact') },
+    { value: 'comfortable', label: t('settings.comfortable') },
+    { value: 'spacious', label: t('settings.spacious') },
+  ];
+
   const showBulkBar = selectable && selectedCount > 0;
   const hasToolbarControls = Boolean(
     onSearchChange ||
@@ -118,7 +122,7 @@ export function DataTableToolbar({
   const activeSortLabel =
     typeof activeSortColumn?.header === 'string'
       ? activeSortColumn.header
-      : (activeSortColumn?.id ?? 'Mặc định');
+      : (activeSortColumn?.id ?? t('table.default'));
   const SortIcon = sortOrder === 'asc' ? ArrowUp : ArrowDown;
 
   return (
@@ -127,12 +131,12 @@ export function DataTableToolbar({
         showBulkBar ? (
           <div
             role="region"
-            aria-label="Hành động hàng loạt"
+            aria-label={t('table.bulk')}
             className="flex min-h-11 flex-wrap items-center justify-between gap-3 rounded-card border border-border-strong bg-surface px-4 py-2"
           >
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-sm font-medium tabular-nums text-foreground">
-                {selectionText(selectedCount, selectedOnPageCount)}
+                {selectionText(selectedCount, selectedOnPageCount, tableText)}
               </span>
               {onSelectionChange ? (
                 <button
@@ -140,7 +144,7 @@ export function DataTableToolbar({
                   onClick={() => onSelectionChange([])}
                   className="inline-flex min-h-11 cursor-pointer items-center rounded-lg px-2.5 text-xs font-medium text-muted underline-offset-4 hover:text-foreground hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-9 sm:px-2"
                 >
-                  Bỏ chọn
+                  {t('table.clear')}
                 </button>
               ) : null}
             </div>
@@ -179,13 +183,20 @@ export function DataTableToolbar({
                         variant="outline"
                         icon={SortIcon}
                         className="px-3"
-                        aria-label={`Sắp xếp theo ${activeSortLabel}, ${sortOrder === 'asc' ? 'tăng' : 'giảm'} dần`}
+                        aria-label={t(
+                          sortOrder === 'asc'
+                            ? 'table.sortAsc'
+                            : 'table.sortDesc',
+                          { column: activeSortLabel },
+                        )}
                       >
                         {activeSortLabel}
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start">
-                      <DropdownMenuLabel>Chọn cột sắp xếp</DropdownMenuLabel>
+                      <DropdownMenuLabel>
+                        {t('table.chooseSort')}
+                      </DropdownMenuLabel>
                       {sortableColumns.map((col) => {
                         const label =
                           typeof col.header === 'string' ? col.header : col.id;
@@ -203,7 +214,9 @@ export function DataTableToolbar({
                               }
                             >
                               <span className="flex items-center justify-between gap-2">
-                                <span>{label} (tăng dần)</span>
+                                <span>
+                                  {t('table.ascending', { column: label })}
+                                </span>
                                 {isAsc ? (
                                   <Check
                                     className="h-4 w-4 text-primary"
@@ -220,7 +233,9 @@ export function DataTableToolbar({
                               }
                             >
                               <span className="flex items-center justify-between gap-2">
-                                <span>{label} (giảm dần)</span>
+                                <span>
+                                  {t('table.descending', { column: label })}
+                                </span>
                                 {isDesc ? (
                                   <Check
                                     className="h-4 w-4 text-primary"
@@ -246,13 +261,15 @@ export function DataTableToolbar({
                       <Button
                         variant="outline"
                         icon={Columns3}
-                        aria-label="Tùy chỉnh hiển thị cột"
+                        aria-label={t('table.columnSettings')}
                       >
-                        Cột
+                        {t('table.columns')}
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="min-w-60">
-                      <DropdownMenuLabel>Hiển thị cột</DropdownMenuLabel>
+                      <DropdownMenuLabel>
+                        {t('table.visible')}
+                      </DropdownMenuLabel>
                       <DropdownMenuSeparator />
                       {hideableColumns.map((col) => {
                         const isVisible = columnVisibility[col.id] !== false;
@@ -293,13 +310,15 @@ export function DataTableToolbar({
                       <Button
                         variant="outline"
                         icon={Rows3}
-                        aria-label="Đổi mật độ dòng bảng"
+                        aria-label={t('table.changeDensity')}
                       >
-                        Mật độ
+                        {t('table.density')}
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuLabel>Mật độ hiển thị</DropdownMenuLabel>
+                      <DropdownMenuLabel>
+                        {t('settings.density')}
+                      </DropdownMenuLabel>
                       <DropdownMenuSeparator />
                       {DENSITY_OPTIONS.map((opt) => {
                         const active = density === opt.value;
@@ -341,7 +360,7 @@ export function DataTableToolbar({
               <button
                 type="button"
                 onClick={chip.onRemove}
-                aria-label={`Bỏ bộ lọc ${chip.label}`}
+                aria-label={t('table.removeFilter', { label: chip.label })}
                 className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-foreground/10 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:h-5 sm:w-5"
               >
                 <X className="h-3 w-3" aria-hidden="true" />
@@ -354,7 +373,7 @@ export function DataTableToolbar({
               onClick={onClearFilters}
               className="inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-lg px-2.5 py-1 text-xs font-medium text-muted underline-offset-4 hover:text-foreground hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-8 sm:px-2"
             >
-              Xóa lọc
+              {t('table.clearFilters')}
             </button>
           ) : null}
         </div>

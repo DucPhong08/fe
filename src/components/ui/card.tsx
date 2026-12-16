@@ -1,10 +1,6 @@
+import { useTranslations } from 'next-intl';
 import type { HTMLAttributes, ReactNode } from 'react';
-import {
-  Minus,
-  TrendingDown,
-  TrendingUp,
-  type LucideIcon,
-} from 'lucide-react';
+import { Minus, TrendingDown, TrendingUp, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { CardSkeleton, Skeleton } from './skeleton';
 
@@ -60,8 +56,18 @@ interface FlushPad {
 
 const FLUSH_PAD: Record<CardDensity, FlushPad> = {
   compact: { card: 'py-4', header: 'px-4', body: 'px-2', footer: 'px-4 py-3' },
-  comfortable: { card: 'py-5', header: 'px-5', body: 'px-2', footer: 'px-5 py-3' },
-  spacious: { card: 'py-6', header: 'px-6', body: 'px-3', footer: 'px-6 py-3.5' },
+  comfortable: {
+    card: 'py-5',
+    header: 'px-5',
+    body: 'px-2',
+    footer: 'px-5 py-3',
+  },
+  spacious: {
+    card: 'py-6',
+    header: 'px-6',
+    body: 'px-3',
+    footer: 'px-6 py-3.5',
+  },
 };
 
 const DEFAULT_FLUSH_PAD: FlushPad = {
@@ -299,6 +305,8 @@ export function StatCard({
   density,
   className,
 }: StatCardProps) {
+  const t = useTranslations();
+
   const variantClass = VARIANT_CLASSES[variant] ?? VARIANT_CLASSES.default;
 
   if (isLoading) {
@@ -312,7 +320,7 @@ export function StatCard({
           className,
         )}
       >
-        <span className="sr-only">Đang tải chỉ số {label}</span>
+        <span className="sr-only">{t('common.loadingMetric', { label })}</span>
         <div className="flex items-center justify-between gap-2">
           <Skeleton className="h-3.5 w-24 rounded-full" />
           <Skeleton className="h-8 w-8 rounded-lg" />

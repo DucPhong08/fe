@@ -1,24 +1,29 @@
+import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { PageLayout } from '@/components/layout/page-layout';
-import { SettingsWorkspace } from '@/components/showcase/settings-workspace';
+import { SettingsPageContent } from '@/modules/settings/settings-page';
 
-export const metadata: Metadata = {
-  title: 'Cài đặt',
-  description:
-    'Điều chỉnh màu sắc, khoảng cách và kiểu bo góc.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return {
+    title: t('settings.title'),
+    description: t('settings.meta'),
+  };
+}
 
 export default function SettingsPage() {
+  const t = useTranslations();
   return (
     <PageLayout
       breadcrumbs={[
-        { label: 'Tổng quan', href: '/' },
-        { label: 'Cài đặt' },
+        { label: t('common.overview'), href: '/' },
+        { label: t('common.settings') },
       ]}
-      title="Cài đặt giao diện"
-      description="Điều chỉnh giao diện và xem trước các thay đổi ngay trên trang."
+      title={t('settings.title')}
+      description={t('settings.description')}
     >
-      <SettingsWorkspace />
+      <SettingsPageContent />
     </PageLayout>
   );
 }

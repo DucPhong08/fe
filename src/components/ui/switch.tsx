@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 
 import { useId, useState, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
@@ -106,8 +107,11 @@ export function SwitchRow({
   className,
   ...switchProps
 }: SwitchRowProps) {
+  const t = useTranslations();
+
   const labelId = useId();
-  const subText = error ?? (disabled ? disabledReason : undefined) ?? description;
+  const subText =
+    error ?? (disabled ? disabledReason : undefined) ?? description;
 
   return (
     <div
@@ -123,7 +127,7 @@ export function SwitchRow({
           </p>
           {saveStatus === 'saving' ? (
             <span role="status" className="text-xs text-muted">
-              Đang lưu…
+              {t('common.saving')}
             </span>
           ) : saveStatus === 'saved' ? (
             <span
@@ -131,21 +135,21 @@ export function SwitchRow({
               className="inline-flex items-center gap-1 text-xs text-muted"
             >
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              Đã lưu
+              {t('common.saved')}
             </span>
           ) : saveStatus === 'error' ? (
             <span
               role="alert"
               className="inline-flex items-center gap-1.5 text-xs text-[color:var(--error-text)]"
             >
-              Chưa lưu được
+              {t('common.notSaved')}
               {onRetry ? (
                 <button
                   type="button"
                   onClick={onRetry}
                   className="cursor-pointer font-medium underline underline-offset-4 hover:opacity-80"
                 >
-                  Thử lại
+                  {t('common.retry')}
                 </button>
               ) : null}
             </span>
@@ -163,11 +167,7 @@ export function SwitchRow({
         ) : null}
       </div>
 
-      <Switch
-        aria-labelledby={labelId}
-        disabled={disabled}
-        {...switchProps}
-      />
+      <Switch aria-labelledby={labelId} disabled={disabled} {...switchProps} />
     </div>
   );
 }

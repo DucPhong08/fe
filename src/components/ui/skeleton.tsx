@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/cn';
 import type { CardDensity, CardVariant } from './card';
 
@@ -48,6 +49,8 @@ export function CardSkeleton({
   variant,
   className,
 }: CardSkeletonProps) {
+  const t = useTranslations();
+
   const safeLines = Math.max(1, lines);
 
   return (
@@ -60,7 +63,7 @@ export function CardSkeleton({
         className,
       )}
     >
-      <span className="sr-only">Đang tải nội dung</span>
+      <span className="sr-only">{t('common.loadingContent')}</span>
       {hasHeader ? (
         <div className="mb-4 flex items-center justify-between gap-3">
           <div className="min-w-0 flex-1 space-y-2">
@@ -96,6 +99,8 @@ export function TableSkeleton({
   rows = 5,
   className,
 }: TableSkeletonProps) {
+  const t = useTranslations();
+
   const safeCols = Math.max(1, columns);
   const safeRows = Math.max(1, rows);
 
@@ -107,7 +112,7 @@ export function TableSkeleton({
         className,
       )}
     >
-      <span className="sr-only">Đang tải dữ liệu bảng</span>
+      <span className="sr-only">{t('table.loading')}</span>
       <div className="border-b border-border bg-surface-hover px-[var(--density-cell-x,1rem)] py-[var(--density-cell-y,0.75rem)]">
         <div
           className="grid gap-4"

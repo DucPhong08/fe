@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { brand } from '@/config/brand';
 import { readStorage } from './use-local-storage';
 
 export const THEME_MODES = ['light', 'dark'] as const;
@@ -35,7 +36,7 @@ const PREFS_EVENT = 'base-fe-prefs-change';
 
 const DEFAULT_PREFS: ThemePreferences = {
   theme: 'light',
-  accent: 'blue',
+  accent: brand.accent,
   density: 'comfortable',
   radius: 'default',
 };

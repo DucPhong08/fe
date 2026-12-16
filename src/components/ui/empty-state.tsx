@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 
 import type { ReactNode } from 'react';
 import { RotateCw, type LucideIcon } from 'lucide-react';
@@ -22,13 +23,16 @@ function truncateQuery(raw: string): string {
 
 export function EmptyState({
   title,
-  message = 'Chưa có bản ghi nào ở mục này.',
+  message: messageProp,
   icon: Icon,
   action,
   query,
   hasActiveFilter = false,
   onClear,
 }: EmptyStateProps) {
+  const t = useTranslations();
+
+  const message = messageProp ?? t('table.empty');
   const trimmedQuery = query?.trim() ?? '';
   const isFiltered = Boolean(trimmedQuery) || hasActiveFilter;
 
@@ -52,25 +56,27 @@ export function EmptyState({
   return (
     <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
       <p className="text-sm font-medium text-foreground">
-        Không tìm thấy kết quả phù hợp
+        {t('table.noResults')}
       </p>
       <p className="max-w-md text-sm text-muted">
-        {trimmedQuery ? (
-          <>
-            Không có bản ghi nào khớp với từ khóa{' '}
-            <span className="font-medium text-foreground" title={trimmedQuery}>
-              &ldquo;{truncateQuery(trimmedQuery)}&rdquo;
-            </span>
-            . Hãy thử từ khóa khác hoặc đặt lại bộ lọc.
-          </>
-        ) : (
-          'Không có bản ghi nào khớp với tiêu chí lọc đang chọn.'
-        )}
+        {trimmedQuery
+          ? t.rich('table.noMatch', {
+              query: truncateQuery(trimmedQuery),
+              term: (chunks) => (
+                <span
+                  className="font-medium text-foreground"
+                  title={trimmedQuery}
+                >
+                  {chunks}
+                </span>
+              ),
+            })
+          : t('table.noMatchFilter')}
       </p>
       {onClear ? (
         <div className="mt-2">
           <Button variant="outline" size="md" onClick={onClear}>
-            Xóa bộ lọc
+            {t('table.resetFilters')}
           </Button>
         </div>
       ) : null}
@@ -85,10 +91,13 @@ export interface ErrorStateProps {
 }
 
 export function ErrorState({
-  title = 'Không tải được dữ liệu',
+  title: titleProp,
   reason,
   onRetry,
 }: ErrorStateProps) {
+  const t = useTranslations();
+
+  const title = titleProp ?? t('table.error');
   return (
     <div
       role="alert"
@@ -102,7 +111,7 @@ export function ErrorState({
       </div>
       {onRetry ? (
         <Button variant="outline" icon={RotateCw} onClick={onRetry}>
-          Thử lại
+          {t('common.retry')}
         </Button>
       ) : null}
     </div>

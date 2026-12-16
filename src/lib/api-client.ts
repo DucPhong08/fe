@@ -75,7 +75,7 @@ function appendFieldFilter(
       throw new ApiClientError({
         status: 400,
         code: 'QUERY_OPERATOR_NOT_ALLOWED',
-        message: `Phép lọc "${name}" không hợp lệ cho trường "${field}".`,
+        message: `Invalid filter operator "${name}" for field "${field}".`,
       });
     }
     if (Array.isArray(opVal) && opVal.length === 0) continue;
@@ -97,7 +97,7 @@ export function serializeSortParam(
       throw new ApiClientError({
         status: 400,
         code: 'QUERY_SORT_NOT_ALLOWED',
-        message: `Chiều sắp xếp của trường "${field}" không hợp lệ.`,
+        message: `Invalid sort order for field "${field}".`,
       });
     }
     tokens.push(dir === 'desc' ? `-${field}` : field);
@@ -139,7 +139,8 @@ export function queryString(params?: BaseQueryParams): string {
 
 export interface ApiAuthHooks {
   getAccessToken?: () => string | null | Promise<string | null>;
-  onRefreshToken?: () => Promise<string | null>;
+  /** true khi máy chủ đã thay cookie HttpOnly. */
+  onRefreshToken?: () => Promise<string | true | null>;
   onUnauthorized?: () => void;
 }
 
@@ -204,9 +205,9 @@ export function createApiClient(options: ApiClientOptions = {}) {
   const defaultTimeout = options.timeoutMs ?? frontendEnv.apiTimeoutMs;
   const fetchFn = options.fetchImpl ?? fetch;
   let authHooks: ApiAuthHooks | undefined = options.auth;
-  let refreshInFlight: Promise<string | null> | null = null;
+  let refreshInFlight: Promise<string | true | null> | null = null;
 
-  const refreshSingleFlight = async (): Promise<string | null> => {
+  const refreshSingleFlight = async (): Promise<string | true | null> => {
     if (!authHooks?.onRefreshToken) return null;
     if (!refreshInFlight) {
       refreshInFlight = authHooks
@@ -289,29 +290,34 @@ export function createApiClient(options: ApiClientOptions = {}) {
         throw new ApiClientError({
           status: 408,
           code: 'REQUEST_TIMEOUT',
-          message: 'Yêu cầu xử lý quá thời gian quy định',
+          message: 'Request timed out',
         });
       }
       if (externalSignal?.aborted) {
         throw new ApiClientError({
           status: 499,
           code: 'REQUEST_ABORTED',
-          message: 'Yêu cầu đã bị hủy',
+          message: 'Request aborted',
         });
       }
       throw new ApiClientError({
         status: 0,
         code: 'NETWORK_ERROR',
-        message:
-          err instanceof Error ? err.message : 'Không thể kết nối tới máy chủ',
+        message: err instanceof Error ? err.message : 'Network error',
       });
     }
     cleanup();
 
-    if (res.status === 401 && !skipAuth && !isRetry) {
-      const refreshed = await refreshSingleFlight();
+    if (res.status === 401 && !skipAuth) {
+      const refreshed = !isRetry && (await refreshSingleFlight());
       if (refreshed) {
-        return request<T>(path, cfg, true, refreshed);
+        await res.arrayBuffer();
+        return request<T>(
+          path,
+          cfg,
+          true,
+          refreshed === true ? undefined : refreshed,
+        );
       }
       authHooks?.onUnauthorized?.();
     }
@@ -387,10 +393,7 @@ export function createApiClient(options: ApiClientOptions = {}) {
     ) {
       return request<T>(path, { ...cfg, method: 'PATCH', body });
     },
-    delete<T = void>(
-      path: string,
-      cfg?: Omit<RequestConfig, 'method'>,
-    ) {
+    delete<T = void>(path: string, cfg?: Omit<RequestConfig, 'method'>) {
       return request<T>(path, { ...cfg, method: 'DELETE' });
     },
   };

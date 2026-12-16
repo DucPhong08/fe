@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 
 import {
   createContext,
@@ -36,7 +37,7 @@ const TabsContext = createContext<TabsContextValue | null>(null);
 function useTabsContext() {
   const ctx = useContext(TabsContext);
   if (!ctx) {
-    throw new Error('Các thành phần Tabs phải nằm trong <Tabs>.');
+    throw new Error('Tabs components must be used within <Tabs>.');
   }
   return ctx;
 }
@@ -58,10 +59,13 @@ export function Tabs({
   value,
   defaultValue,
   onValueChange,
-  ariaLabel = 'Điều hướng theo tab',
+  ariaLabel: ariaLabelProp,
   className,
   children,
 }: TabsProps) {
+  const t = useTranslations();
+
+  const ariaLabel = ariaLabelProp ?? t('common.tabs');
   const uid = useId();
   const initial = defaultValue ?? items?.[0]?.value ?? '';
   const [internalValue, setInternalValue] = useState(initial);
@@ -168,10 +172,13 @@ export interface TabsListProps {
 }
 
 export function TabsList({
-  ariaLabel = 'Danh sách tab',
+  ariaLabel: ariaLabelProp,
   className,
   children,
 }: TabsListProps) {
+  const t = useTranslations();
+
+  const ariaLabel = ariaLabelProp ?? t('common.tabList');
   const { variant, activeValue, selectValue } = useTabsContext();
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -179,7 +186,9 @@ export function TabsList({
     const listEl = listRef.current;
     if (!listEl) return;
     const triggers = Array.from(
-      listEl.querySelectorAll<HTMLButtonElement>('[role="tab"]:not([disabled])'),
+      listEl.querySelectorAll<HTMLButtonElement>(
+        '[role="tab"]:not([disabled])',
+      ),
     );
     const count = triggers.length;
     if (count === 0) return;

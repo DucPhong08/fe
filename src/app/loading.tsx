@@ -1,13 +1,23 @@
-import { CardSkeleton, Skeleton, TableSkeleton } from '@/components/ui/skeleton';
+import { useTranslations } from 'next-intl';
+import {
+  CardSkeleton,
+  Skeleton,
+  TableSkeleton,
+} from '@/components/ui/skeleton';
 
 export default function RootLoading() {
+  const t = useTranslations();
+
   return (
     <div
       role="status"
-      aria-label="Đang tải trang"
+      aria-label={t('common.loadingPage')}
       className="flex min-h-screen bg-background"
     >
-      <aside className="hidden w-64 shrink-0 flex-col bg-surface lg:flex" aria-hidden="true">
+      <aside
+        className="hidden w-64 shrink-0 flex-col bg-surface lg:flex"
+        aria-hidden="true"
+      >
         <div className="flex h-16 items-center gap-3 border-b border-border px-4">
           <Skeleton className="h-8 w-8 rounded-xl" />
           <div className="space-y-1.5">

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useRef } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import {
   formatSortParam,
   parseSortParam,
@@ -35,8 +35,6 @@ export function useQueryState(options: UseQueryStateOptions = {}) {
     filterKeys = EMPTY_FILTER_KEYS,
   } = options;
 
-  const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
   const rawQuery = searchParams.toString();
 
@@ -67,9 +65,13 @@ export function useQueryState(options: UseQueryStateOptions = {}) {
       const next = mutate(pendingParamsRef.current);
       pendingParamsRef.current = next;
       const qs = next.toString();
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+      window.history.replaceState(
+        null,
+        '',
+        qs ? `?${qs}` : window.location.pathname,
+      );
     },
-    [pathname, router],
+    [],
   );
 
   const setPage = useCallback(

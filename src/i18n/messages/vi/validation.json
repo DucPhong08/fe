@@ -1,0 +1,8 @@
+{
+  "required": "Vui lòng nhập thông tin.",
+  "maxLength": "Tối đa {max} ký tự.",
+  "minPassword": "Mật khẩu cần ít nhất {min} ký tự.",
+  "email": "Địa chỉ email chưa hợp lệ.",
+  "invalidFilter": "Phép lọc không hợp lệ.",
+  "invalidSort": "Chiều sắp xếp không hợp lệ."
+}

@@ -1,0 +1,8 @@
+{
+  "required": "This field is required.",
+  "maxLength": "Enter at most {max} characters.",
+  "minPassword": "Use at least {min} characters for your password.",
+  "email": "Enter a valid email address.",
+  "invalidFilter": "Invalid filter.",
+  "invalidSort": "Invalid sort order."
+}

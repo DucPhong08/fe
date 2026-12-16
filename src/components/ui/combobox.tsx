@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 
 import {
   useCallback,
@@ -42,9 +43,9 @@ export function Combobox({
   options,
   value = '',
   onValueChange,
-  placeholder = 'Chọn một mục…',
-  searchPlaceholder = 'Tìm kiếm…',
-  emptyText = 'Không tìm thấy kết quả phù hợp.',
+  placeholder: placeholderProp,
+  searchPlaceholder: searchPlaceholderProp,
+  emptyText: emptyTextProp,
   clearable = true,
   hasError = false,
   disabled = false,
@@ -53,6 +54,11 @@ export function Combobox({
   'aria-describedby': ariaDescribedBy,
   className,
 }: ComboboxProps) {
+  const t = useTranslations();
+
+  const emptyText = emptyTextProp ?? t('common.noResults');
+  const searchPlaceholder = searchPlaceholderProp ?? t('common.search');
+  const placeholder = placeholderProp ?? t('common.choose');
   const generatedId = useId();
   const triggerId = providedId ?? generatedId;
   const listboxId = `${triggerId}-listbox`;
@@ -113,7 +119,8 @@ export function Combobox({
     [],
   );
 
-  const activeOption = open && portal.mounted ? filteredOptions[highlightedIdx] : undefined;
+  const activeOption =
+    open && portal.mounted ? filteredOptions[highlightedIdx] : undefined;
   const activeOptionId =
     activeOption && !activeOption.disabled
       ? `${listboxId}-opt-${highlightedIdx}`
@@ -129,7 +136,9 @@ export function Combobox({
       (opt) => opt.value === value && !opt.disabled,
     );
     setHighlightedIdx(
-      selectedIdx >= 0 ? selectedIdx : findNextEnabledIdx(filteredOptions, 0, 1),
+      selectedIdx >= 0
+        ? selectedIdx
+        : findNextEnabledIdx(filteredOptions, 0, 1),
     );
 
     const frame = requestAnimationFrame(() => {
@@ -218,7 +227,7 @@ export function Combobox({
         {clearable && selectedOption && !disabled ? (
           <button
             type="button"
-            aria-label="Xóa lựa chọn"
+            aria-label={t('common.clearSelection')}
             onClick={(e) => {
               e.stopPropagation();
               onValueChange?.('');

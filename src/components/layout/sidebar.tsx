@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
@@ -7,7 +8,6 @@ import {
   Activity,
   Database,
   Folder,
-  GraduationCap,
   Home,
   Layers,
   Settings,
@@ -16,16 +16,12 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import { frontendEnv } from '@/config/env';
+import { brand } from '@/config/brand';
 import { useDialogFocus } from '@/hooks/use-dialog-focus';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/cn';
 import { useAppShellState } from './app-shell-context';
-import {
-  DEFAULT_NAV_GROUPS,
-  type NavGroup,
-  type NavIconName,
-} from './nav-types';
+import { type NavGroup, type NavIconName } from './nav-types';
 
 const NAV_ICON_MAP: Record<NavIconName, LucideIcon> = {
   home: Home,
@@ -57,13 +53,15 @@ function SidebarContent({
   collapsed: boolean;
   onNavigate?: () => void;
 }) {
+  const t = useTranslations();
+
   const pathname = usePathname();
 
   return (
     <>
       <div className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-4">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary text-primary-foreground">
-          <GraduationCap className="h-6 w-6" aria-hidden="true" />
+          <brand.Logo className="h-6 w-6" aria-hidden="true" />
         </div>
         <div
           aria-hidden={collapsed || undefined}
@@ -80,7 +78,7 @@ function SidebarContent({
       </div>
 
       <nav
-        aria-label="Điều hướng chính"
+        aria-label={t('common.navigation')}
         className="flex-1 overflow-y-auto px-3 py-5 [scrollbar-width:none]"
       >
         {navItems.map((group, groupIdx) => (
@@ -178,10 +176,37 @@ function SidebarContent({
 }
 
 export function Sidebar({
-  navItems = DEFAULT_NAV_GROUPS,
-  brandName = frontendEnv.appName,
-  brandSubtitle = 'Không gian quản trị',
+  navItems,
+  brandName = brand.name,
+  brandSubtitle,
 }: SidebarProps) {
+  const t = useTranslations();
+
+  const defaultGroups: readonly NavGroup[] = [
+    {
+      label: t('common.manage'),
+      items: [
+        { label: t('common.overview'), href: '/', icon: 'home' },
+        { label: t('common.users'), href: '/users', icon: 'users' },
+      ],
+    },
+    {
+      label: t('common.appearance'),
+      items: [
+        ...(process.env.NODE_ENV !== 'production'
+          ? [
+              {
+                label: t('common.library'),
+                href: '/components',
+                icon: 'components' as const,
+              },
+            ]
+          : []),
+        { label: t('common.settings'), href: '/settings', icon: 'settings' },
+      ],
+    },
+  ];
+
   const { isCollapsed, isMobileOpen, closeMobile } = useAppShellState();
 
   const mobileNav = useRef<HTMLElement>(null);
@@ -204,9 +229,9 @@ export function Sidebar({
         )}
       >
         <SidebarContent
-          navItems={navItems}
+          navItems={navItems ?? defaultGroups}
           brandName={brandName}
-          brandSubtitle={brandSubtitle}
+          brandSubtitle={brandSubtitle ?? t('common.workspace')}
           collapsed={isCollapsed}
         />
       </aside>
@@ -223,21 +248,21 @@ export function Sidebar({
             id="mobile-nav"
             role="dialog"
             aria-modal="true"
-            aria-label="Menu điều hướng di động"
+            aria-label={t('common.mobileNav')}
             className="relative z-10 flex h-full w-72 max-w-[calc(100vw-3.5rem)] flex-col bg-surface shadow-modal dark:border-r dark:border-border"
           >
             <button
               type="button"
               onClick={closeMobile}
-              aria-label="Đóng menu điều hướng"
+              aria-label={t('common.closeNav')}
               className="absolute right-2.5 top-2.5 z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
             <SidebarContent
-              navItems={navItems}
+              navItems={navItems ?? defaultGroups}
               brandName={brandName}
-              brandSubtitle={brandSubtitle}
+              brandSubtitle={brandSubtitle ?? t('common.workspace')}
               collapsed={false}
               onNavigate={closeMobile}
             />

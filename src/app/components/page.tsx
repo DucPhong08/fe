@@ -1,24 +1,31 @@
+import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { PageLayout } from '@/components/layout/page-layout';
-import { ComponentsShowcase } from '@/components/showcase/components-showcase';
 import { CardSkeleton } from '@/components/ui/skeleton';
+import { ShowcasePageContent } from '@/modules/showcase/showcase-page';
 
-export const metadata: Metadata = {
-  title: 'Thư viện thành phần',
-  description:
-    'Tham khảo và dùng thử các thành phần giao diện.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return {
+    title: t('common.library'),
+    description: t('showcase.meta'),
+  };
+}
 
 export default function ComponentsPage() {
+  const t = useTranslations();
+  if (process.env.NODE_ENV === 'production') notFound();
   return (
     <PageLayout
       breadcrumbs={[
-        { label: 'Tổng quan', href: '/' },
-        { label: 'Thư viện thành phần' },
+        { label: t('common.overview'), href: '/' },
+        { label: t('common.library') },
       ]}
-      title="Thư viện thành phần"
-      description="Dùng thử các mẫu hiển thị dữ liệu, nút thao tác và biểu mẫu."
+      title={t('common.library')}
+      description={t('showcase.description')}
     >
       <Suspense
         fallback={
@@ -29,7 +36,7 @@ export default function ComponentsPage() {
           </div>
         }
       >
-        <ComponentsShowcase />
+        <ShowcasePageContent />
       </Suspense>
     </PageLayout>
   );

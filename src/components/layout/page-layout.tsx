@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { brand } from '@/config/brand';
 import { cn } from '@/lib/cn';
 import { AppShell } from './app-shell';
 import type { BreadcrumbItem, NavGroup } from './nav-types';
@@ -41,6 +42,7 @@ export function PageLayout({
       brandName={brandName}
       brandSubtitle={brandSubtitle}
     >
+      <title>{`${pageTitle ?? title} | ${brandName ?? brand.name}`}</title>
       <div className={cn('mx-auto max-w-6xl space-y-6', containerClassName)}>
         <PageHeader title={title} description={description} actions={actions} />
         {children}

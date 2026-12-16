@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { frontendEnv } from '@/config/env';
@@ -12,12 +13,17 @@ export interface BreadcrumbsProps {
 }
 
 export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
+  const t = useTranslations();
+
   if (items.length === 0) return null;
 
   const backTarget = items.length > 1 ? items[items.length - 2] : items[0];
 
   return (
-    <nav aria-label="Đường dẫn" className={cn('min-w-0', className)}>
+    <nav
+      aria-label={t('common.breadcrumb')}
+      className={cn('min-w-0', className)}
+    >
       {!backTarget?.href && (
         <span className="block truncate text-sm font-semibold sm:hidden">
           {frontendEnv.appName}

@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations, useFormatter } from 'next-intl';
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/cn';
@@ -53,10 +54,6 @@ function pageWindow(page: number, totalPages: number): PageSlot[] {
   ];
 }
 
-function formatCount(value: number): string {
-  return new Intl.NumberFormat('vi-VN').format(value);
-}
-
 const DEFAULT_LIMIT_OPTIONS = [5, 10, 20, 50] as const;
 
 export function Pagination({
@@ -70,9 +67,12 @@ export function Pagination({
   onLimitChange,
   isLoading = false,
   limitOptions = DEFAULT_LIMIT_OPTIONS,
-  itemLabel = 'bản ghi',
+  itemLabel,
   className,
 }: PaginationProps) {
+  const t = useTranslations();
+  const format = useFormatter();
+
   const safeTotal = Number.isFinite(total) ? Math.trunc(total) : 0;
   if (safeTotal === 0) return null;
 
@@ -88,9 +88,7 @@ export function Pagination({
 
   // Chế độ không đếm tổng (withTotal=false -> total=-1, totalPages=-1)
   if (safeTotal < 0) {
-    const safePage = Number.isFinite(page)
-      ? Math.max(1, Math.trunc(page))
-      : 1;
+    const safePage = Number.isFinite(page) ? Math.max(1, Math.trunc(page)) : 1;
     const safeRowCount =
       rowCount !== undefined && Number.isFinite(rowCount)
         ? Math.max(0, Math.trunc(rowCount))
@@ -113,15 +111,15 @@ export function Pagination({
         )}
       >
         <p className="text-sm tabular-nums text-muted">
-          Trang {formatCount(safePage)}
+          {t('table.page', { page: safePage })}
         </p>
 
         <div className="flex shrink-0 items-center gap-3 sm:gap-4">
           {onLimitChange ? (
             <div className="hidden items-center gap-2 sm:flex">
-              <span className="text-xs text-muted">Mỗi trang</span>
+              <span className="text-xs text-muted">{t('table.pageSize')}</span>
               <Select
-                aria-label="Số bản ghi mỗi trang"
+                aria-label={t('table.sizeLabel')}
                 value={String(safeLimit)}
                 disabled={isLoading}
                 onChange={(e) => onLimitChange(Number(e.target.value))}
@@ -132,26 +130,29 @@ export function Pagination({
             </div>
           ) : null}
 
-          <nav aria-label="Phân trang" className="flex items-center gap-1">
+          <nav
+            aria-label={t('table.pagination')}
+            className="flex items-center gap-1"
+          >
             <button
               type="button"
               disabled={isLoading || safePage <= 1}
               onClick={() => onPageChange(safePage - 1)}
-              aria-label="Trang trước"
+              aria-label={t('table.previous')}
               className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent md:h-9 md:w-9"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
 
             <span className="px-2 text-sm font-medium tabular-nums text-foreground">
-              Trang {formatCount(safePage)}
+              {t('table.page', { page: safePage })}
             </span>
 
             <button
               type="button"
               disabled={isLoading || !canGoNext}
               onClick={() => onPageChange(safePage + 1)}
-              aria-label="Trang sau"
+              aria-label={t('table.next')}
               className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent md:h-9 md:w-9"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -186,17 +187,18 @@ export function Pagination({
     >
       <p className="text-sm tabular-nums text-muted">
         <span className="hidden sm:inline">
-          {formatCount(from)} tới {formatCount(to)} trong{' '}
+          {t('table.range', { from, to })}{' '}
         </span>
-        {formatCount(safeTotal)} {itemLabel}
+        {format.number(safeTotal)}{' '}
+        {itemLabel ?? t('table.unit', { count: safeTotal })}
       </p>
 
       <div className="flex shrink-0 items-center gap-3 sm:gap-4">
         {showLimitSelect ? (
           <div className="hidden items-center gap-2 sm:flex">
-            <span className="text-xs text-muted">Mỗi trang</span>
+            <span className="text-xs text-muted">{t('table.pageSize')}</span>
             <Select
-              aria-label="Số bản ghi mỗi trang"
+              aria-label={t('table.sizeLabel')}
               value={String(safeLimit)}
               disabled={isLoading}
               onChange={(e) => onLimitChange?.(Number(e.target.value))}
@@ -208,12 +210,15 @@ export function Pagination({
         ) : null}
 
         {safeTotalPages > 1 ? (
-          <nav aria-label="Phân trang" className="flex items-center gap-1">
+          <nav
+            aria-label={t('table.pagination')}
+            className="flex items-center gap-1"
+          >
             <button
               type="button"
               disabled={isLoading || safePage <= 1}
               onClick={() => onPageChange(safePage - 1)}
-              aria-label="Trang trước"
+              aria-label={t('table.previous')}
               className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent md:h-9 md:w-9"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -246,7 +251,7 @@ export function Pagination({
                     type="button"
                     disabled={isLoading}
                     aria-current={isCurrent ? 'page' : undefined}
-                    aria-label={`Trang ${slot}`}
+                    aria-label={t('table.page', { page: slot })}
                     onClick={() => onPageChange(slot)}
                     className={cn(
                       'inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border px-2 text-sm font-medium tabular-nums transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50 md:h-9 md:min-w-9',
@@ -265,7 +270,7 @@ export function Pagination({
               type="button"
               disabled={isLoading || safePage >= safeTotalPages}
               onClick={() => onPageChange(safePage + 1)}
-              aria-label="Trang sau"
+              aria-label={t('table.next')}
               className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent md:h-9 md:w-9"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />

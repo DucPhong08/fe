@@ -1,8 +1,12 @@
+import { NextIntlClientProvider } from 'next-intl';
+import { getLocale, getMessages, getTranslations } from 'next-intl/server';
+import { QueryProvider } from '@/providers/query-provider';
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
+import { SessionProvider } from '@/providers/session-provider';
 import { ScrollbarAutohide } from '@/components/ui/scrollbar-autohide';
 import { ToastProvider } from '@/components/ui/toast';
-import { frontendEnv } from '@/config/env';
+import { brand } from '@/config/brand';
 import './globals.css';
 
 const inter = Inter({
@@ -12,29 +16,31 @@ const inter = Inter({
   display: 'swap',
 });
 
-const title = `${frontendEnv.appName} · Quản trị`;
-const description = 'Quản lý tài khoản, theo dõi hoạt động và tùy chỉnh giao diện.';
-
-export const metadata: Metadata = {
-  metadataBase: new URL('http://localhost:3001'),
-  title: {
-    default: title,
-    template: `%s | ${frontendEnv.appName}`,
-  },
-  description,
-  openGraph: {
-    type: 'website',
-    locale: 'vi_VN',
-    title,
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('common');
+  const locale = await getLocale();
+  const title = `${brand.name} · ${t('admin')}`;
+  const description = t('description');
+  return {
+    metadataBase: new URL('http://localhost:3001'),
+    title: {
+      default: title,
+      template: `%s | ${brand.name}`,
+    },
     description,
-    siteName: frontendEnv.appName,
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
-
+    openGraph: {
+      type: 'website',
+      locale: locale === 'vi' ? 'vi_VN' : 'en_US',
+      title,
+      description,
+      siteName: brand.name,
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+  };
+}
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
@@ -44,15 +50,23 @@ export const viewport: Viewport = {
   ],
 };
 
-const PREFS_INIT_SCRIPT = `(function(){try{var root=document.documentElement;var raw=localStorage.getItem('base-fe-prefs');var prefs=null;if(raw){try{prefs=JSON.parse(raw);}catch(e){prefs=null;}}if(!prefs||typeof prefs!=='object'){var legacy=localStorage.getItem('base-fe-theme');prefs={theme:legacy==='dark'?'dark':'light',accent:'blue',density:'comfortable',radius:'default'};}var t=prefs.theme==='dark'?'dark':'light';var a=['neutral','blue','teal','violet','amber'].indexOf(prefs.accent)!==-1?prefs.accent:'blue';var d=['compact','comfortable','spacious'].indexOf(prefs.density)!==-1?prefs.density:'comfortable';var r=['sharp','default','rounded'].indexOf(prefs.radius)!==-1?prefs.radius:'default';root.classList.toggle('dark',t==='dark');root.dataset.theme=t;root.dataset.accent=a;root.dataset.density=d;root.dataset.radius=r;}catch(e){}})();`;
+const PREFS_INIT_SCRIPT = `(function(){try{var root=document.documentElement;var raw=localStorage.getItem('base-fe-prefs');var prefs=null;if(raw){try{prefs=JSON.parse(raw);}catch(e){prefs=null;}}if(!prefs||typeof prefs!=='object'){var legacy=localStorage.getItem('base-fe-theme');prefs={theme:legacy==='dark'?'dark':'light',accent:'${brand.accent}',density:'comfortable',radius:'default'};}var t=prefs.theme==='dark'?'dark':'light';var a=['neutral','blue','teal','violet','amber'].indexOf(prefs.accent)!==-1?prefs.accent:'${brand.accent}';var d=['compact','comfortable','spacious'].indexOf(prefs.density)!==-1?prefs.density:'comfortable';var r=['sharp','default','rounded'].indexOf(prefs.radius)!==-1?prefs.radius:'default';root.classList.toggle('dark',t==='dark');root.dataset.theme=t;root.dataset.accent=a;root.dataset.density=d;root.dataset.radius=r;}catch(e){}})();`;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+  const t = await getTranslations('common');
+  const { showcase, ...messages } = await getMessages();
   return (
-    <html lang="vi" data-accent="blue" className={inter.variable} suppressHydrationWarning>
+    <html
+      lang={locale}
+      data-accent={brand.accent}
+      className={inter.variable}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: PREFS_INIT_SCRIPT }} />
       </head>
@@ -61,10 +75,22 @@ export default function RootLayout({
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:border focus:border-border-strong focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-popover focus:outline-none focus:ring-2 focus:ring-focus"
         >
-          Chuyển tới nội dung chính
+          {t('skip')}
         </a>
         <ScrollbarAutohide />
-        <ToastProvider>{children}</ToastProvider>
+        <NextIntlClientProvider
+          messages={
+            process.env.NODE_ENV === 'development'
+              ? { ...messages, showcase }
+              : messages
+          }
+        >
+          <QueryProvider>
+            <ToastProvider>
+              <SessionProvider>{children}</SessionProvider>
+            </ToastProvider>
+          </QueryProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

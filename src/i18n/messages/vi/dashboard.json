@@ -1,0 +1,12 @@
+{
+  "description": "Theo dõi tình trạng tài khoản và người dùng mới.",
+  "meta": "Theo dõi tài khoản và trạng thái truy cập.",
+  "total": "Tổng tài khoản",
+  "active": "Đang hoạt động",
+  "locked": "Tạm khóa",
+  "admins": "Quản trị viên",
+  "loadError": "Chưa tải được thống kê",
+  "stats": "Thống kê tài khoản",
+  "recent": "Tài khoản mới nhất",
+  "viewAll": "Xem tất cả"
+}

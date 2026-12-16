@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 
 import {
   createContext,
@@ -52,12 +53,14 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 export function useToast(): ToastContextValue {
   const ctx = useContext(ToastContext);
   if (!ctx) {
-    throw new Error('useToast phải được gọi bên trong <ToastProvider>.');
+    throw new Error('useToast must be used within <ToastProvider>.');
   }
   return ctx;
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const t = useTranslations();
+
   const [items, setItems] = useState<ToastItem[]>([]);
   const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(
     new Map(),
@@ -115,7 +118,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         role="region"
         aria-live="polite"
-        aria-label="Thông báo hệ thống"
+        aria-label={t('common.notifications')}
         className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0"
       >
         {items.map((item) => {
@@ -168,7 +171,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               </div>
               <button
                 type="button"
-                aria-label="Đóng thông báo"
+                aria-label={t('common.closeNotice')}
                 onClick={() => dismiss(item.id)}
                 className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
