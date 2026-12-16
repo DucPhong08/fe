@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+.env*.local
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# Cấu hình cục bộ và công cụ hỗ trợ lập trình
+.env
+.env.*
+!.env.example
+.agents/
+skills-lock.json

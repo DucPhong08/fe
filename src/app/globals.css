@@ -1,0 +1,566 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   1. EVONDEVKIT (ui-ux) DESIGN TOKENS — LIGHT (:root, .force-light)
+   ============================================================================ */
+:root,
+.force-light {
+  color-scheme: light;
+
+  --app-font: var(--font-inter), 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  /* Màu nhấn (Chỗ 1/2 — Nền sáng) */
+  --primary: #181818;
+  --primary-hover: #2e2e2e;
+  --primary-foreground: #ffffff;
+  --primary-light: #1818180d;
+  --surface-selected: color-mix(in srgb, var(--primary) 7%, var(--surface));
+
+  /* Nền, bề mặt & chữ (WCAG AA >= 4.5:1) */
+  --background: #f4f4f6;
+  --surface: #ffffff;
+  --foreground: #2c2c2c;
+  --muted: #5c5c66;
+
+  /* Đường tóc & viền điều khiển */
+  --border: #e8eaef;
+  --border-strong: #d8dce5;
+  --tab-rail: color-mix(in srgb, var(--foreground) 10%, transparent);
+
+  /* Lớp nổi & bóng */
+  --surface-overlay: #ffffff;
+  --elevation-popover:
+    0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --elevation-modal:
+    0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --elevation-card:
+    0 1px 2px 0 rgb(0 0 0 / 0.04), 0 2px 8px -2px rgb(0 0 0 / 0.06);
+
+  /* Tương tác & biểu đồ */
+  --item-hover: #f4f4f6;
+  --chart-fill: var(--primary);
+
+  /* Sắc phân loại (Tinted — P17) */
+  --cat-1: #2563eb;
+  --cat-2: #0d9488;
+  --cat-3: #7c3aed;
+  --cat-4: #c026d3;
+  --cat-5: #0284c7;
+  --cat-6: #4f46e5;
+  --accent-to: #a21caf;
+
+  --secondary: #e7e8ec;
+  --secondary-hover: #dbdce2;
+  --tab-selected: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --background-hover: #e7e7ea;
+  --surface-hover: #f8f8fa;
+
+  --button-hover-surface: #f1f1f3;
+  --button-hover-page: #e4e4e7;
+  --button-hover: var(--button-hover-page);
+
+  --shadow-segment-track:
+    inset 0 0 0 1px rgb(0 0 0 / 0.05), inset 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-segment-thumb:
+    0 0 0 1px rgb(0 0 0 / 0.04), 0 1px 2px rgb(0 0 0 / 0.06),
+    0 2px 6px -2px rgb(0 0 0 / 0.08);
+
+  --ring-focus: rgba(24, 24, 24, 0.12);
+  --border-focus: var(--primary);
+
+  /* Màu mang nghĩa (M7, M30, I4) */
+  --danger: #c70036;
+  --danger-bg: rgb(255 32 86 / 0.1);
+  --danger-bg-hover: rgb(255 32 86 / 0.15);
+
+  --error: #fb2c36;
+  --error-ring: rgb(251 44 54 / 0.1);
+  --error-text: #c10007;
+  --error-bg: #fef2f2;
+  --error-border: #ffc9c9;
+  --error-strong: #b91c1c;
+
+  --success-bg: #ecfdf5;
+  --success: #007a55;
+  --success-border: #a7f3d0;
+  --warning-bg: #fffbeb;
+  --warning: #b45309;
+  --warning-border: #fde68a;
+  --info-bg: #eff6ff;
+  --info: #1d4ed8;
+  --info-border: #bfdbfe;
+  --neutral-bg: #f4f4f5;
+  --neutral: #52525c;
+
+  /* Bo góc & Mật độ mặc định */
+  --radius: 0.75rem;
+  --radius-control: 0.75rem;
+  --density-cell-y: 0.75rem;
+  --density-cell-x: 1rem;
+  --density-card-p: 1.25rem;
+  --density-control-h: 2.5rem;
+
+  /* ==========================================================================
+     2. LUCIAN UX/UI (--ux-*) TOKEN BRIDGE — LIGHT
+     ========================================================================== */
+  --ux-page: var(--background);
+  --ux-surface: var(--surface);
+  --ux-surface-2: #f4f4f6;
+  --ux-surface-3: #e7e8ec;
+  --ux-ink: var(--foreground);
+  --ux-ink-2: #52525c;
+  --ux-ink-3: var(--muted);
+  --ux-line: rgba(24, 24, 24, 0.09);
+  --ux-line-2: rgba(24, 24, 24, 0.16);
+  --ux-accent: #1d4ed8;
+  --ux-accent-2: #0f766e;
+  --ux-accent-soft: rgba(29, 78, 216, 0.12);
+  --ux-accent-ink: #ffffff;
+  --ux-mint: var(--success);
+  --ux-warn: var(--warning);
+  --ux-danger: var(--danger);
+  --ux-glass: rgba(255, 255, 255, 0.65);
+  --ux-glass-line: rgba(255, 255, 255, 0.85);
+  --ux-shadow: rgba(15, 23, 42, 0.08);
+  --ux-shadow-strong: rgba(15, 23, 42, 0.18);
+  --ux-grad: linear-gradient(120deg, #1d4ed8, #0284c7 55%, #0f766e);
+  --ux-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ux-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+/* ============================================================================
+   3. EVONDEVKIT + LUCIAN UX/UI DESIGN TOKENS — DARK (.dark, .force-dark)
+   ============================================================================ */
+.dark,
+.force-dark {
+  color-scheme: dark;
+
+  /* Màu nhấn (Chỗ 2/2 — Nền tối) */
+  --primary: #e9edf5;
+  --primary-hover: #cfd5e0;
+  --primary-foreground: #05060f;
+  --primary-light: rgba(233, 237, 245, 0.1);
+  --surface-selected: color-mix(in srgb, var(--primary) 11%, var(--surface));
+
+  --background: #05060f;
+  --surface: #0f111a;
+  --foreground: #e9edf5;
+  --muted: #9aa3b8;
+
+  --border: rgba(160, 180, 220, 0.14);
+  --border-strong: rgba(160, 180, 220, 0.22);
+
+  --surface-overlay: #171a26;
+  --elevation-popover:
+    0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.5);
+  --elevation-card: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --elevation-modal:
+    0 20px 25px -5px rgb(0 0 0 / 0.6), 0 8px 10px -6px rgb(0 0 0 / 0.6);
+
+  --chart-fill: color-mix(in srgb, var(--primary) 70%, transparent);
+
+  --cat-1: #60a5fa;
+  --cat-2: #2dd4bf;
+  --cat-3: #a78bfa;
+  --cat-4: #e879f9;
+  --cat-5: #38bdf8;
+  --cat-6: #818cf8;
+  --accent-to: #e879f9;
+
+  --item-hover: rgb(255 255 255 / 0.05);
+  --secondary: rgb(255 255 255 / 0.08);
+  --secondary-hover: rgb(255 255 255 / 0.13);
+
+  --background-hover: #171a26;
+  --surface-hover: #141722;
+  --button-hover-surface: rgb(255 255 255 / 0.08);
+  --button-hover-page: rgb(255 255 255 / 0.08);
+
+  --shadow-segment-track:
+    inset 0 0 0 1px var(--border), inset 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-segment-thumb:
+    0 0 0 1px var(--border-strong), inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 1px 2px rgb(0 0 0 / 0.5);
+  --ring-focus: rgba(233, 237, 245, 0.14);
+  --border-focus: rgba(233, 237, 245, 0.42);
+
+  --danger: #ff637e;
+  --danger-bg: rgb(255 32 86 / 0.1);
+  --danger-bg-hover: rgb(255 32 86 / 0.15);
+
+  --error: #fb2c36;
+  --error-ring: rgb(251 44 54 / 0.15);
+  --error-text: #ff7b7e;
+  --error-bg: rgb(251 44 54 / 0.12);
+  --error-border: rgb(251 44 54 / 0.3);
+  --error-strong: #ff7b7e;
+
+  --success-bg: rgb(0 188 125 / 0.15);
+  --success: #34d399;
+  --success-border: rgb(52 211 153 / 0.3);
+  --warning-bg: rgb(254 154 0 / 0.15);
+  --warning: #fbbf24;
+  --warning-border: rgb(251 191 36 / 0.3);
+  --info-bg: rgb(96 165 250 / 0.15);
+  --info: #60a5fa;
+  --info-border: rgb(96 165 250 / 0.3);
+  --neutral-bg: rgb(113 113 123 / 0.18);
+  --neutral: #b8c0d2;
+
+  /* Lucian UX/UI (--ux-*) — Dark */
+  --ux-page: var(--background);
+  --ux-surface: var(--surface);
+  --ux-surface-2: #171a26;
+  --ux-surface-3: #222638;
+  --ux-ink: var(--foreground);
+  --ux-ink-2: rgba(233, 237, 245, 0.76);
+  --ux-ink-3: var(--muted);
+  --ux-line: rgba(160, 180, 220, 0.14);
+  --ux-line-2: rgba(160, 180, 220, 0.24);
+  --ux-accent: #60a5fa;
+  --ux-accent-2: #2dd4bf;
+  --ux-accent-soft: rgba(96, 165, 250, 0.16);
+  --ux-accent-ink: #05060f;
+  --ux-mint: var(--success);
+  --ux-warn: var(--warning);
+  --ux-danger: var(--danger);
+  --ux-glass: rgba(255, 255, 255, 0.06);
+  --ux-glass-line: rgba(255, 255, 255, 0.16);
+  --ux-shadow: rgba(0, 0, 0, 0.45);
+  --ux-shadow-strong: rgba(0, 0, 0, 0.72);
+  --ux-grad: linear-gradient(120deg, #60a5fa, #38bdf8 55%, #2dd4bf);
+}
+
+/* ============================================================================
+   3b. RUNTIME ACCENT TOKENS (WCAG AA >= 4.5:1)
+   ============================================================================ */
+[data-accent='neutral'] {
+  --primary: #181818;
+  --primary-hover: #2e2e2e;
+  --primary-foreground: #ffffff;
+  --primary-light: #1818180d;
+  --surface-selected: color-mix(in srgb, var(--primary) 7%, var(--surface));
+  --ux-accent: #181818;
+  --ux-accent-ink: #ffffff;
+  --ux-accent-soft: rgba(24, 24, 24, 0.08);
+  --ring-focus: rgba(24, 24, 24, 0.12);
+  --border-focus: var(--primary);
+}
+
+.dark[data-accent='neutral'],
+.force-dark[data-accent='neutral'] {
+  --primary: #e9edf5;
+  --primary-hover: #cfd5e0;
+  --primary-foreground: #05060f;
+  --primary-light: rgba(233, 237, 245, 0.1);
+  --surface-selected: color-mix(in srgb, var(--primary) 11%, var(--surface));
+  --ux-accent: #e9edf5;
+  --ux-accent-ink: #05060f;
+  --ux-accent-soft: rgba(233, 237, 245, 0.14);
+  --ring-focus: rgba(233, 237, 245, 0.14);
+  --border-focus: rgba(233, 237, 245, 0.42);
+}
+
+[data-accent='blue'] {
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-foreground: #ffffff;
+  --primary-light: rgba(29, 78, 216, 0.08);
+  --ux-accent: #1d4ed8;
+  --ux-accent-ink: #ffffff;
+  --ux-accent-soft: rgba(29, 78, 216, 0.12);
+  --ring-focus: rgba(29, 78, 216, 0.16);
+  --border-focus: #1d4ed8;
+}
+
+.dark[data-accent='blue'],
+.force-dark[data-accent='blue'] {
+  --primary: #60a5fa;
+  --primary-hover: #93c5fd;
+  --primary-foreground: #05060f;
+  --primary-light: rgba(96, 165, 250, 0.14);
+  --ux-accent: #60a5fa;
+  --ux-accent-ink: #05060f;
+  --ux-accent-soft: rgba(96, 165, 250, 0.18);
+  --ring-focus: rgba(96, 165, 250, 0.22);
+  --border-focus: rgba(96, 165, 250, 0.65);
+}
+
+[data-accent='teal'] {
+  --primary: #0f766e;
+  --primary-hover: #115e59;
+  --primary-foreground: #ffffff;
+  --primary-light: rgba(15, 118, 110, 0.08);
+  --ux-accent: #0f766e;
+  --ux-accent-ink: #ffffff;
+  --ux-accent-soft: rgba(15, 118, 110, 0.12);
+  --ring-focus: rgba(15, 118, 110, 0.16);
+  --border-focus: #0f766e;
+}
+
+.dark[data-accent='teal'],
+.force-dark[data-accent='teal'] {
+  --primary: #2dd4bf;
+  --primary-hover: #5eead4;
+  --primary-foreground: #05060f;
+  --primary-light: rgba(45, 212, 191, 0.14);
+  --ux-accent: #2dd4bf;
+  --ux-accent-ink: #05060f;
+  --ux-accent-soft: rgba(45, 212, 191, 0.18);
+  --ring-focus: rgba(45, 212, 191, 0.22);
+  --border-focus: rgba(45, 212, 191, 0.65);
+}
+
+[data-accent='violet'] {
+  --primary: #6d28d9;
+  --primary-hover: #5b21b6;
+  --primary-foreground: #ffffff;
+  --primary-light: rgba(109, 40, 217, 0.08);
+  --ux-accent: #6d28d9;
+  --ux-accent-ink: #ffffff;
+  --ux-accent-soft: rgba(109, 40, 217, 0.12);
+  --ring-focus: rgba(109, 40, 217, 0.16);
+  --border-focus: #6d28d9;
+}
+
+.dark[data-accent='violet'],
+.force-dark[data-accent='violet'] {
+  --primary: #a78bfa;
+  --primary-hover: #c4b5fd;
+  --primary-foreground: #05060f;
+  --primary-light: rgba(167, 139, 250, 0.14);
+  --ux-accent: #a78bfa;
+  --ux-accent-ink: #05060f;
+  --ux-accent-soft: rgba(167, 139, 250, 0.18);
+  --ring-focus: rgba(167, 139, 250, 0.22);
+  --border-focus: rgba(167, 139, 250, 0.65);
+}
+
+[data-accent='amber'] {
+  --primary: #b45309;
+  --primary-hover: #92400e;
+  --primary-foreground: #ffffff;
+  --primary-light: rgba(180, 83, 9, 0.08);
+  --ux-accent: #b45309;
+  --ux-accent-ink: #ffffff;
+  --ux-accent-soft: rgba(180, 83, 9, 0.12);
+  --ring-focus: rgba(180, 83, 9, 0.16);
+  --border-focus: #b45309;
+}
+
+.dark[data-accent='amber'],
+.force-dark[data-accent='amber'] {
+  --primary: #fbbf24;
+  --primary-hover: #fcd34d;
+  --primary-foreground: #05060f;
+  --primary-light: rgba(251, 191, 36, 0.14);
+  --ux-accent: #fbbf24;
+  --ux-accent-ink: #05060f;
+  --ux-accent-soft: rgba(251, 191, 36, 0.18);
+  --ring-focus: rgba(251, 191, 36, 0.22);
+  --border-focus: rgba(251, 191, 36, 0.65);
+}
+
+/* ============================================================================
+   3c. DENSITY & RADIUS TOKENS
+   ============================================================================ */
+[data-density='compact'] {
+  --density-cell-y: 0.5rem;
+  --density-cell-x: 0.75rem;
+  --density-card-p: 1rem;
+  --density-control-h: 2.25rem;
+}
+
+[data-density='comfortable'] {
+  --density-cell-y: 0.75rem;
+  --density-cell-x: 1rem;
+  --density-card-p: 1.25rem;
+  --density-control-h: 2.5rem;
+}
+
+[data-density='spacious'] {
+  --density-cell-y: 1rem;
+  --density-cell-x: 1.25rem;
+  --density-card-p: 1.5rem;
+  --density-control-h: 2.75rem;
+}
+
+[data-radius='sharp'] {
+  --radius: 0.375rem;
+  --radius-control: 0.5rem;
+}
+
+[data-radius='default'] {
+  --radius: 0.75rem;
+  --radius-control: 0.75rem;
+}
+
+[data-radius='rounded'] {
+  --radius: 1rem;
+  --radius-control: 0.9rem;
+}
+
+/* ============================================================================
+   4. BASE TYPOGRAPHY, FOCUS RING & OUTLINE BUTTON HOVER CONTEXT
+   ============================================================================ */
+@layer base {
+  html {
+    font-family: var(--app-font);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--app-font);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.bg-surface *,
+.bg-surface-overlay * {
+  --button-hover: var(--button-hover-surface);
+}
+
+.bg-surface .bg-background *,
+[class~='hover:bg-item-hover']:hover * {
+  --button-hover: var(--button-hover-page);
+}
+
+/* ============================================================================
+   5. LUCIAN UX/UI (.ux) BASE RULES (MIT License — Seokwoooo)
+   ============================================================================ */
+.ux,
+.ux *,
+.ux *::before,
+.ux *::after {
+  box-sizing: border-box;
+}
+
+.ux {
+  font-family: var(--app-font);
+  color: var(--ux-ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-wrap: break-word;
+}
+
+:where(.ux) :is(button, input, textarea, select) {
+  font: inherit;
+  color: inherit;
+}
+
+:where(.ux) button {
+  cursor: pointer;
+}
+
+.ux :focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.ux [hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ux,
+  .ux *,
+  .ux *::before,
+  .ux *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================================
+   6. THANH CUỘN TỰ ẨN 4PX (I18 — evondevKit, inherits: false tránh recalc DOM)
+   ============================================================================ */
+@property --scrollbar-thumb {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+:root {
+  --scrollbar-thumb: transparent;
+}
+
+:root:hover,
+[class*='overflow-auto']:hover,
+[class*='overflow-y-auto']:hover,
+[class*='overflow-x-auto']:hover,
+[class*='overflow-scroll']:hover {
+  --scrollbar-thumb: color-mix(in srgb, var(--foreground) 16%, transparent);
+}
+
+.is-scrolling {
+  --scrollbar-thumb: color-mix(in srgb, var(--foreground) 28%, transparent);
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--foreground) 40%, transparent);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  :root {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+}
+
+.scrollbar-clean {
+  scrollbar-width: none;
+}
+
+.scrollbar-clean::-webkit-scrollbar {
+  display: none;
+}
+
+[data-scroll-fade='right'] {
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 24px);
+  mask-image: linear-gradient(to left, transparent, #000 24px);
+}
+
+[data-scroll-fade='left'] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 24px);
+  mask-image: linear-gradient(to right, transparent, #000 24px);
+}
+
+[data-scroll-fade='both'] {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 24px,
+    #000 calc(100% - 24px),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 24px,
+    #000 calc(100% - 24px),
+    transparent
+  );
+}
