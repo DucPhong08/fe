@@ -3,9 +3,9 @@ import { PageLayout } from '@/components/layout/page-layout';
 import { SettingsWorkspace } from '@/components/showcase/settings-workspace';
 
 export const metadata: Metadata = {
-  title: 'Tùy biến & Cài đặt',
+  title: 'Cài đặt',
   description:
-    'Tùy chỉnh giao diện sáng/tối, màu nhấn WCAG AA, mật độ hiển thị và độ bo góc trên runtime.',
+    'Điều chỉnh màu sắc, khoảng cách và kiểu bo góc.',
 };
 
 export default function SettingsPage() {
@@ -13,10 +13,10 @@ export default function SettingsPage() {
     <PageLayout
       breadcrumbs={[
         { label: 'Tổng quan', href: '/' },
-        { label: 'Tùy biến & Cài đặt' },
+        { label: 'Cài đặt' },
       ]}
-      title="Tùy biến giao diện & Hệ thống token"
-      description="Điều chỉnh chế độ sáng/tối, bảng màu nhấn, mật độ và độ bo góc kèm xem trước trực tiếp."
+      title="Cài đặt giao diện"
+      description="Điều chỉnh giao diện và xem trước các thay đổi ngay trên trang."
     >
       <SettingsWorkspace />
     </PageLayout>

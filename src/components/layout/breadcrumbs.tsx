@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { frontendEnv } from '@/config/env';
 import { cn } from '@/lib/cn';
 import type { BreadcrumbItem } from './nav-types';
 
@@ -13,17 +14,20 @@ export interface BreadcrumbsProps {
 export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
   if (items.length === 0) return null;
 
-  const backTarget =
-    items.length > 1 ? items[items.length - 2] : items[0];
+  const backTarget = items.length > 1 ? items[items.length - 2] : items[0];
 
   return (
-    <nav aria-label="Breadcrumb" className={cn('min-w-0', className)}>
-      {/* Màn hẹp < sm: hiển thị link quay lại cấp cha gần nhất */}
+    <nav aria-label="Đường dẫn" className={cn('min-w-0', className)}>
+      {!backTarget?.href && (
+        <span className="block truncate text-sm font-semibold sm:hidden">
+          {frontendEnv.appName}
+        </span>
+      )}
       {backTarget?.href ? (
         <Link
           href={backTarget.href}
           title={backTarget.label}
-          className="inline-flex h-10 max-w-48 items-center gap-1 text-sm text-muted transition-colors hover:text-foreground focus:outline-none focus-visible:underline sm:hidden"
+          className="inline-flex h-10 max-w-full items-center gap-1 text-sm text-muted transition-colors hover:text-foreground focus:outline-none focus-visible:underline sm:hidden"
         >
           <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="truncate">{backTarget.label}</span>
@@ -58,9 +62,7 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
                   aria-current={isLast ? 'page' : undefined}
                   className={cn(
                     'inline-flex h-8 max-w-56 items-center truncate',
-                    isLast
-                      ? 'font-medium text-foreground'
-                      : 'text-muted',
+                    isLast ? 'font-medium text-foreground' : 'text-muted',
                   )}
                 >
                   {item.label}

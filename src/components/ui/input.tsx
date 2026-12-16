@@ -89,6 +89,7 @@ export function FormField({
       })}
       <p
         id={msgId}
+        hidden={!hasMessage}
         className={cn(
           'min-h-4 text-xs',
           error ? 'text-[color:var(--error-text)]' : 'text-muted',

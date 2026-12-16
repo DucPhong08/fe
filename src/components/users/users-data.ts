@@ -16,14 +16,12 @@ export interface AccountRow {
   createdAt: string;
 }
 
-export interface AccountFormValues {
-  email: string;
-  fullName: string;
-  department: string;
-  role: AccountRole;
-  status: AccountStatus;
+export type AccountFormValues = Pick<
+  AccountRow,
+  'email' | 'fullName' | 'department' | 'role' | 'status'
+> & {
   quota: string;
-}
+};
 
 /** Dữ liệu mẫu trình diễn UI (tách biệt với UserRecord / CreateUserDto / UpdateUserDto của Backend). */
 export const INITIAL_ACCOUNTS: readonly AccountRow[] = [
@@ -117,30 +115,8 @@ export const INITIAL_ACCOUNTS: readonly AccountRow[] = [
   },
 ];
 
-export const ROLE_FILTER_OPTIONS = [
-  { value: '', label: 'Tất cả vai trò' },
-  { value: 'admin', label: 'Quản trị (admin)' },
-  { value: 'user', label: 'Người dùng (user)' },
-] as const;
-
-export const STATUS_FILTER_OPTIONS = [
-  { value: '', label: 'Tất cả trạng thái' },
-  { value: 'active', label: 'Hoạt động' },
-  { value: 'locked', label: 'Tạm khóa' },
-] as const;
-
-export const ROLE_FORM_OPTIONS = [
-  { value: 'user', label: 'Người dùng (user)' },
-  { value: 'admin', label: 'Quản trị (admin)' },
-] as const;
-
-export const STATUS_FORM_OPTIONS = [
-  { value: 'active', label: 'Hoạt động' },
-  { value: 'locked', label: 'Tạm khóa' },
-] as const;
-
 export const USER_FILTER_KEYS = ['role', 'status'] as const;
-export const USER_DEFAULT_HIDDEN_COLUMNS = ['lastLoginIp'] as const;
+export const USER_DEFAULT_HIDDEN_COLUMNS = ['lastLoginIp', 'quota'] as const;
 
 export const EMPTY_ACCOUNT_FORM: AccountFormValues = {
   email: '',
@@ -155,7 +131,7 @@ export const ROLE_BADGE_META: Record<
   AccountRole,
   { label: string; tone: BadgeTone }
 > = {
-  admin: { label: 'Quản trị', tone: 'warning' },
+  admin: { label: 'Quản trị', tone: 'info' },
   user: { label: 'Người dùng', tone: 'neutral' },
 };
 
@@ -167,15 +143,36 @@ export const STATUS_BADGE_META: Record<
   locked: { label: 'Tạm khóa', tone: 'error' },
 };
 
+export const ROLE_FORM_OPTIONS = Object.entries(ROLE_BADGE_META).map(
+  ([value, { label }]) => ({ value, label }),
+);
+export const STATUS_FORM_OPTIONS = Object.entries(STATUS_BADGE_META).map(
+  ([value, { label }]) => ({ value, label }),
+);
+export const ROLE_FILTER_OPTIONS = [
+  { value: '', label: 'Vai trò' },
+  ...ROLE_FORM_OPTIONS,
+];
+export const STATUS_FILTER_OPTIONS = [
+  { value: '', label: 'Trạng thái' },
+  ...STATUS_FORM_OPTIONS,
+];
+
+const dateFormat = new Intl.DateTimeFormat('vi-VN', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const numberFormat = new Intl.NumberFormat('vi-VN');
+
 export function formatDateVi(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? iso : dateFormat.format(date);
 }
 
 export function formatNumberVi(value: number): string {
-  return new Intl.NumberFormat('vi-VN').format(value);
+  return numberFormat.format(value);
 }
 
 export interface FilterSortPaginateParams {
@@ -208,7 +205,7 @@ export function filterSortPaginateAccounts(
 
   const dir = params.sortOrder === 'asc' ? 1 : -1;
   const field = params.sortField;
-  const sorted = [...filtered].sort((a, b) => {
+  const sorted = filtered.sort((a, b) => {
     if (field === 'quota') return (a.quota - b.quota) * dir;
     if (field === 'email') return a.email.localeCompare(b.email) * dir;
     if (field === 'fullName') {
@@ -248,26 +245,23 @@ export function clampAccountPage(
   accounts: readonly AccountRow[],
   params: FilterSortPaginateParams,
 ): number {
-  const { pageResult } = filterSortPaginateAccounts(accounts, params);
-  const maxPage = Math.max(1, pageResult.totalPages);
-  const current =
-    Number.isFinite(params.page) && params.page >= 1
-      ? Math.trunc(params.page)
-      : 1;
-  return Math.min(current, maxPage);
+  return filterSortPaginateAccounts(accounts, params).pageResult.page;
 }
 
 export function deleteConfirmCopy(
   targets: readonly AccountRow[],
   fallbackCount = targets.length,
 ): { title: string; description: string; confirmLabel: string } {
-  const count = targets.length || Math.max(1, fallbackCount);
+  const count =
+    targets.length > 0
+      ? targets.length
+      : Math.max(0, Math.trunc(fallbackCount));
   const single = targets.length === 1 ? targets[0] : null;
   return {
     title: `Xác nhận xóa ${count} tài khoản khỏi danh sách mẫu?`,
     description: single
-      ? `Tài khoản ${single.fullName} (${single.email}) sẽ bị gỡ khỏi danh sách mẫu trên trình duyệt. Thao tác này chỉ thay đổi dữ liệu minh họa tại trang, chưa ghi xuống cơ sở dữ liệu.`
-      : `${count} tài khoản đã chọn sẽ bị gỡ khỏi danh sách mẫu trên trình duyệt. Thao tác này chỉ thay đổi dữ liệu minh họa tại trang, chưa ghi xuống cơ sở dữ liệu.`,
+      ? `Tài khoản ${single.fullName} (${single.email}) sẽ bị gỡ khỏi danh sách mẫu. Tải lại trang để khôi phục.`
+      : `${count} tài khoản đã chọn sẽ bị gỡ khỏi danh sách mẫu. Tải lại trang để khôi phục.`,
     confirmLabel: `Xóa ${count} tài khoản`,
   };
 }
@@ -280,6 +274,6 @@ export function deletedToastCopy(count: number): {
   return {
     title: `Đã xóa ${safeCount} tài khoản khỏi danh sách mẫu`,
     description:
-      'Chỉ cập nhật dữ liệu minh họa trên phiên trình duyệt hiện tại, chưa gọi API ghi cơ sở dữ liệu.',
+      'Tải lại trang để khôi phục danh sách ban đầu.',
   };
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment, type ReactNode } from 'react';
-import { Check, ChevronDown, Columns3, Rows3, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, Columns3, Rows3, X } from 'lucide-react';
 import type { DensityMode } from '@/hooks/use-theme';
 import { selectionText } from '@/lib/table-state';
 import type { SortOrder } from '@/types/api';
@@ -30,9 +30,9 @@ export interface ToolbarFilterChip {
 }
 
 const DENSITY_OPTIONS: readonly { value: DensityMode; label: string }[] = [
-  { value: 'compact', label: 'Thu gọn (Compact)' },
-  { value: 'comfortable', label: 'Tiêu chuẩn (Comfortable)' },
-  { value: 'spacious', label: 'Thoáng (Spacious)' },
+  { value: 'compact', label: 'Thu gọn' },
+  { value: 'comfortable', label: 'Tiêu chuẩn' },
+  { value: 'spacious', label: 'Thoáng' },
 ];
 
 export interface DataTableToolbarProps {
@@ -102,11 +102,11 @@ export function DataTableToolbar({
   const showBulkBar = selectable && selectedCount > 0;
   const hasToolbarControls = Boolean(
     onSearchChange ||
-      filterSlot ||
-      toolbarActions ||
-      enableColumnVisibility ||
-      enableDensityToggle ||
-      showMobileSort,
+    filterSlot ||
+    toolbarActions ||
+    enableColumnVisibility ||
+    enableDensityToggle ||
+    showMobileSort,
   );
   const showChipsRow =
     Boolean(filterChips && filterChips.length > 0) ||
@@ -115,9 +115,11 @@ export function DataTableToolbar({
   if (!hasToolbarControls && !showBulkBar && !showChipsRow) return null;
 
   const activeSortColumn = sortableColumns.find((col) => col.id === sortField);
-  const activeSortLabel = activeSortColumn
-    ? `${typeof activeSortColumn.header === 'string' ? activeSortColumn.header : activeSortColumn.id} (${sortOrder === 'asc' ? 'tăng' : 'giảm'})`
-    : 'Mặc định';
+  const activeSortLabel =
+    typeof activeSortColumn?.header === 'string'
+      ? activeSortColumn.header
+      : (activeSortColumn?.id ?? 'Mặc định');
+  const SortIcon = sortOrder === 'asc' ? ArrowUp : ArrowDown;
 
   return (
     <>
@@ -149,10 +151,10 @@ export function DataTableToolbar({
             ) : null}
           </div>
         ) : (
-          <div className="flex min-h-11 flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex min-h-11 flex-col gap-2.5 xl:flex-row xl:items-center xl:justify-between">
             <div className="flex min-w-0 flex-1 flex-col gap-2.5 sm:flex-row sm:items-center">
               {onSearchChange ? (
-                <div className="w-full min-w-0 sm:max-w-xs">
+                <div className="w-full min-w-0 sm:max-w-sm">
                   <SearchInput
                     aria-label={searchPlaceholder}
                     placeholder={searchPlaceholder}
@@ -162,26 +164,24 @@ export function DataTableToolbar({
                 </div>
               ) : null}
               {filterSlot ? (
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
                   {filterSlot}
                 </div>
               ) : null}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start">
               {showMobileSort ? (
                 <div className="sm:hidden">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="outline" size="md">
-                        <span className="text-muted">Sắp xếp:</span>
-                        <span className="text-foreground">
-                          {activeSortLabel}
-                        </span>
-                        <ChevronDown
-                          className="h-4 w-4 text-muted"
-                          aria-hidden="true"
-                        />
+                      <Button
+                        variant="outline"
+                        icon={SortIcon}
+                        className="px-3"
+                        aria-label={`Sắp xếp theo ${activeSortLabel}, ${sortOrder === 'asc' ? 'tăng' : 'giảm'} dần`}
+                      >
+                        {activeSortLabel}
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start">
@@ -237,90 +237,93 @@ export function DataTableToolbar({
                 </div>
               ) : null}
 
-              {enableColumnVisibility && hideableColumns.length > 0 ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="outline"
-                      icon={Columns3}
-                      aria-label="Tùy chỉnh hiển thị cột"
-                    >
-                      Cột
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="min-w-60">
-                    <DropdownMenuLabel>Hiển thị cột</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    {hideableColumns.map((col) => {
-                      const isVisible = columnVisibility[col.id] !== false;
-                      const isLastVisible =
-                        isVisible && visibleColumnCount <= 1;
-                      return (
-                        <DropdownMenuItem
-                          key={col.id}
-                          closeOnSelect={false}
-                          disabled={isLastVisible}
-                          onSelect={() =>
-                            onToggleColumnVisible(col.id, !isVisible)
-                          }
-                        >
-                          <span className="flex items-center justify-between gap-3">
-                            <span className="truncate">
-                              {typeof col.header === 'string'
-                                ? col.header
-                                : col.id}
+              <div
+                className={showMobileSort ? 'hidden gap-2 sm:flex' : 'contents'}
+              >
+                {enableColumnVisibility && hideableColumns.length > 0 ? (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="outline"
+                        icon={Columns3}
+                        aria-label="Tùy chỉnh hiển thị cột"
+                      >
+                        Cột
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="min-w-60">
+                      <DropdownMenuLabel>Hiển thị cột</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      {hideableColumns.map((col) => {
+                        const isVisible = columnVisibility[col.id] !== false;
+                        const isLastVisible =
+                          isVisible && visibleColumnCount <= 1;
+                        return (
+                          <DropdownMenuItem
+                            key={col.id}
+                            closeOnSelect={false}
+                            disabled={isLastVisible}
+                            onSelect={() =>
+                              onToggleColumnVisible(col.id, !isVisible)
+                            }
+                          >
+                            <span className="flex items-center justify-between gap-3">
+                              <span className="truncate">
+                                {typeof col.header === 'string'
+                                  ? col.header
+                                  : col.id}
+                              </span>
+                              {isVisible ? (
+                                <Check
+                                  className="h-4 w-4 shrink-0 text-primary"
+                                  aria-hidden="true"
+                                />
+                              ) : null}
                             </span>
-                            {isVisible ? (
-                              <Check
-                                className="h-4 w-4 shrink-0 text-primary"
-                                aria-hidden="true"
-                              />
-                            ) : null}
-                          </span>
-                        </DropdownMenuItem>
-                      );
-                    })}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              ) : null}
+                          </DropdownMenuItem>
+                        );
+                      })}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ) : null}
 
-              {enableDensityToggle ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="outline"
-                      icon={Rows3}
-                      aria-label="Đổi mật độ dòng bảng"
-                    >
-                      Mật độ
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuLabel>Mật độ hiển thị</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    {DENSITY_OPTIONS.map((opt) => {
-                      const active = density === opt.value;
-                      return (
-                        <DropdownMenuItem
-                          key={opt.value}
-                          onSelect={() => onDensityChange(opt.value)}
-                        >
-                          <span className="flex items-center justify-between gap-3">
-                            <span>{opt.label}</span>
-                            {active ? (
-                              <Check
-                                className="h-4 w-4 shrink-0 text-primary"
-                                aria-hidden="true"
-                              />
-                            ) : null}
-                          </span>
-                        </DropdownMenuItem>
-                      );
-                    })}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              ) : null}
-
+                {enableDensityToggle ? (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="outline"
+                        icon={Rows3}
+                        aria-label="Đổi mật độ dòng bảng"
+                      >
+                        Mật độ
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuLabel>Mật độ hiển thị</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      {DENSITY_OPTIONS.map((opt) => {
+                        const active = density === opt.value;
+                        return (
+                          <DropdownMenuItem
+                            key={opt.value}
+                            onSelect={() => onDensityChange(opt.value)}
+                          >
+                            <span className="flex items-center justify-between gap-3">
+                              <span>{opt.label}</span>
+                              {active ? (
+                                <Check
+                                  className="h-4 w-4 shrink-0 text-primary"
+                                  aria-hidden="true"
+                                />
+                              ) : null}
+                            </span>
+                          </DropdownMenuItem>
+                        );
+                      })}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ) : null}
+              </div>
               {toolbarActions}
             </div>
           </div>

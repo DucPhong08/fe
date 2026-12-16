@@ -28,16 +28,17 @@ export interface BreadcrumbItem {
 
 export const DEFAULT_NAV_GROUPS: readonly NavGroup[] = [
   {
+    label: 'Quản lý',
     items: [
       { label: 'Tổng quan', href: '/', icon: 'home' },
-      { label: 'Quản lý người dùng', href: '/users', icon: 'users' },
+      { label: 'Người dùng', href: '/users', icon: 'users' },
     ],
   },
   {
-    label: 'Hệ thống giao diện',
+    label: 'Giao diện',
     items: [
       { label: 'Thư viện thành phần', href: '/components', icon: 'components' },
-      { label: 'Tùy biến & Cài đặt', href: '/settings', icon: 'settings' },
+      { label: 'Cài đặt', href: '/settings', icon: 'settings' },
     ],
   },
 ];

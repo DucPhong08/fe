@@ -35,7 +35,6 @@ import type { BaseQueryParams } from '@/types/api';
 import { UserDetailDrawer } from './user-detail-drawer';
 import { UserFormModal, type AccountFormErrors } from './user-form-modal';
 import {
-  clampAccountPage,
   deleteConfirmCopy,
   deletedToastCopy,
   EMPTY_ACCOUNT_FORM,
@@ -66,6 +65,7 @@ export function UsersWorkspace() {
     defaultHiddenColumns: USER_DEFAULT_HIDDEN_COLUMNS,
     searchDebounceMs: 250,
   });
+  const { setPage, setFilter } = table;
 
   const [accounts, setAccounts] = useState<AccountRow[]>(() => [
     ...INITIAL_ACCOUNTS,
@@ -128,29 +128,6 @@ export function UsersWorkspace() {
     }, 850);
   };
 
-  const activeQueryParams: BaseQueryParams = useMemo(
-    () => ({
-      page: table.page,
-      limit: table.limit,
-      sort: table.sortParam,
-      q: table.search || undefined,
-      filter: {
-        ...(table.filters.role && { role: table.filters.role }),
-        ...(table.filters.status && {
-          isActive: table.filters.status === 'active',
-        }),
-      },
-    }),
-    [
-      table.filters.role,
-      table.filters.status,
-      table.limit,
-      table.page,
-      table.search,
-      table.sortParam,
-    ],
-  );
-
   const { pageResult } = useMemo(
     () =>
       filterSortPaginateAccounts(accounts, {
@@ -172,19 +149,23 @@ export function UsersWorkspace() {
     ],
   );
 
-  const syncValidPage = (nextAccounts: readonly AccountRow[]) => {
-    if (table.page <= 1) return;
-    const nextPage = clampAccountPage(nextAccounts, {
-      page: table.page,
-      limit: table.limit,
-      search: table.search,
-      sortField: table.sortField,
-      sortOrder: table.sortOrder,
-      filters: table.filters,
-    });
-    if (nextPage !== table.page) {
-      table.setPage(nextPage);
-    }
+  useEffect(() => {
+    if (table.page !== pageResult.page) setPage(pageResult.page);
+  }, [pageResult.page, setPage, table.page]);
+
+  const activeQueryParams: BaseQueryParams = {
+    page: pageResult.page,
+    limit: pageResult.limit,
+    sort: ['email', 'createdAt'].includes(table.sortField)
+      ? table.sortParam
+      : undefined,
+    q: table.search,
+    filter: {
+      ...(table.filters.role && { role: table.filters.role }),
+      ...(table.filters.status && {
+        isActive: table.filters.status === 'active',
+      }),
+    },
   };
 
   const openCreateModal = () => {
@@ -223,21 +204,21 @@ export function UsersWorkspace() {
     setInspectingId(null);
   };
 
-  const requestDelete = (ids: string[]) => {
-    setPendingDeleteIds(ids);
+  const requestDelete = (ids: readonly string[]) => {
+    const idSet = new Set(ids);
+    const validIds = accounts
+      .filter((item) => idSet.has(item.id))
+      .map((item) => item.id);
+    if (validIds.length === 0) return;
+    setPendingDeleteIds(validIds);
     deleteDialog.open();
   };
 
   const confirmDelete = () => {
     if (pendingDeleteIds.length === 0) return;
     const deleteSet = new Set(pendingDeleteIds);
-    const removedCount = accounts.reduce(
-      (sum, item) => sum + (deleteSet.has(item.id) ? 1 : 0),
-      0,
-    );
     const nextAccounts = accounts.filter((item) => !deleteSet.has(item.id));
     setAccounts(nextAccounts);
-    syncValidPage(nextAccounts);
     table.setSelectedKeys(
       table.selectedKeys.filter((key) => !deleteSet.has(key)),
     );
@@ -247,11 +228,9 @@ export function UsersWorkspace() {
     if (editingId && deleteSet.has(editingId)) {
       closeFormModal();
     }
-    const toastCopy = deletedToastCopy(removedCount || deleteSet.size);
     notify({
       tone: 'info',
-      title: toastCopy.title,
-      description: toastCopy.description,
+      ...deletedToastCopy(accounts.length - nextAccounts.length),
     });
     deleteDialog.close();
     setPendingDeleteIds([]);
@@ -264,13 +243,10 @@ export function UsersWorkspace() {
       item.id === row.id ? { ...item, status: nextStatus } : item,
     );
     setAccounts(nextAccounts);
-    syncValidPage(nextAccounts);
     notify({
       tone: 'success',
       title:
-        nextStatus === 'locked'
-          ? 'Đã khóa tài khoản'
-          : 'Đã mở khóa tài khoản',
+        nextStatus === 'locked' ? 'Đã khóa tài khoản' : 'Đã mở khóa tài khoản',
       description: `${row.fullName} (${row.email})`,
     });
   };
@@ -281,7 +257,6 @@ export function UsersWorkspace() {
       selectedSet.has(item.id) ? { ...item, status: nextStatus } : item,
     );
     setAccounts(nextAccounts);
-    syncValidPage(nextAccounts);
     notify({
       tone: 'success',
       title: `Đã cập nhật ${table.selectedKeys.length} tài khoản`,
@@ -309,7 +284,7 @@ export function UsersWorkspace() {
         (item) => item.email === normalizedEmail && item.id !== editingId,
       )
     ) {
-      errors.email = 'EMAIL_TAKEN: Email đã được sử dụng trong hệ thống';
+      errors.email = 'Email này đã được sử dụng.';
     }
 
     if (!trimmedName) {
@@ -324,53 +299,42 @@ export function UsersWorkspace() {
 
     if (
       form.quota.trim() === '' ||
-      !Number.isFinite(parsedQuota) ||
+      !Number.isSafeInteger(parsedQuota) ||
       parsedQuota < 0
     ) {
-      errors.quota = 'Hạn mức phải là số không âm';
+      errors.quota = 'Hạn mức phải là số nguyên không âm';
     }
 
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
-      requestAnimationFrame(() => {
-        document
-          .querySelector<HTMLElement>('[role="dialog"] [aria-invalid="true"]')
-          ?.focus();
-      });
       return;
     }
 
+    const values = {
+      email: normalizedEmail,
+      fullName: trimmedName,
+      department: trimmedDept,
+      role: form.role,
+      status: form.status,
+      quota: parsedQuota,
+    };
+
     if (editingId && editingRow) {
-      const nextAccounts = accounts.map((item) =>
-        item.id === editingId
-          ? {
-              ...item,
-              email: normalizedEmail,
-              fullName: trimmedName,
-              department: trimmedDept,
-              role: form.role,
-              status: form.status,
-              quota: parsedQuota,
-            }
-          : item,
+      setAccounts(
+        accounts.map((item) =>
+          item.id === editingId ? { ...item, ...values } : item,
+        ),
       );
-      setAccounts(nextAccounts);
-      syncValidPage(nextAccounts);
       notify({
         tone: 'success',
         title: 'Đã cập nhật tài khoản',
-        description: `Bản ghi ${normalizedEmail} đã được lưu.`,
+        description: normalizedEmail,
       });
     } else {
       const created: AccountRow = {
         id: `usr-${Date.now().toString(36)}`,
-        email: normalizedEmail,
-        fullName: trimmedName,
-        department: trimmedDept,
-        role: form.role,
-        status: form.status,
-        quota: parsedQuota,
-        lastLoginIp: '10.14.0.1',
+        ...values,
+        lastLoginIp: 'Chưa đăng nhập',
         createdAt: new Date().toISOString(),
       };
       setAccounts((prev) => [created, ...prev]);
@@ -387,24 +351,39 @@ export function UsersWorkspace() {
   const columns: DataTableColumn<AccountRow>[] = [
     {
       id: 'fullName',
-      header: 'Người dùng & Đơn vị',
+      header: 'Người dùng',
       sortable: true,
-      sticky: true,
       hideable: false,
-      headerClassName: 'min-w-[230px]',
-      cellClassName: 'min-w-[230px]',
+      widthClassName: 'min-w-[11rem]',
       cell: (row) => (
-        <div className="max-w-xs space-y-0.5">
-          <button
-            type="button"
-            onClick={() => openDetailDrawer(row)}
-            className="cursor-pointer text-left font-medium text-foreground underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-light text-xs font-semibold text-primary xl:inline-flex"
           >
-            {row.fullName}
-          </button>
-          <p className="truncate text-xs text-muted" title={row.department}>
-            {row.department}
-          </p>
+            {row.fullName
+              .split(/\s+/)
+              .slice(-2)
+              .map((word) => word[0])
+              .join('')
+              .toUpperCase()}
+          </span>
+          <div className="min-w-0 max-w-[10rem] md:max-w-[12rem] xl:max-w-[14rem]">
+            <button
+              type="button"
+              onClick={() => openDetailDrawer(row)}
+              className="block min-h-6 max-w-full cursor-pointer truncate rounded text-left font-semibold text-foreground hover:text-primary hover:underline"
+              title={row.fullName}
+            >
+              {row.fullName}
+            </button>
+            <span
+              className="mt-0.5 block truncate text-xs text-muted"
+              title={row.department}
+            >
+              {row.department}
+            </span>
+          </div>
         </div>
       ),
     },
@@ -412,9 +391,15 @@ export function UsersWorkspace() {
       id: 'email',
       header: 'Email',
       sortable: true,
+      widthClassName: 'hidden xl:table-cell',
       cellClassName: 'whitespace-nowrap',
       cell: (row) => (
-        <span className="font-mono text-xs text-foreground">{row.email}</span>
+        <span
+          className="block max-w-[12rem] truncate text-[13px] text-muted xl:max-w-[14rem]"
+          title={row.email}
+        >
+          {row.email}
+        </span>
       ),
     },
     {
@@ -442,6 +427,7 @@ export function UsersWorkspace() {
     {
       id: 'quota',
       header: 'Hạn mức',
+      defaultHidden: true,
       sortable: true,
       align: 'right',
       cellClassName: 'whitespace-nowrap',
@@ -464,7 +450,7 @@ export function UsersWorkspace() {
       id: 'createdAt',
       header: 'Ngày tạo',
       sortable: true,
-      hideBelow: 'lg',
+      hideBelow: 'md',
       cellClassName: 'whitespace-nowrap',
       cell: (row) => (
         <span className="text-xs tabular-nums text-muted">
@@ -477,24 +463,27 @@ export function UsersWorkspace() {
   const filterChips: DataTableFilterChip[] = useMemo(() => {
     const chips: DataTableFilterChip[] = [];
     if (table.filters.role) {
-      const roleMeta = ROLE_BADGE_META[table.filters.role as keyof typeof ROLE_BADGE_META];
+      const roleMeta =
+        ROLE_BADGE_META[table.filters.role as keyof typeof ROLE_BADGE_META];
       chips.push({
         id: 'role',
         label: `Vai trò: ${roleMeta?.label ?? table.filters.role}`,
-        onRemove: () => table.setFilter('role', ''),
+        onRemove: () => setFilter('role', ''),
       });
     }
     if (table.filters.status) {
       const statusMeta =
-        STATUS_BADGE_META[table.filters.status as keyof typeof STATUS_BADGE_META];
+        STATUS_BADGE_META[
+          table.filters.status as keyof typeof STATUS_BADGE_META
+        ];
       chips.push({
         id: 'status',
         label: `Trạng thái: ${statusMeta?.label ?? table.filters.status}`,
-        onRemove: () => table.setFilter('status', ''),
+        onRemove: () => setFilter('status', ''),
       });
     }
     return chips;
-  }, [table]);
+  }, [setFilter, table.filters.role, table.filters.status]);
 
   const hasActiveFilter =
     Boolean(table.search.trim()) || filterChips.length > 0;
@@ -506,8 +495,12 @@ export function UsersWorkspace() {
 
   return (
     <div className="space-y-6">
+      <p role="status" className="sr-only">
+        {pageResult.total} tài khoản. Trang {pageResult.page}.
+      </p>
       <DataTable
         caption="Danh sách tài khoản hệ thống"
+        tableClassName="min-w-[36rem]"
         columns={columns}
         rows={pageResult.data}
         getRowKey={(row) => row.id}
@@ -520,31 +513,36 @@ export function UsersWorkspace() {
         sortField={table.sortField}
         sortOrder={table.sortOrder}
         onSortChange={table.toggleSort}
+        onSortSelect={table.toggleSort}
         searchValue={table.searchDraft}
+        appliedSearch={table.search}
         onSearchChange={table.setSearchDraft}
         searchPlaceholder="Tìm email, họ tên, đơn vị…"
         filterSlot={
-          <>
+          <div className="grid w-full grid-cols-2 gap-2 sm:w-auto">
             <Select
               aria-label="Lọc theo vai trò"
               value={table.filters.role ?? ''}
               onChange={(e) => table.setFilter('role', e.target.value)}
               options={ROLE_FILTER_OPTIONS}
-              wrapperClassName="w-full sm:w-44"
+              wrapperClassName="min-w-0 sm:w-40"
+              className="text-sm"
             />
             <Select
               aria-label="Lọc theo trạng thái"
               value={table.filters.status ?? ''}
               onChange={(e) => table.setFilter('status', e.target.value)}
               options={STATUS_FILTER_OPTIONS}
-              wrapperClassName="w-full sm:w-44"
+              wrapperClassName="min-w-0 sm:w-40"
+              className="text-sm"
             />
-          </>
+          </div>
         }
         toolbarActions={
           <Button
             variant="primary"
             icon={Plus}
+            className="px-3 sm:px-4"
             onClick={openCreateModal}
             size="md"
           >
@@ -555,7 +553,7 @@ export function UsersWorkspace() {
         hasActiveFilter={hasActiveFilter}
         onClearFilters={table.resetFilters}
         emptyTitle="Chưa có tài khoản nào"
-        emptyMessage="Danh sách mẫu hiện đang trống. Hãy thêm tài khoản mới để kiểm thử các thao tác trên bảng."
+        emptyMessage="Thêm tài khoản để bắt đầu quản lý người dùng."
         emptyAction={
           <Button variant="primary" onClick={openCreateModal}>
             + Thêm tài khoản
@@ -608,7 +606,15 @@ export function UsersWorkspace() {
         onToggleExpand={table.toggleExpand}
         renderExpandedRow={(row) => (
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-            <div className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-xs sm:grid-cols-3">
+            <div className="grid min-w-0 grid-cols-1 gap-x-5 gap-y-2 text-sm [overflow-wrap:anywhere] sm:grid-cols-2">
+              <div>
+                <span className="text-muted">Email </span>
+                <span className="font-medium">{row.email}</span>
+              </div>
+              <div>
+                <span className="text-muted">Hạn mức </span>
+                <span className="font-medium">{formatNumberVi(row.quota)}</span>
+              </div>
               <div>
                 <span className="text-muted">Đơn vị: </span>
                 <span className="font-medium text-foreground">
@@ -649,7 +655,6 @@ export function UsersWorkspace() {
           </div>
         )}
         stickyHeader
-        stickyFirstColumn
         rowActions={(row) => (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -688,7 +693,7 @@ export function UsersWorkspace() {
                 danger
                 onSelect={() => requestDelete([row.id])}
               >
-                Xóa khỏi danh sách mẫu
+                Xóa tài khoản
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -702,23 +707,21 @@ export function UsersWorkspace() {
                 <button
                   type="button"
                   onClick={() => openDetailDrawer(row)}
-                  className="inline-flex min-h-10 cursor-pointer items-center truncate text-left text-sm font-medium text-foreground underline-offset-4 hover:underline"
+                  className="inline-flex min-h-10 cursor-pointer items-center break-words text-left text-sm font-semibold [overflow-wrap:anywhere] text-foreground underline-offset-4 hover:underline"
                 >
                   {row.fullName}
                 </button>
-                <p className="truncate font-mono text-xs text-muted">
-                  {row.email}
-                </p>
+                <p className="break-all text-[13px] text-muted">{row.email}</p>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <Badge tone={statusMeta.tone} dot>
                     {statusMeta.label}
                   </Badge>
                   <Badge tone={roleMeta.tone}>{roleMeta.label}</Badge>
                 </div>
-                <span className="font-mono text-xs font-medium tabular-nums text-foreground">
-                  {formatNumberVi(row.quota)}
+                <span className="text-xs tabular-nums text-muted">
+                  Hạn mức {formatNumberVi(row.quota)}
                 </span>
               </div>
             </div>
@@ -740,10 +743,6 @@ export function UsersWorkspace() {
         compiledQueryUrl={compiledQueryUrl}
         syncUrl={table.syncUrl}
         pageResult={pageResult}
-        filters={table.filters}
-        search={table.search}
-        sortField={table.sortField}
-        sortOrder={table.sortOrder}
         simLoading={simLoading}
         simFetching={simFetching}
         simError={simError}
@@ -755,13 +754,15 @@ export function UsersWorkspace() {
         onToggleError={() => {
           setSimLoading(false);
           setSimError((prev) =>
-            prev ? null : 'Mất kết nối tạm thời tới cụm PostgreSQL chính',
+            prev
+              ? null
+              : 'Chưa tải được danh sách tài khoản. Vui lòng thử lại.',
           );
         }}
       />
 
       <UserFormModal
-        open={formModal.isOpen}
+        open={formModal.isOpen && (!editingId || Boolean(editingRow))}
         onClose={closeFormModal}
         editingRow={editingRow}
         form={form}

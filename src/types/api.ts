@@ -61,6 +61,7 @@ export const FILTER_OPS = [
   'ilike',
   'between',
   'null',
+  'isNull',
 ] as const;
 
 export type FilterOp = (typeof FILTER_OPS)[number];

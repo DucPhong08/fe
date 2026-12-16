@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
 import { Check, Moon, RotateCcw, Sparkles, Sun } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -8,7 +7,7 @@ import { Card, StatCard } from '@/components/ui/card';
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
 import { Input } from '@/components/ui/input';
 import { RadioGroup } from '@/components/ui/radio-group';
-import { SwitchRow, type SwitchSaveStatus } from '@/components/ui/switch';
+import { SwitchRow } from '@/components/ui/switch';
 import { useToast } from '@/components/ui/toast';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import {
@@ -23,14 +22,14 @@ import { cn } from '@/lib/cn';
 const THEME_OPTIONS = [
   {
     value: 'light',
-    label: 'Giao diện sáng (Light)',
-    description: 'Nền #f4f4f6, card trắng #ffffff, tương phản WCAG AA.',
+    label: 'Sáng',
+    description: 'Chữ đậm trên nền sáng.',
     icon: Sun,
   },
   {
     value: 'dark',
-    label: 'Giao diện tối (Dark)',
-    description: 'Nền #05060f, bề mặt #0f111a, dịu mắt ban đêm.',
+    label: 'Tối',
+    description: 'Chữ sáng trên nền tối.',
     icon: Moon,
   },
 ] as const;
@@ -40,59 +39,53 @@ const ACCENT_OPTIONS: readonly {
   label: string;
   swatchLight: string;
   swatchDark: string;
-  contrastNote: string;
 }[] = [
   {
     value: 'neutral',
     label: 'Trung tính',
     swatchLight: '#181818',
     swatchDark: '#e9edf5',
-    contrastNote: '17.7:1',
   },
   {
     value: 'blue',
     label: 'Xanh dương',
     swatchLight: '#1d4ed8',
     swatchDark: '#60a5fa',
-    contrastNote: '6.7:1',
   },
   {
     value: 'teal',
     label: 'Xanh ngọc',
     swatchLight: '#0f766e',
     swatchDark: '#2dd4bf',
-    contrastNote: '5.4:1',
   },
   {
     value: 'violet',
     label: 'Tím chàm',
     swatchLight: '#6d28d9',
     swatchDark: '#a78bfa',
-    contrastNote: '7.1:1',
   },
   {
     value: 'amber',
     label: 'Hổ phách',
     swatchLight: '#b45309',
     swatchDark: '#fbbf24',
-    contrastNote: '5.0:1',
   },
 ];
 
 const DENSITY_OPTIONS = [
   {
     value: 'compact',
-    label: 'Thu gọn (Compact)',
+    label: 'Thu gọn',
     description: 'Tăng số dòng hiển thị trên màn hình vận hành.',
   },
   {
     value: 'comfortable',
-    label: 'Tiêu chuẩn (Comfortable)',
-    description: 'Cân bằng khoảng thở và mật độ thông tin.',
+    label: 'Tiêu chuẩn',
+    description: 'Khoảng cách vừa phải giữa các dòng.',
   },
   {
     value: 'spacious',
-    label: 'Thoáng (Spacious)',
+    label: 'Thoáng',
     description: 'Tối ưu đọc lướt cho màn hình tổng quan.',
   },
 ] as const;
@@ -103,17 +96,10 @@ const RADIUS_OPTIONS = [
   { value: 'rounded', label: 'Bo mềm (16px)' },
 ] as const;
 
-interface PreviewTokenRow {
-  id: string;
-  token: string;
-  usage: string;
-  status: string;
-}
-
-const PREVIEW_ROWS: readonly PreviewTokenRow[] = [
-  { id: 't1', token: '--primary', usage: 'Nút chính & chỉ báo đang chọn', status: 'WCAG AA' },
-  { id: 't2', token: '--density-cell-y', usage: 'Đệm dọc ô DataTable', status: 'Runtime' },
-  { id: 't3', token: '--radius', usage: 'Bo góc Card & Control', status: 'Runtime' },
+const PREVIEW_ROWS = [
+  { id: '1', label: 'Tài khoản', active: true },
+  { id: '2', label: 'Thông báo', active: false },
+  { id: '3', label: 'Lịch học', active: true },
 ];
 
 export function SettingsWorkspace() {
@@ -145,51 +131,18 @@ export function SettingsWorkspace() {
     'base-fe-pref-autosave',
     true,
   );
-  const [saveStates, setSaveStates] = useState<Record<string, SwitchSaveStatus>>(
-    {},
-  );
-  const saveTimersRef = useRef<number[]>([]);
 
-  useEffect(() => {
-    const timers = saveTimersRef.current;
-    return () => {
-      for (const id of timers) window.clearTimeout(id);
-    };
-  }, []);
-
-  const simulateAutoSave = (key: string, nextValue: boolean, setter: (v: boolean) => void) => {
-    setter(nextValue);
-    setSaveStates((prev) => ({ ...prev, [key]: 'saving' }));
-    const t1 = window.setTimeout(() => {
-      setSaveStates((prev) => ({ ...prev, [key]: 'saved' }));
-      const t2 = window.setTimeout(() => {
-        setSaveStates((prev) => ({ ...prev, [key]: 'idle' }));
-      }, 1800);
-      saveTimersRef.current.push(t2);
-    }, 300);
-    saveTimersRef.current.push(t1);
-  };
-
-  const previewColumns: DataTableColumn<PreviewTokenRow>[] = [
+  const previewColumns: DataTableColumn<(typeof PREVIEW_ROWS)[number]>[] = [
+    { id: 'label', header: 'Nội dung', accessorKey: 'label' },
     {
-      id: 'token',
-      header: 'CSS Token',
-      cell: (row) => (
-        <code className="font-mono text-xs font-medium text-foreground">
-          {row.token}
-        </code>
-      ),
-    },
-    {
-      id: 'usage',
-      header: 'Vai trò',
-      cell: (row) => <span className="text-xs text-muted">{row.usage}</span>,
-    },
-    {
-      id: 'status',
-      header: 'Chuẩn',
+      id: 'active',
+      header: 'Trạng thái',
       align: 'right',
-      cell: (row) => <Badge tone="success">{row.status}</Badge>,
+      cell: (row) => (
+        <Badge tone={row.active ? 'success' : 'neutral'} dot>
+          {row.active ? 'Đang bật' : 'Đã tắt'}
+        </Badge>
+      ),
     },
   ];
 
@@ -197,8 +150,8 @@ export function SettingsWorkspace() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
       <div className="min-w-0 space-y-6 lg:col-span-3">
         <Card
-          title="Giao diện & Màu nhấn"
-          description="Lưu đồng bộ vào localStorage ('base-fe-prefs') và áp trước khi paint để tránh FOUC."
+          title="Màu sắc"
+          description="Chọn nền và màu cho nút bấm, đường dẫn và mục đang chọn."
           action={
             <Button
               variant="outline"
@@ -209,7 +162,7 @@ export function SettingsWorkspace() {
                 notify({
                   tone: 'info',
                   title: 'Đã khôi phục mặc định',
-                  description: 'Theme sáng, màu nhấn trung tính, mật độ chuẩn.',
+                  description: 'Nền sáng, màu xanh dương, mật độ tiêu chuẩn.',
                 });
               }}
             >
@@ -219,7 +172,7 @@ export function SettingsWorkspace() {
         >
           <div className="space-y-6">
             <RadioGroup
-              label="Chế độ màu (data-theme)"
+              label="Chế độ hiển thị"
               layout="card"
               options={THEME_OPTIONS}
               value={mounted ? theme : 'light'}
@@ -228,11 +181,11 @@ export function SettingsWorkspace() {
 
             <div className="space-y-2.5">
               <p className="text-sm font-medium text-foreground">
-                Màu nhấn thương hiệu (data-accent · WCAG AA &ge; 4.5:1)
+                Màu nhấn
               </p>
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
                 {ACCENT_OPTIONS.map((item) => {
-                  const active = (mounted ? accent : 'neutral') === item.value;
+                  const active = (mounted ? accent : 'blue') === item.value;
                   const swatchColor =
                     mounted && isDark ? item.swatchDark : item.swatchLight;
                   return (
@@ -265,9 +218,6 @@ export function SettingsWorkspace() {
                         <p className="text-xs font-medium text-foreground">
                           {item.label}
                         </p>
-                        <p className="font-mono text-[11px] text-muted">
-                          {item.contrastNote}
-                        </p>
                       </div>
                     </button>
                   );
@@ -278,12 +228,12 @@ export function SettingsWorkspace() {
         </Card>
 
         <Card
-          title="Mật độ & Bo góc"
-          description="Điều chỉnh trực tiếp biến CSS --density-* và --radius trên thẻ <html>."
+          title="Khoảng cách và bo góc"
+          description="Điều chỉnh kích thước các hàng và hình dáng nút bấm."
         >
           <div className="space-y-6">
             <RadioGroup
-              label="Mật độ hiển thị (data-density)"
+              label="Mật độ hiển thị"
               layout="column"
               options={DENSITY_OPTIONS}
               value={mounted ? density : 'comfortable'}
@@ -292,7 +242,7 @@ export function SettingsWorkspace() {
 
             <div className="border-t border-border pt-5">
               <RadioGroup
-                label="Độ bo góc thành phần (data-radius)"
+                label="Độ bo góc"
                 layout="row"
                 options={RADIUS_OPTIONS}
                 value={mounted ? radius : 'default'}
@@ -305,13 +255,13 @@ export function SettingsWorkspace() {
         <Card
           title={
             autoSavePref
-              ? 'Tùy chọn vận hành (Tự lưu)'
-              : 'Tùy chọn vận hành (Lưu thủ công)'
+              ? 'Tự động lưu'
+              : 'Lưu thủ công'
           }
           description={
             autoSavePref
-              ? 'Mọi thay đổi được lưu ngay kèm chỉ báo trạng thái tại chỗ.'
-              : 'Tự động lưu giao diện đang tắt — bấm "Lưu cấu hình ngay" để ghi vào localStorage.'
+              ? 'Tùy chọn giao diện được lưu trên trình duyệt này.'
+              : 'Nhấn “Lưu cấu hình” để giữ các thay đổi sau khi tải lại trang.'
           }
           action={
             !autoSavePref ? (
@@ -324,42 +274,33 @@ export function SettingsWorkspace() {
                     tone: 'success',
                     title: 'Đã lưu cấu hình giao diện',
                     description:
-                      'Đã ghi theme, màu nhấn, mật độ và bo góc vào localStorage.',
+                      'Các lựa chọn đã được lưu trên trình duyệt này.',
                   });
                 }}
               >
-                Lưu cấu hình ngay
+                Lưu cấu hình
               </Button>
             ) : undefined
           }
         >
           <div className="divide-y divide-border">
             <SwitchRow
-              label="Đồng bộ bộ lọc bảng vào URL SearchParams"
+              label="Lưu bộ lọc trong đường dẫn"
               description="Giữ nguyên trang, sắp xếp và từ khóa khi tải lại trình duyệt."
               checked={syncUrlPref}
-              saveStatus={saveStates.syncUrl ?? 'idle'}
-              onCheckedChange={(v) =>
-                simulateAutoSave('syncUrl', v, setSyncUrlPref)
-              }
+              onCheckedChange={setSyncUrlPref}
             />
             <SwitchRow
-              label="Giữ dữ liệu cũ khi đang tải lại (isFetching)"
-              description="Hiển thị thanh tiến độ mảnh thay vì xóa bảng bằng skeleton."
+              label="Giữ danh sách trong khi tải lại"
+              description="Theo dõi tiến độ phía trên bảng."
               checked={keepPrevPref}
-              saveStatus={saveStates.keepPrev ?? 'idle'}
-              onCheckedChange={(v) =>
-                simulateAutoSave('keepPrev', v, setKeepPrevPref)
-              }
+              onCheckedChange={setKeepPrevPref}
             />
             <SwitchRow
               label="Tự động lưu tùy chỉnh giao diện"
-              description="Ghi trực tiếp cấu hình màu nhấn và mật độ vào trình duyệt."
+              description="Giữ màu sắc, mật độ và bo góc khi mở lại trang."
               checked={autoSavePref}
-              saveStatus={saveStates.autoSave ?? 'idle'}
-              onCheckedChange={(v) =>
-                simulateAutoSave('autoSave', v, setAutoSavePref)
-              }
+              onCheckedChange={setAutoSavePref}
             />
           </div>
         </Card>
@@ -368,24 +309,23 @@ export function SettingsWorkspace() {
       <div className="min-w-0 space-y-6 lg:col-span-2">
         <Card
           variant="elevated"
-          title="Xem trước trực tiếp"
+          title="Xem trước"
           badge={<Badge tone="info">Trực tiếp</Badge>}
-          description="Card, StatCard, Input, Button và DataTable tự động cập nhật theo token."
+          description="Các thành phần bên dưới thay đổi theo lựa chọn của bạn."
         >
           <div className="space-y-4">
             <StatCard
-              label="Chỉ số mẫu theo token hiện tại"
+              label="Tỉ lệ hoàn thành"
               value="98,6%"
               delta="+2,4%"
               trend="up"
               icon={<Sparkles className="h-4 w-4" aria-hidden="true" />}
-              hint={`Theme: ${mounted ? theme : 'light'} · Accent: ${mounted ? accent : 'neutral'}`}
             />
 
             <div className="space-y-2.5 rounded-card border border-border bg-background p-3">
               <Input
                 aria-label="Ô nhập xem trước bo góc"
-                defaultValue="Token CSS cập nhật tức thì"
+                defaultValue="Nội dung mẫu"
               />
               <div className="flex flex-wrap items-center gap-2">
                 <Button variant="primary" size="sm">
@@ -395,17 +335,17 @@ export function SettingsWorkspace() {
                   Nút phụ
                 </Button>
                 <Badge tone="success" dot>
-                  WCAG AA
+                  Đã lưu
                 </Badge>
               </div>
             </div>
 
             <DataTable
-              caption="Bảng xem trước token"
+              caption="Bảng xem trước"
               columns={previewColumns}
               rows={PREVIEW_ROWS}
               getRowKey={(row) => row.id}
-              tableClassName="min-w-[360px]"
+              tableClassName="min-w-0"
             />
           </div>
         </Card>

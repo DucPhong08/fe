@@ -19,14 +19,14 @@
   --surface-selected: color-mix(in srgb, var(--primary) 7%, var(--surface));
 
   /* Nền, bề mặt & chữ (WCAG AA >= 4.5:1) */
-  --background: #f4f4f6;
+  --background: #f5f7fb;
   --surface: #ffffff;
-  --foreground: #2c2c2c;
-  --muted: #5c5c66;
+  --foreground: #16233b;
+  --muted: #55647a;
 
   /* Đường tóc & viền điều khiển */
-  --border: #e8eaef;
-  --border-strong: #d8dce5;
+  --border: #e1e6ef;
+  --border-strong: #c7d0df;
   --tab-rail: color-mix(in srgb, var(--foreground) 10%, transparent);
 
   /* Lớp nổi & bóng */
@@ -39,7 +39,7 @@
     0 1px 2px 0 rgb(0 0 0 / 0.04), 0 2px 8px -2px rgb(0 0 0 / 0.06);
 
   /* Tương tác & biểu đồ */
-  --item-hover: #f4f4f6;
+  --item-hover: #f5f7fb;
   --chart-fill: var(--primary);
 
   /* Sắc phân loại (Tinted — P17) */
@@ -107,7 +107,7 @@
      ========================================================================== */
   --ux-page: var(--background);
   --ux-surface: var(--surface);
-  --ux-surface-2: #f4f4f6;
+  --ux-surface-2: #f5f7fb;
   --ux-surface-3: #e7e8ec;
   --ux-ink: var(--foreground);
   --ux-ink-2: #52525c;
@@ -459,8 +459,9 @@
   cursor: pointer;
 }
 
+body :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible,
 .ux :focus-visible {
-  outline: 2px solid var(--border-focus);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -469,10 +470,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ux,
-  .ux *,
-  .ux *::before,
-  .ux *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;

@@ -16,5 +16,5 @@ export const frontendEnv = {
     process.env.NEXT_PUBLIC_API_TIMEOUT_MS,
     15_000,
   ),
-  appName: process.env.NEXT_PUBLIC_APP_NAME?.trim() || 'Base FE',
+  appName: process.env.NEXT_PUBLIC_APP_NAME?.trim() || 'Học Tập',
 } as const;

@@ -6,8 +6,7 @@ import { UsersWorkspace } from '@/components/users/users-workspace';
 
 export const metadata: Metadata = {
   title: 'Quản lý người dùng',
-  description:
-    'Quản lý danh sách tài khoản với Flagship DataTable: tìm kiếm debounce, lọc nhiều tiêu chí, chọn đa trang, mở rộng dòng, Drawer và Modal.',
+  description: 'Tìm kiếm, phân quyền và quản lý trạng thái tài khoản.',
 };
 
 export default function UsersPage() {
@@ -18,7 +17,7 @@ export default function UsersPage() {
         { label: 'Quản lý người dùng' },
       ]}
       title="Quản lý người dùng"
-      description="Bảng dữ liệu chuẩn đồng bộ URL QueryParser, hỗ trợ chọn nhiều dòng qua nhiều trang, ẩn/hiện cột, đổi mật độ và xem chi tiết bằng Drawer."
+      description="Tìm tài khoản, quản lý vai trò và thay đổi trạng thái truy cập."
     >
       <Suspense fallback={<TableSkeleton columns={6} rows={5} />}>
         <UsersWorkspace />

@@ -66,6 +66,7 @@ export interface DataTableProps<T> {
   onSortSelect?: (field: string, order: SortOrder) => void;
 
   searchValue?: string;
+  appliedSearch?: string;
   onSearchChange?: (value: string) => void;
   searchPlaceholder?: string;
   filterSlot?: ReactNode;
@@ -150,6 +151,7 @@ export function DataTable<T>({
   onSortChange,
   onSortSelect,
   searchValue,
+  appliedSearch,
   onSearchChange,
   searchPlaceholder = 'Tìm kiếm…',
   filterSlot,
@@ -381,7 +383,7 @@ export function DataTable<T>({
                       isSelected && 'bg-[color:var(--surface-selected)]',
                     )}
                   >
-                    <div className="flex items-start gap-3">
+                    <div className="flex items-start gap-2">
                       {selectable ? (
                         <div className="pt-0.5">
                           <Checkbox
@@ -396,7 +398,7 @@ export function DataTable<T>({
                       <div className="min-w-0 flex-1">
                         {renderMobileRow(row)}
                       </div>
-                      <div className="flex shrink-0 items-center gap-1">
+                      <div className="flex shrink-0 flex-col items-center gap-1">
                         {renderExpandedRow ? (
                           <button
                             type="button"
@@ -438,7 +440,7 @@ export function DataTable<T>({
             className={cn(
               'w-full overflow-x-auto',
               stickyHeader && 'max-h-[34rem] overflow-y-auto',
-              renderMobileRow && !showEmptyOrError && 'hidden sm:block',
+              renderMobileRow && 'hidden sm:block',
             )}
           >
             <table
@@ -583,7 +585,7 @@ export function DataTable<T>({
                   {rowActions ? (
                     <th
                       scope="col"
-                      className="w-12 whitespace-nowrap px-4 py-3 text-right text-xs font-medium text-muted"
+                      className="sticky right-0 z-10 w-12 whitespace-nowrap bg-surface px-3 py-3 text-right text-xs font-medium text-muted"
                     >
                       <span className="sr-only">{rowActionsHeader}</span>
                     </th>
@@ -714,7 +716,14 @@ export function DataTable<T>({
                           })}
 
                           {rowActions ? (
-                            <td className="w-12 whitespace-nowrap px-4 py-2 text-right align-middle">
+                            <td
+                              className={cn(
+                                'sticky right-0 z-10 w-12 whitespace-nowrap px-3 py-2 text-right align-middle',
+                                isSelected
+                                  ? 'bg-[color:var(--surface-selected)]'
+                                  : 'bg-surface group-hover:bg-surface-hover',
+                              )}
+                            >
                               {rowActions(row)}
                             </td>
                           ) : null}
@@ -751,7 +760,7 @@ export function DataTable<T>({
                   title={emptyTitle}
                   message={emptyMessage}
                   action={emptyAction}
-                  query={searchValue}
+                  query={appliedSearch ?? searchValue}
                   hasActiveFilter={hasActiveFilter}
                   onClear={onClearFilters}
                 />

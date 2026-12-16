@@ -26,11 +26,11 @@ export function PageHeader({
     >
       <div className="min-w-0 flex-1">
         {breadcrumbs?.length ? <Breadcrumbs items={breadcrumbs} /> : null}
-        <h1 className="text-xl font-semibold text-balance text-foreground">
+        <h1 className="text-2xl font-bold tracking-tight text-balance sm:text-[1.75rem] text-foreground">
           {title}
         </h1>
         {description ? (
-          <p className="mt-1 max-w-[55ch] text-sm text-pretty text-muted">
+          <p className="mt-1.5 max-w-[68ch] text-sm text-pretty text-muted">
             {description}
           </p>
         ) : null}

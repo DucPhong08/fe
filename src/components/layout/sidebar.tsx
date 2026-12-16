@@ -1,11 +1,13 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Activity,
   Database,
   Folder,
+  GraduationCap,
   Home,
   Layers,
   Settings,
@@ -14,6 +16,9 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
+import { frontendEnv } from '@/config/env';
+import { useDialogFocus } from '@/hooks/use-dialog-focus';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/cn';
 import { useAppShellState } from './app-shell-context';
 import {
@@ -57,8 +62,8 @@ function SidebarContent({
   return (
     <>
       <div className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-4">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-primary text-primary-foreground">
-          <Database className="h-4 w-4" aria-hidden="true" />
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary text-primary-foreground">
+          <GraduationCap className="h-6 w-6" aria-hidden="true" />
         </div>
         <div
           aria-hidden={collapsed || undefined}
@@ -67,7 +72,7 @@ function SidebarContent({
             collapsed && 'opacity-0',
           )}
         >
-          <p className="truncate text-sm font-semibold text-foreground">
+          <p className="truncate text-base font-bold tracking-tight text-foreground">
             {brandName}
           </p>
           <p className="truncate text-xs text-muted">{brandSubtitle}</p>
@@ -76,16 +81,16 @@ function SidebarContent({
 
       <nav
         aria-label="Điều hướng chính"
-        className="flex-1 overflow-y-auto px-3 py-3 [scrollbar-width:none]"
+        className="flex-1 overflow-y-auto px-3 py-5 [scrollbar-width:none]"
       >
         {navItems.map((group, groupIdx) => (
-          <div key={group.label ?? groupIdx} className="mt-4 first:mt-0">
+          <div key={group.label ?? groupIdx} className="mt-6 first:mt-0">
             {group.label ? (
               <div className="relative flex h-8 items-center px-3">
                 <span
                   aria-hidden={collapsed || undefined}
                   className={cn(
-                    'whitespace-nowrap text-xs font-medium uppercase tracking-wide text-muted transition-opacity duration-150 motion-reduce:transition-none',
+                    'whitespace-nowrap text-[11px] font-semibold uppercase tracking-widest text-muted transition-opacity duration-150 motion-reduce:transition-none',
                     collapsed && 'opacity-0',
                   )}
                 >
@@ -121,11 +126,14 @@ function SidebarContent({
                     className={cn(
                       'relative flex min-h-11 w-full items-center gap-2.5 whitespace-nowrap rounded-control px-3 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus lg:min-h-0 lg:h-[var(--density-control-h,2.5rem)]',
                       isActive
-                        ? 'bg-secondary font-medium text-foreground'
-                        : 'text-foreground/75 hover:bg-item-hover hover:text-foreground',
+                        ? 'bg-primary-light font-semibold text-primary'
+                        : 'font-medium text-muted hover:bg-item-hover hover:text-foreground',
                     )}
                   >
-                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <Icon
+                      className="h-[1.125rem] w-[1.125rem] shrink-0"
+                      aria-hidden="true"
+                    />
                     <span
                       aria-hidden={collapsed || undefined}
                       className={cn(
@@ -171,18 +179,28 @@ function SidebarContent({
 
 export function Sidebar({
   navItems = DEFAULT_NAV_GROUPS,
-  brandName = 'Base FE',
-  brandSubtitle = 'Next 15 · Tailwind v3',
+  brandName = frontendEnv.appName,
+  brandSubtitle = 'Không gian quản trị',
 }: SidebarProps) {
   const { isCollapsed, isMobileOpen, closeMobile } = useAppShellState();
 
+  const mobileNav = useRef<HTMLElement>(null);
+  const desktop = useMediaQuery('(min-width: 1024px)');
+  useDialogFocus({
+    open: isMobileOpen,
+    mounted: true,
+    containerRef: mobileNav,
+  });
+  useEffect(() => {
+    if (desktop && isMobileOpen) closeMobile();
+  }, [desktop, isMobileOpen, closeMobile]);
+
   return (
     <>
-      {/* Desktop Sidebar: trắng --surface cạnh nền --background, không border-r */}
       <aside
         className={cn(
-          'hidden shrink-0 flex-col overflow-hidden bg-surface transition-[width] duration-200 ease-out motion-reduce:transition-none lg:flex',
-          isCollapsed ? 'w-16' : 'w-64',
+          'sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden border-r border-border bg-surface transition-[width] duration-200 ease-out motion-reduce:transition-none lg:flex',
+          isCollapsed ? 'w-[4.25rem]' : 'w-56 xl:w-60',
         )}
       >
         <SidebarContent
@@ -193,15 +211,18 @@ export function Sidebar({
         />
       </aside>
 
-      {/* Mobile Slide-Over Sidebar */}
       {isMobileOpen ? (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/15"
+            className="fixed inset-0 bg-slate-950/40"
             aria-hidden="true"
             onClick={closeMobile}
           />
           <aside
+            ref={mobileNav}
+            id="mobile-nav"
+            role="dialog"
+            aria-modal="true"
             aria-label="Menu điều hướng di động"
             className="relative z-10 flex h-full w-72 max-w-[calc(100vw-3.5rem)] flex-col bg-surface shadow-modal dark:border-r dark:border-border"
           >

@@ -16,10 +16,6 @@ export interface UsersInspectorProps {
   compiledQueryUrl: string;
   syncUrl: boolean;
   pageResult: PageResult<AccountRow>;
-  filters: Readonly<Record<string, string>>;
-  search: string;
-  sortField: string;
-  sortOrder: 'asc' | 'desc';
   simLoading: boolean;
   simFetching: boolean;
   simError: string | null;
@@ -32,10 +28,6 @@ export function UsersInspector({
   compiledQueryUrl,
   syncUrl,
   pageResult,
-  filters,
-  search,
-  sortField,
-  sortOrder,
   simLoading,
   simFetching,
   simError,
@@ -114,9 +106,8 @@ export function UsersInspector({
       }
       notify({
         tone: 'info',
-        title: 'Backend :3000 chưa phản hồi trực tiếp',
-        description:
-          'apiClient đã bắt lỗi kết nối an toàn và hiển thị cấu trúc ApiClientError.',
+        title: 'Chưa thể kết nối đến máy chủ',
+        description: 'Xem thông tin phản hồi bên dưới để kiểm tra kết nối.',
       });
     } finally {
       if (!controller.signal.aborted) {
@@ -124,37 +115,6 @@ export function UsersInspector({
       }
     }
   };
-
-  const rawSqlPreview = (() => {
-    const conds: string[] = [];
-    const params: unknown[] = [];
-    if (filters.role) {
-      params.push(filters.role);
-      conds.push(`"role" = $${params.length}`);
-    }
-    if (filters.status) {
-      params.push(filters.status === 'active');
-      conds.push(`"is_active" = $${params.length}`);
-    }
-    if (search.trim()) {
-      params.push(`%${search.trim()}%`);
-      conds.push(
-        `("email" ILIKE $${params.length} ESCAPE '\\' OR "first_name" ILIKE $${params.length} ESCAPE '\\')`,
-      );
-    }
-    conds.push('"deleted_at" IS NULL');
-    const colMap: Record<string, string> = {
-      createdAt: 'created_at',
-      email: 'email',
-      fullName: 'first_name',
-      quota: 'quota',
-    };
-    const sortCol = colMap[sortField] ?? 'created_at';
-    const dir = sortOrder.toUpperCase();
-    params.push(pageResult.limit, (pageResult.page - 1) * pageResult.limit);
-    const sql = `SELECT "id", "email", "first_name" AS "firstName", "role", "is_active" AS "isActive" FROM "public"."users" WHERE ${conds.join(' AND ')} ORDER BY "${sortCol}" ${dir}, "id" ASC LIMIT $${params.length - 1} OFFSET $${params.length}`;
-    return JSON.stringify({ sql, params }, null, 2);
-  })();
 
   return (
     <section
@@ -171,15 +131,12 @@ export function UsersInspector({
         <div className="min-w-0 space-y-0.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-semibold text-foreground">
-              Công cụ kiểm tra hợp đồng API &amp; Trạng thái bảng
+              Kiểm tra API và trạng thái bảng
             </span>
             <Badge tone={syncUrl ? 'info' : 'neutral'}>
               {syncUrl ? 'Đồng bộ URL' : 'Phiên cục bộ'}
             </Badge>
           </div>
-          <p className="truncate font-mono text-xs text-muted">
-            {compiledQueryUrl}
-          </p>
         </div>
         <ChevronDown
           className={cn(
@@ -194,7 +151,7 @@ export function UsersInspector({
         <div id={panelId} className="space-y-4 border-t border-border p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background p-3">
             <p className="text-xs font-medium text-muted">
-              Mô phỏng trạng thái DataTable:
+              Mô phỏng trạng thái bảng
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <Button
@@ -202,7 +159,7 @@ export function UsersInspector({
                 size="sm"
                 onClick={onToggleSkeleton}
               >
-                {simLoading ? 'Tắt Skeleton' : 'Skeleton'}
+                {simLoading ? 'Dừng mô phỏng' : 'Đang tải'}
               </Button>
               <Button
                 variant={simFetching ? 'secondary' : 'outline'}
@@ -210,7 +167,7 @@ export function UsersInspector({
                 icon={RefreshCw}
                 onClick={onTriggerFetching}
               >
-                Tải lại (isFetching)
+                Tải lại
               </Button>
               <Button
                 variant={simError ? 'danger' : 'outline'}
@@ -227,17 +184,24 @@ export function UsersInspector({
             ariaLabel="Chế độ xem hợp đồng Backend"
             items={[
               {
-                value: 'sql',
-                label: 'Query & Raw SQL',
+                value: 'request',
+                label: 'Yêu cầu mẫu',
                 content: (
-                  <pre className="overflow-x-auto rounded-xl border border-border bg-background p-3 font-mono text-xs text-foreground">
-                    {`GET ${compiledQueryUrl}\n\n${rawSqlPreview}`}
-                  </pre>
+                  <div className="space-y-3">
+                    <pre className="whitespace-pre-wrap break-all rounded-xl border border-border bg-background p-3 font-mono text-xs text-foreground">
+                      {`GET ${compiledQueryUrl}`}
+                    </pre>
+                    <p className="text-sm text-muted">
+                      Trong danh sách mẫu, tạm khóa tương ứng với{' '}
+                      <code>isActive=false</code>. Tìm theo đơn vị và sắp xếp
+                      theo họ tên hoặc hạn mức chỉ áp dụng tại trang này.
+                    </p>
+                  </div>
                 ),
               },
               {
                 value: 'envelope',
-                label: 'Envelope chuẩn',
+                label: 'Phản hồi mẫu',
                 content: (
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     <div>
@@ -248,13 +212,7 @@ export function UsersInspector({
                         {JSON.stringify(
                           {
                             success: true,
-                            data: {
-                              total: pageResult.total,
-                              page: pageResult.page,
-                              limit: pageResult.limit,
-                              totalPages: pageResult.totalPages,
-                              sampleRow: pageResult.data[0] ?? null,
-                            },
+                            data: pageResult,
                           },
                           null,
                           2,

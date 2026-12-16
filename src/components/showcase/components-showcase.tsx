@@ -255,15 +255,30 @@ export function ComponentsShowcase() {
 
   return (
     <div className="space-y-8">
-      {/* 1. Card & StatCard */}
+      <nav aria-label="Nhóm thành phần" className="flex flex-wrap gap-2">
+        {[
+          ['sec-cards', 'Thẻ thông tin'],
+          ['sec-table', 'Bảng dữ liệu'],
+          ['sec-primitives', 'Nút và thông báo'],
+          ['sec-forms', 'Biểu mẫu'],
+        ].map(([id, label]) => (
+          <a
+            key={id}
+            href={`#${id}`}
+            className="inline-flex min-h-11 items-center rounded-control border border-border bg-surface px-4 text-sm font-medium text-primary hover:border-primary"
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
       <section aria-labelledby="sec-cards" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 id="sec-cards" className="text-lg font-semibold text-foreground">
-              1. Thẻ thông tin (Card &amp; StatCard)
+            <h2 id="sec-cards" className="scroll-mt-5 text-lg font-semibold text-foreground">
+              Thẻ thông tin
             </h2>
             <p className="text-sm text-muted">
-              Thuần Server Component (không &apos;use client&apos;), hỗ trợ 5 biến thể, mật độ, skeleton và chỉ số xu hướng.
+              So sánh các kiểu thẻ ở trạng thái đang tải và khi có dữ liệu.
             </p>
           </div>
           <Button
@@ -271,7 +286,7 @@ export function ComponentsShowcase() {
             size="sm"
             onClick={() => setCardLoadingDemo((v) => !v)}
           >
-            {cardLoadingDemo ? 'Tắt CardSkeleton' : 'Thử CardSkeleton'}
+            {cardLoadingDemo ? 'Hiện dữ liệu' : 'Thử trạng thái tải'}
           </Button>
         </div>
 
@@ -286,12 +301,12 @@ export function ComponentsShowcase() {
             isLoading={cardLoadingDemo}
           />
           <StatCard
-            label="Lỗi timeout ngoại vi"
+            label="Yêu cầu quá hạn"
             value="3"
             delta="-40%"
             trend="down"
             icon={<Bell className="h-4 w-4" aria-hidden="true" />}
-            hint="AbortController tự ngắt sau 3.5s"
+            hint="Quá thời gian chờ 3,5 giây"
             isLoading={cardLoadingDemo}
           />
           <StatCard
@@ -300,7 +315,7 @@ export function ComponentsShowcase() {
             delta="Ổn định"
             trend="neutral"
             icon={<Database className="h-4 w-4" aria-hidden="true" />}
-            hint="Token xoay vòng trên bảng sessions"
+            hint="Tổng số phiên đang sử dụng"
             isLoading={cardLoadingDemo}
           />
         </div>
@@ -308,45 +323,45 @@ export function ComponentsShowcase() {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           <Card
             variant="default"
-            title="Default (Hairline 1px)"
+            title="Thẻ cơ bản"
             badge={<Badge tone="neutral">Mặc định</Badge>}
-            description="Viền 1px --border trên nền --surface, không bóng đổ."
+            description="Chia nội dung thành từng nhóm nhỏ."
             isLoading={cardLoadingDemo}
-            footer={<span>Footer slot chuẩn đường chia trên</span>}
+            footer={<span>Ghi chú cuối thẻ</span>}
           >
             <p className="text-sm text-foreground">
-              Phù hợp cho phần lớn widget và khối dữ liệu trong trang.
+              Phù hợp cho thông tin hồ sơ, địa chỉ và liên hệ.
             </p>
           </Card>
 
           <Card
             variant="elevated"
-            title="Elevated (shadow-card)"
+            title="Thẻ nổi"
             badge={<Badge tone="info">Nổi nhẹ</Badge>}
-            description="Dùng elevation-card nhẹ cho khối cần tách lớp."
+            description="Dùng bóng nhẹ để làm nổi bật một nhóm dữ liệu."
             isLoading={cardLoadingDemo}
           >
             <p className="text-sm text-foreground">
-              Hỗ trợ cả API truyền props lẫn API ghép sub-component.
+              Phù hợp cho bản tóm tắt hoặc thông tin cần chú ý.
             </p>
           </Card>
 
           <Card variant="interactive" isLoading={cardLoadingDemo}>
             <CardHeader>
               <div className="space-y-1">
-                <CardTitle>Interactive Composable</CardTitle>
+                <CardTitle>Thẻ tương tác</CardTitle>
                 <CardDescription>
-                  Dựng bằng CardHeader, CardTitle, CardContent, CardFooter.
+                  Phản hồi khi di chuyển con trỏ trên thẻ.
                 </CardDescription>
               </div>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-foreground">
-                Rê chuột để xem hiệu ứng đổi viền &amp; nền --surface-hover.
+                Dùng cho lối tắt đến trang quản lý hoặc một nhóm cài đặt.
               </p>
             </CardContent>
             <CardFooter>
-              <span className="text-xs">variant=&quot;interactive&quot;</span>
+              <span className="text-xs">Trạng thái tương tác</span>
               <Sparkles className="h-4 w-4 text-muted" aria-hidden="true" />
             </CardFooter>
           </Card>
@@ -355,8 +370,8 @@ export function ComponentsShowcase() {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Card
             variant="outlined"
-            title="Outlined Card"
-            description="Viền đậm hơn một bậc (--border-strong)."
+            title="Thẻ có viền đậm"
+            description="Làm rõ ranh giới giữa các nhóm nội dung."
           >
             <p className="text-sm text-foreground">
               Thích hợp làm vùng nhấn mạnh hoặc nhóm tùy chọn cài đặt.
@@ -365,17 +380,17 @@ export function ComponentsShowcase() {
 
           <Card
             variant="muted"
-            title="Flush List Card"
-            description="Đệm dòng thẳng mép chữ tiêu đề (isFlushList)."
+            title="Thẻ danh sách"
+            description="Các mục trong danh sách thẳng hàng với tiêu đề."
             isFlushList
           >
             <ul className="divide-y divide-border text-sm">
               <li className="flex items-center justify-between rounded-xl px-3 py-2.5 transition-colors hover:bg-surface">
-                <span className="font-medium text-foreground">Hàng mục 1</span>
+                <span className="font-medium text-foreground">Hạng mục 1</span>
                 <span className="text-xs text-muted">Sẵn sàng</span>
               </li>
               <li className="flex items-center justify-between rounded-xl px-3 py-2.5 transition-colors hover:bg-surface">
-                <span className="font-medium text-foreground">Hàng mục 2</span>
+                <span className="font-medium text-foreground">Hạng mục 2</span>
                 <span className="text-xs text-muted">Đồng bộ</span>
               </li>
             </ul>
@@ -386,11 +401,11 @@ export function ComponentsShowcase() {
       {/* 2. DataTable Preview */}
       <section aria-labelledby="sec-table" className="space-y-4">
         <div>
-          <h2 id="sec-table" className="text-lg font-semibold text-foreground">
-            2. Xem trước DataTable thu gọn
+          <h2 id="sec-table" className="scroll-mt-5 text-lg font-semibold text-foreground">
+            Bảng dữ liệu
           </h2>
           <p className="text-sm text-muted">
-            Xem trước nhanh cơ chế chọn dòng, đổi mật độ và giao diện di động. Bản đầy đủ nằm ở trang /users.
+            Thử chọn dòng và thay đổi khoảng cách hiển thị.
           </p>
         </div>
 
@@ -441,9 +456,9 @@ export function ComponentsShowcase() {
         <div>
           <h2
             id="sec-primitives"
-            className="text-lg font-semibold text-foreground"
+            className="scroll-mt-5 text-lg font-semibold text-foreground"
           >
-            3. Thành phần giao diện &amp; Lớp nổi
+            Nút, thông báo và hộp thoại
           </h2>
           <p className="text-sm text-muted">
             Đầy đủ nút bấm, nhãn trạng thái, thông báo, tab, menu ngữ cảnh, chú giải, phân trang, modal và drawer.
@@ -646,11 +661,11 @@ export function ComponentsShowcase() {
       {/* 4. Form Controls & Validation */}
       <section aria-labelledby="sec-forms" className="space-y-4">
         <div>
-          <h2 id="sec-forms" className="text-lg font-semibold text-foreground">
-            4. Điều khiển nhập liệu &amp; Xác thực
+          <h2 id="sec-forms" className="scroll-mt-5 text-lg font-semibold text-foreground">
+            Biểu mẫu và kiểm tra dữ liệu
           </h2>
           <p className="text-sm text-muted">
-            Tất cả điều khiển nhập liệu đều hỗ trợ aria-invalid, vòng focus, bàn phím và kiểm thử thông báo lỗi.
+            Thử di chuyển bằng phím Tab và gửi biểu mẫu khi còn thiếu thông tin.
           </p>
         </div>
 

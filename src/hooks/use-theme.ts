@@ -35,7 +35,7 @@ const PREFS_EVENT = 'base-fe-prefs-change';
 
 const DEFAULT_PREFS: ThemePreferences = {
   theme: 'light',
-  accent: 'neutral',
+  accent: 'blue',
   density: 'comfortable',
   radius: 'default',
 };

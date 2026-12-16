@@ -27,87 +27,66 @@ export function UserDetailDrawer({
   onEdit,
   onDelete,
 }: UserDetailDrawerProps) {
-  const roleMeta = row ? ROLE_BADGE_META[row.role] : null;
-  const statusMeta = row ? STATUS_BADGE_META[row.status] : null;
+  if (!row) return null;
+
+  const role = ROLE_BADGE_META[row.role];
+  const status = STATUS_BADGE_META[row.status];
+  const details = [
+    { label: 'Đơn vị công tác', value: row.department, wide: true },
+    { label: 'Vai trò', value: <Badge tone={role.tone}>{role.label}</Badge> },
+    {
+      label: 'Trạng thái',
+      value: (
+        <Badge tone={status.tone} dot>
+          {status.label}
+        </Badge>
+      ),
+    },
+    { label: 'Hạn mức', value: formatNumberVi(row.quota) },
+    { label: 'IP gần nhất', value: row.lastLoginIp },
+    { label: 'Ngày tạo (UTC)', value: formatDateVi(row.createdAt) },
+    { label: 'Mã tài khoản', value: row.id },
+  ];
 
   return (
     <Drawer
-      open={open && Boolean(row)}
+      open={open}
       onClose={onClose}
-      title={row?.fullName ?? 'Chi tiết tài khoản'}
-      description={row?.email}
+      title={row.fullName}
+      description={row.email}
       footer={
-        row ? (
-          <>
-            <Button
-              variant="danger"
-              icon={Trash2}
-              onClick={() => onDelete(row.id)}
-            >
-              Xóa khỏi danh sách mẫu
-            </Button>
-            <Button
-              variant="outline"
-              icon={Pencil}
-              onClick={() => {
-                onClose();
-                onEdit(row);
-              }}
-            >
-              Chỉnh sửa
-            </Button>
-          </>
-        ) : null
+        <>
+          <Button
+            variant="danger"
+            icon={Trash2}
+            onClick={() => onDelete(row.id)}
+          >
+            Xóa tài khoản
+          </Button>
+          <Button
+            variant="outline"
+            icon={Pencil}
+            onClick={() => {
+              onClose();
+              onEdit(row);
+            }}
+          >
+            Chỉnh sửa
+          </Button>
+        </>
       }
     >
-      {row && roleMeta && statusMeta ? (
-        <dl className="divide-y divide-border text-sm">
-          <div className="py-3 first:pt-0">
-            <dt className="text-xs font-medium text-muted">Mã bản ghi</dt>
-            <dd className="mt-1 font-mono text-xs text-foreground">{row.id}</dd>
+      <dl className="grid grid-cols-2 gap-x-4 text-sm [overflow-wrap:anywhere]">
+        {details.map(({ label, value, wide }) => (
+          <div
+            key={label}
+            className={wide ? 'col-span-2 pb-4' : 'border-t border-border py-4'}
+          >
+            <dt className="text-xs font-medium text-muted">{label}</dt>
+            <dd className="mt-1.5 tabular-nums text-foreground">{value}</dd>
           </div>
-          <div className="py-3">
-            <dt className="text-xs font-medium text-muted">Đơn vị công tác</dt>
-            <dd className="mt-1 text-foreground">{row.department}</dd>
-          </div>
-          <div className="grid grid-cols-2 gap-4 py-3">
-            <div>
-              <dt className="text-xs font-medium text-muted">Vai trò</dt>
-              <dd className="mt-1">
-                <Badge tone={roleMeta.tone}>{roleMeta.label}</Badge>
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-muted">Trạng thái</dt>
-              <dd className="mt-1">
-                <Badge tone={statusMeta.tone} dot>
-                  {statusMeta.label}
-                </Badge>
-              </dd>
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4 py-3">
-            <div>
-              <dt className="text-xs font-medium text-muted">Hạn mức</dt>
-              <dd className="mt-1 font-mono font-medium tabular-nums text-foreground">
-                {formatNumberVi(row.quota)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-muted">IP gần nhất</dt>
-              <dd className="mt-1 font-mono text-xs text-foreground">
-                {row.lastLoginIp}
-              </dd>
-            </div>
-          </div>
-          <div className="py-3 last:pb-0">
-            <dt className="text-xs font-medium text-muted">Ngày tạo (UTC)</dt>
-            <dd className="mt-1 tabular-nums text-foreground">
-              {formatDateVi(row.createdAt)}
-            </dd>
-          </div>
-        </dl>
-      ) : null}
+        ))}
+      </dl>
     </Drawer>
   );
 }

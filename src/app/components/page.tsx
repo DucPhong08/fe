@@ -7,7 +7,7 @@ import { CardSkeleton } from '@/components/ui/skeleton';
 export const metadata: Metadata = {
   title: 'Thư viện thành phần',
   description:
-    'Bộ UI Primitives, Flagship Card, DataTable, Form Controls và cơ chế xác thực trên Tailwind CSS v3.',
+    'Tham khảo và dùng thử các thành phần giao diện.',
 };
 
 export default function ComponentsPage() {
@@ -17,8 +17,8 @@ export default function ComponentsPage() {
         { label: 'Tổng quan', href: '/' },
         { label: 'Thư viện thành phần' },
       ]}
-      title="Thư viện thành phần & Điều khiển nhập liệu"
-      description="Trình diễn đầy đủ các thành phần giao diện, trạng thái tải/lỗi, điều khiển nhập liệu và xác thực trực tiếp."
+      title="Thư viện thành phần"
+      description="Dùng thử các mẫu hiển thị dữ liệu, nút thao tác và biểu mẫu."
     >
       <Suspense
         fallback={

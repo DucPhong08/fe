@@ -96,8 +96,7 @@ export function parseTableQueryParams(
     filterKeys = [],
   } = defaults;
 
-  const sp =
-    typeof input === 'string' ? new URLSearchParams(input) : input;
+  const sp = typeof input === 'string' ? new URLSearchParams(input) : input;
 
   const page = parsePositiveInt(sp.get('page'), 1);
   const limit = parsePositiveInt(sp.get('limit'), defaultLimit);
@@ -157,14 +156,12 @@ export function withUrlSort(
   current: URLSearchParams | string,
   currentSort: Pick<TableQueryState, 'sortField' | 'sortOrder'>,
   field: string,
+  order?: SortOrder,
 ): URLSearchParams {
   const next = toSearchParams(current);
   next.delete('page');
-  const nextOrder: SortOrder =
-    currentSort.sortField === field && currentSort.sortOrder === 'asc'
-      ? 'desc'
-      : 'asc';
-  next.set('sort', formatSortParam(field, nextOrder));
+  const { sortOrder } = applyLocalSort(currentSort, field, order);
+  next.set('sort', formatSortParam(field, sortOrder));
   return next;
 }
 
@@ -217,13 +214,13 @@ export function applyLocalSearch(
   return { ...state, page: 1, search: search.trim() };
 }
 
-export function applyLocalSort(
-  state: TableQueryState,
-  field: string,
-): TableQueryState {
-  const nextOrder: SortOrder =
-    state.sortField === field && state.sortOrder === 'asc' ? 'desc' : 'asc';
-  return { ...state, page: 1, sortField: field, sortOrder: nextOrder };
+export function applyLocalSort<
+  T extends Pick<TableQueryState, 'sortField' | 'sortOrder'>,
+>(state: T, field: string, order?: SortOrder) {
+  const sortOrder =
+    order ??
+    (state.sortField === field && state.sortOrder === 'asc' ? 'desc' : 'asc');
+  return { ...state, page: 1, sortField: field, sortOrder };
 }
 
 export function applyLocalFilter(
@@ -288,6 +285,7 @@ export function selectionText(total: number, onPage?: number): string {
   const safeTotal = Math.max(0, Math.trunc(total));
   if (onPage === undefined) return `Đã chọn ${safeTotal} dòng`;
   const safeOnPage = Math.min(Math.max(0, Math.trunc(onPage)), safeTotal);
-  if (safeOnPage === safeTotal) return `Đã chọn ${safeTotal} dòng trên trang này`;
+  if (safeOnPage === safeTotal)
+    return `Đã chọn ${safeTotal} dòng trên trang này`;
   return `Đã chọn ${safeTotal} dòng (${safeOnPage} trên trang này)`;
 }

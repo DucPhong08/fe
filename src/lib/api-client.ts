@@ -69,9 +69,17 @@ function appendFieldFilter(
     }
     return;
   }
-  for (const [op, opVal] of Object.entries(input)) {
-    if (opVal === undefined || !FILTER_OP_SET.has(op)) continue;
+  for (const [name, opVal] of Object.entries(input)) {
+    if (opVal === undefined) continue;
+    if (!FILTER_OP_SET.has(name)) {
+      throw new ApiClientError({
+        status: 400,
+        code: 'QUERY_OPERATOR_NOT_ALLOWED',
+        message: `Phép lọc "${name}" không hợp lệ cho trường "${field}".`,
+      });
+    }
     if (Array.isArray(opVal) && opVal.length === 0) continue;
+    const op = name === 'isNull' ? 'null' : name;
     const key = op === 'eq' ? `filter[${field}]` : `filter[${field}][${op}]`;
     sp.set(key, serializeFilterVal(opVal));
   }
@@ -84,8 +92,15 @@ export function serializeSortParam(
   if (typeof sort === 'string') return sort.trim() || undefined;
   const tokens: string[] = [];
   for (const [field, dir] of Object.entries(sort)) {
-    if (dir === 'asc') tokens.push(field);
-    else if (dir === 'desc') tokens.push(`-${field}`);
+    if (dir === undefined) continue;
+    if (dir !== 'asc' && dir !== 'desc') {
+      throw new ApiClientError({
+        status: 400,
+        code: 'QUERY_SORT_NOT_ALLOWED',
+        message: `Chiều sắp xếp của trường "${field}" không hợp lệ.`,
+      });
+    }
+    tokens.push(dir === 'desc' ? `-${field}` : field);
   }
   return tokens.length > 0 ? tokens.join(',') : undefined;
 }

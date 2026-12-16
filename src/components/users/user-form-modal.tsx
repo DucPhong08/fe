@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useId, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { FormField, Input } from '@/components/ui/input';
 import { BaseModal } from '@/components/ui/modal';
@@ -13,7 +14,9 @@ import {
   type AccountStatus,
 } from './users-data';
 
-export type AccountFormErrors = Partial<Record<keyof AccountFormValues, string>>;
+export type AccountFormErrors = Partial<
+  Record<keyof AccountFormValues, string>
+>;
 
 export interface UserFormModalProps {
   open: boolean;
@@ -34,24 +37,36 @@ export function UserFormModal({
   onChange,
   onSubmit,
 }: UserFormModalProps) {
+  const formId = useId();
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (open)
+      formRef.current
+        ?.querySelector<HTMLElement>('[aria-invalid="true"]')
+        ?.focus();
+  }, [errors, open]);
+
   return (
     <BaseModal
       open={open}
       onClose={onClose}
       title={editingRow ? 'Cập nhật tài khoản' : 'Thêm tài khoản mới'}
-      description="Biểu mẫu mẫu cục bộ, tách biệt với DTO thực CreateUserDto / UpdateUserDto ở src/types/api.ts."
+      description="Tải lại trang sẽ khôi phục danh sách mẫu."
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
             Hủy
           </Button>
-          <Button variant="primary" onClick={onSubmit}>
+          <Button variant="primary" type="submit" form={formId}>
             {editingRow ? 'Lưu thay đổi' : 'Tạo tài khoản'}
           </Button>
         </>
       }
     >
       <form
+        noValidate
+        ref={formRef}
+        id={formId}
         className="space-y-3"
         onSubmit={(event) => {
           event.preventDefault();
@@ -61,6 +76,7 @@ export function UserFormModal({
         <FormField label="Email" required error={errors.email}>
           {(ctrl) => (
             <Input
+              required
               {...ctrl}
               type="email"
               autoComplete="email"
@@ -76,6 +92,7 @@ export function UserFormModal({
         <FormField label="Họ và tên" required error={errors.fullName}>
           {(ctrl) => (
             <Input
+              required
               {...ctrl}
               value={form.fullName}
               onChange={(e) =>
@@ -85,13 +102,10 @@ export function UserFormModal({
           )}
         </FormField>
 
-        <FormField
-          label="Đơn vị công tác"
-          required
-          error={errors.department}
-        >
+        <FormField label="Đơn vị công tác" required error={errors.department}>
           {(ctrl) => (
             <Input
+              required
               {...ctrl}
               value={form.department}
               onChange={(e) =>
@@ -101,11 +115,12 @@ export function UserFormModal({
           )}
         </FormField>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3">
           <FormField label="Vai trò">
             {(ctrl) => (
               <Select
                 {...ctrl}
+                className="text-sm"
                 value={form.role}
                 onChange={(e) =>
                   onChange((prev) => ({
@@ -122,6 +137,7 @@ export function UserFormModal({
             {(ctrl) => (
               <Select
                 {...ctrl}
+                className="text-sm"
                 value={form.status}
                 onChange={(e) =>
                   onChange((prev) => ({
@@ -139,10 +155,11 @@ export function UserFormModal({
           label="Hạn mức phân bổ"
           required
           error={errors.quota}
-          hint="Giá trị số nguyên không âm (0 cho tài khoản khóa hạn mức)."
+          hint="Nhập số nguyên từ 0 trở lên."
         >
           {(ctrl) => (
             <Input
+              required
               {...ctrl}
               inputMode="numeric"
               value={form.quota}

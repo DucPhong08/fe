@@ -94,14 +94,14 @@ export function useQueryState(options: UseQueryStateOptions = {}) {
   );
 
   const toggleSort = useCallback(
-    (field: string) => {
+    (field: string, order?: SortOrder) => {
       commitParams((current) => {
         const currentSort = parseSortParam(
           current.get('sort'),
           defaultSortField,
           defaultSortOrder,
         );
-        return withUrlSort(current, currentSort, field);
+        return withUrlSort(current, currentSort, field, order);
       });
     },
     [commitParams, defaultSortField, defaultSortOrder],

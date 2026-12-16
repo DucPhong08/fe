@@ -19,18 +19,20 @@ export function Topbar({
   hasOwnPageHeader = false,
   headerActions,
 }: TopbarProps) {
-  const { isCollapsed, toggleCollapse, openMobile } = useAppShellState();
+  const { isCollapsed, toggleCollapse, isMobileOpen, openMobile } = useAppShellState();
 
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-4 sm:px-6">
-      <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+    <header className="flex h-16 shrink-0 items-center justify-between gap-1 border-b border-border bg-surface px-2 sm:gap-3 sm:px-6">
+      <div className="flex min-w-0 flex-1 items-center gap-0.5 sm:gap-3">
         <button
           type="button"
           onClick={openMobile}
           aria-label="Mở menu điều hướng"
+          aria-expanded={isMobileOpen}
+          aria-controls={isMobileOpen ? 'mobile-nav' : undefined}
           className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus lg:hidden"
         >
-          <Menu className="h-4 w-4" aria-hidden="true" />
+          <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
 
         <button
@@ -65,6 +67,10 @@ export function Topbar({
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-light px-2.5 py-1 text-xs font-medium text-primary sm:mr-2">
+          <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+          Dữ liệu mẫu
+        </span>
         {headerActions}
         <ThemeControls />
       </div>

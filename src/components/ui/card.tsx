@@ -335,17 +335,17 @@ export function StatCard({
         className,
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-xs font-medium text-muted">{label}</p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-medium text-muted sm:text-sm">{label}</p>
         {icon ? (
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-background text-muted">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-background text-muted">
             {icon}
           </span>
         ) : null}
       </div>
 
       <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
-        <p className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+        <p className="text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums text-foreground">
           {value}
         </p>
         {delta ? (

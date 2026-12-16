@@ -111,8 +111,8 @@ export function useTableState(options: UseTableStateOptions = {}) {
     setLocalQuery((prev) => applyLocalSearch(prev, search));
   }, []);
 
-  const toggleLocalSort = useCallback((field: string) => {
-    setLocalQuery((prev) => applyLocalSort(prev, field));
+  const toggleLocalSort = useCallback((field: string, order?: SortOrder) => {
+    setLocalQuery((prev) => applyLocalSort(prev, field, order));
   }, []);
 
   const setLocalFilter = useCallback((key: string, value: string) => {

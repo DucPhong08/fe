@@ -73,7 +73,7 @@ export function Drawer({
       }}
     >
       <div
-        className="fixed inset-0 bg-black/15 transition-opacity motion-reduce:transition-none"
+        className="fixed inset-0 bg-slate-950/35 transition-opacity motion-reduce:transition-none"
         aria-hidden="true"
       />
       <div
@@ -91,7 +91,7 @@ export function Drawer({
         )}
       >
         <header className="flex items-start justify-between gap-3 border-b border-border px-6 pb-4 pt-5">
-          <div className="min-w-0 space-y-1">
+          <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
             <h2
               id={titleId}
               className="text-lg font-semibold text-foreground"
