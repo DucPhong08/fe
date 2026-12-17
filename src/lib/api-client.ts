@@ -401,13 +401,11 @@ export function createApiClient(options: ApiClientOptions = {}) {
 
 export type ApiClient = ReturnType<typeof createApiClient>;
 
-export const apiClient = createApiClient();
-
 export function createResourceApi<
   E,
   CreateDto extends object = Partial<E>,
   UpdateDto extends object = Partial<E>,
->(resourcePath: string, client: ApiClient = apiClient) {
+>(resourcePath: string, client: ApiClient) {
   const prefix = resourcePath.startsWith('/')
     ? resourcePath
     : `/${resourcePath}`;

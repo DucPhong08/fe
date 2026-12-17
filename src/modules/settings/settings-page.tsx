@@ -37,8 +37,6 @@ import {
   NANO_BANANA_COVERS,
   NANO_BANANA_COVER_VARIANTS,
   VIBE_BADGE_CLASSES,
-  generateNanoBananaPreview,
-  type NanoBananaGenerateResult,
 } from '@/lib/nano-banana';
 
 export function SettingsPageContent() {
@@ -172,20 +170,10 @@ export function SettingsPageContent() {
 
   const activeVibe: VibeMode = mounted ? vibe : 'studio';
   const activeCover = NANO_BANANA_COVERS[activeVibe];
-  const [shuffledPreview, setShuffledPreview] = useState<{
-    vibe: VibeMode;
-    index: number;
-    result: NanoBananaGenerateResult;
-  } | null>(null);
-  const [isShuffling, setIsShuffling] = useState(false);
-  const shuffleSeqRef = useRef(0);
+  const [variantByVibe, setVariantByVibe] = useState<
+    Partial<Record<VibeMode, number>>
+  >({});
   const vibeRefs = useRef<(HTMLButtonElement | null)[]>([]);
-
-  function selectVibe(next: VibeMode) {
-    shuffleSeqRef.current += 1;
-    setIsShuffling(false);
-    setVibe(next);
-  }
 
   function handleVibeKeyDown(e: KeyboardEvent<HTMLButtonElement>, idx: number) {
     const len = VIBE_OPTIONS.length;
@@ -211,47 +199,21 @@ export function SettingsPageContent() {
     e.preventDefault();
     const target = VIBE_OPTIONS[nextIdx];
     if (!target) return;
-    selectVibe(target.value);
+    setVibe(target.value);
     vibeRefs.current[nextIdx]?.focus();
   }
 
-  const previewCoverSrc =
-    shuffledPreview?.vibe === activeVibe
-      ? shuffledPreview.result.src
-      : activeCover.src;
-  const previewPrompt =
-    shuffledPreview?.vibe === activeVibe
-      ? shuffledPreview.result.prompt
-      : activeCover.prompt;
-  const previewSource =
-    shuffledPreview?.vibe === activeVibe
-      ? shuffledPreview.result.source
-      : 'local-preset';
+  const variants = NANO_BANANA_COVER_VARIANTS[activeVibe];
+  const activeVariant =
+    variants[(variantByVibe[activeVibe] ?? 0) % variants.length] ?? variants[0];
+  const previewCoverSrc = activeVariant.src;
+  const previewPrompt = activeVariant.prompt;
 
-  const handleShufflePrompt = async () => {
-    const variants = NANO_BANANA_COVER_VARIANTS[activeVibe];
-    const currentIndex =
-      shuffledPreview?.vibe === activeVibe ? shuffledPreview.index : 0;
-    const nextIndex = (currentIndex + 1) % variants.length;
-    const seq = ++shuffleSeqRef.current;
-
-    setIsShuffling(true);
-    try {
-      const result = await generateNanoBananaPreview({
-        kind: 'cover',
-        vibe: activeVibe,
-        mood: activeCover.mood,
-        variantIndex: nextIndex,
-        prompt: variants[nextIndex]?.prompt ?? activeCover.prompt,
-      });
-      if (shuffleSeqRef.current === seq) {
-        setShuffledPreview({ vibe: activeVibe, index: nextIndex, result });
-      }
-    } finally {
-      if (shuffleSeqRef.current === seq) {
-        setIsShuffling(false);
-      }
-    }
+  const handleShufflePrompt = () => {
+    setVariantByVibe((prev) => ({
+      ...prev,
+      [activeVibe]: ((prev[activeVibe] ?? 0) + 1) % variants.length,
+    }));
   };
 
   const [syncUrlPref, setSyncUrlPref] = useLocalStorage(
@@ -293,9 +255,7 @@ export function SettingsPageContent() {
               size="sm"
               icon={RotateCcw}
               onClick={() => {
-                shuffleSeqRef.current += 1;
-                setShuffledPreview(null);
-                setIsShuffling(false);
+                setVariantByVibe({});
                 resetPreferences();
                 notify({
                   tone: 'info',
@@ -345,7 +305,7 @@ export function SettingsPageContent() {
                       role="radio"
                       aria-checked={active}
                       tabIndex={active ? 0 : -1}
-                      onClick={() => selectVibe(item.value)}
+                      onClick={() => setVibe(item.value)}
                       onKeyDown={(e) => handleVibeKeyDown(e, idx)}
                       className={cn(
                         'flex cursor-pointer flex-col items-start justify-between gap-2.5 rounded-control border p-3.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
@@ -542,9 +502,7 @@ export function SettingsPageContent() {
                     {t(activeCover.labelKey)}
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-surface/90 px-2 py-0.5 text-[11px] font-medium text-muted backdrop-blur-sm">
-                    {previewSource === 'remote-api'
-                      ? t('settings.sourceRemote')
-                      : t('settings.sourcePreset')}
+                    {t('settings.sourcePreset')}
                   </span>
                 </div>
               </div>
@@ -558,8 +516,7 @@ export function SettingsPageContent() {
                     variant="outline"
                     size="sm"
                     icon={Shuffle}
-                    isLoading={isShuffling}
-                    onClick={() => void handleShufflePrompt()}
+                    onClick={handleShufflePrompt}
                   >
                     {t('settings.shufflePrompt')}
                   </Button>

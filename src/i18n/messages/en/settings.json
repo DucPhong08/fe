@@ -66,7 +66,6 @@
   "promptLabel": "Studio Prompt",
   "shufflePrompt": "Shuffle Studio Prompt",
   "sourcePreset": "Local preset",
-  "sourceRemote": "Studio API",
   "completion": "Completion rate",
   "sampleInput": "Corner radius preview",
   "sample": "Weekly studio notes",

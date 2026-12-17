@@ -2,9 +2,6 @@
 import { useTranslations } from 'next-intl';
 
 import {
-  createContext,
-  useCallback,
-  useContext,
   useId,
   useRef,
   useState,
@@ -25,101 +22,14 @@ export interface TabItem {
   content: ReactNode;
 }
 
-interface TabsContextValue {
-  uid: string;
-  activeValue: string;
-  variant: TabsVariant;
-  selectValue: (value: string) => void;
-}
-
-const TabsContext = createContext<TabsContextValue | null>(null);
-
-function useTabsContext() {
-  const ctx = useContext(TabsContext);
-  if (!ctx) {
-    throw new Error('Tabs components must be used within <Tabs>.');
-  }
-  return ctx;
-}
-
 export interface TabsProps {
   variant?: TabsVariant;
-  items?: readonly TabItem[];
+  items: readonly TabItem[];
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   ariaLabel?: string;
   className?: string;
-  children?: ReactNode;
-}
-
-export function Tabs({
-  variant = 'boxed',
-  items,
-  value,
-  defaultValue,
-  onValueChange,
-  ariaLabel: ariaLabelProp,
-  className,
-  children,
-}: TabsProps) {
-  const t = useTranslations();
-
-  const ariaLabel = ariaLabelProp ?? t('common.tabs');
-  const uid = useId();
-  const initial = defaultValue ?? items?.[0]?.value ?? '';
-  const [internalValue, setInternalValue] = useState(initial);
-  const activeValue = value !== undefined ? value : internalValue;
-
-  const selectValue = useCallback(
-    (next: string) => {
-      if (value === undefined) {
-        setInternalValue(next);
-      }
-      onValueChange?.(next);
-    },
-    [onValueChange, value],
-  );
-
-  return (
-    <TabsContext.Provider
-      value={{
-        uid,
-        activeValue,
-        variant,
-        selectValue,
-      }}
-    >
-      <div className={cn('w-full', className)}>
-        {items ? (
-          <>
-            <TabsList ariaLabel={ariaLabel}>
-              {items.map((item) => (
-                <TabsTrigger
-                  key={item.value}
-                  value={item.value}
-                  icon={item.icon}
-                  count={item.count}
-                  disabled={item.disabled}
-                >
-                  {item.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-            <div className="mt-3">
-              {items.map((item) => (
-                <TabsContent key={item.value} value={item.value}>
-                  {item.content}
-                </TabsContent>
-              ))}
-            </div>
-          </>
-        ) : (
-          children
-        )}
-      </div>
-    </TabsContext.Provider>
-  );
 }
 
 const LIST_CLASSES: Record<TabsVariant, string> = {
@@ -165,30 +75,35 @@ function triggerClasses(variant: TabsVariant, selected: boolean): string {
   }
 }
 
-export interface TabsListProps {
-  ariaLabel?: string;
-  className?: string;
-  children: ReactNode;
-}
-
-export function TabsList({
+export function Tabs({
+  variant = 'boxed',
+  items,
+  value,
+  defaultValue,
+  onValueChange,
   ariaLabel: ariaLabelProp,
   className,
-  children,
-}: TabsListProps) {
+}: TabsProps) {
   const t = useTranslations();
 
-  const ariaLabel = ariaLabelProp ?? t('common.tabList');
-  const { variant, activeValue, selectValue } = useTabsContext();
+  const ariaLabel = ariaLabelProp ?? t('common.tabs');
+  const uid = useId();
+  const [internalValue, setInternalValue] = useState(
+    defaultValue ?? items[0]?.value ?? '',
+  );
+  const activeValue = value !== undefined ? value : internalValue;
   const listRef = useRef<HTMLDivElement>(null);
 
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+  function selectValue(next: string) {
+    if (value === undefined) setInternalValue(next);
+    onValueChange?.(next);
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const listEl = listRef.current;
     if (!listEl) return;
     const triggers = Array.from(
-      listEl.querySelectorAll<HTMLButtonElement>(
-        '[role="tab"]:not([disabled])',
-      ),
+      listEl.querySelectorAll<HTMLButtonElement>('[role="tab"]:not([disabled])'),
     );
     const count = triggers.length;
     if (count === 0) return;
@@ -198,16 +113,11 @@ export function TabsList({
       triggers.findIndex((el) => el.dataset.tabValue === activeValue),
     );
     let targetIdx: number | null = null;
-
-    if (event.key === 'ArrowRight') {
-      targetIdx = (currentIdx + 1) % count;
-    } else if (event.key === 'ArrowLeft') {
+    if (event.key === 'ArrowRight') targetIdx = (currentIdx + 1) % count;
+    else if (event.key === 'ArrowLeft')
       targetIdx = (currentIdx - 1 + count) % count;
-    } else if (event.key === 'Home') {
-      targetIdx = 0;
-    } else if (event.key === 'End') {
-      targetIdx = count - 1;
-    }
+    else if (event.key === 'Home') targetIdx = 0;
+    else if (event.key === 'End') targetIdx = count - 1;
 
     if (targetIdx === null) return;
     const nextEl = triggers[targetIdx];
@@ -217,102 +127,74 @@ export function TabsList({
     event.preventDefault();
     selectValue(nextValue);
     nextEl.focus();
-  };
+  }
+
+  const activeItem = items.find((item) => item.value === activeValue);
 
   return (
-    <div className="scrollbar-clean max-w-full overflow-x-auto py-0.5">
-      <div
-        ref={listRef}
-        role="tablist"
-        aria-label={ariaLabel}
-        onKeyDown={onKeyDown}
-        className={cn(LIST_CLASSES[variant] ?? LIST_CLASSES.boxed, className)}
-      >
-        {children}
-      </div>
-    </div>
-  );
-}
-
-export interface TabsTriggerProps {
-  value: string;
-  icon?: LucideIcon;
-  count?: number;
-  disabled?: boolean;
-  className?: string;
-  children: ReactNode;
-}
-
-export function TabsTrigger({
-  value,
-  icon: Icon,
-  count,
-  disabled = false,
-  className,
-  children,
-}: TabsTriggerProps) {
-  const { uid, activeValue, variant, selectValue } = useTabsContext();
-  const isSelected = activeValue === value;
-
-  return (
-    <button
-      id={`${uid}-tab-${value}`}
-      data-tab-value={value}
-      type="button"
-      role="tab"
-      aria-selected={isSelected}
-      aria-controls={`${uid}-panel-${value}`}
-      tabIndex={isSelected ? 0 : -1}
-      disabled={disabled}
-      onClick={() => selectValue(value)}
-      className={cn(
-        triggerClasses(variant, isSelected),
-        'disabled:cursor-not-allowed disabled:opacity-50',
-        className,
-      )}
-    >
-      {Icon ? <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /> : null}
-      <span>{children}</span>
-      {count !== undefined ? (
-        <span
-          className={cn(
-            'text-xs font-normal tabular-nums',
-            variant === 'solid' && isSelected
-              ? 'text-primary-foreground/80'
-              : 'text-foreground/70',
-          )}
+    <div className={cn('w-full', className)}>
+      <div className="scrollbar-clean max-w-full overflow-x-auto py-0.5">
+        <div
+          ref={listRef}
+          role="tablist"
+          aria-label={ariaLabel}
+          onKeyDown={onKeyDown}
+          className={LIST_CLASSES[variant] ?? LIST_CLASSES.boxed}
         >
-          {count}
-        </span>
+          {items.map((item) => {
+            const Icon = item.icon;
+            const isSelected = activeValue === item.value;
+            return (
+              <button
+                key={item.value}
+                id={`${uid}-tab-${item.value}`}
+                data-tab-value={item.value}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                aria-controls={`${uid}-panel-${item.value}`}
+                tabIndex={isSelected ? 0 : -1}
+                disabled={item.disabled}
+                onClick={() => selectValue(item.value)}
+                className={cn(
+                  triggerClasses(variant, isSelected),
+                  'disabled:cursor-not-allowed disabled:opacity-50',
+                )}
+              >
+                {Icon ? (
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                ) : null}
+                <span>{item.label}</span>
+                {item.count !== undefined ? (
+                  <span
+                    className={cn(
+                      'text-xs font-normal tabular-nums',
+                      variant === 'solid' && isSelected
+                        ? 'text-primary-foreground/80'
+                        : 'text-foreground/70',
+                    )}
+                  >
+                    {item.count}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {activeItem ? (
+        <div className="mt-3">
+          <div
+            id={`${uid}-panel-${activeItem.value}`}
+            role="tabpanel"
+            aria-labelledby={`${uid}-tab-${activeItem.value}`}
+            tabIndex={0}
+            className="rounded-control focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          >
+            {activeItem.content}
+          </div>
+        </div>
       ) : null}
-    </button>
-  );
-}
-
-export interface TabsContentProps {
-  value: string;
-  className?: string;
-  children: ReactNode;
-}
-
-export function TabsContent({ value, className, children }: TabsContentProps) {
-  const { uid, activeValue } = useTabsContext();
-  const isSelected = activeValue === value;
-
-  if (!isSelected) return null;
-
-  return (
-    <div
-      id={`${uid}-panel-${value}`}
-      role="tabpanel"
-      aria-labelledby={`${uid}-tab-${value}`}
-      tabIndex={0}
-      className={cn(
-        'rounded-control focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
-        className,
-      )}
-    >
-      {children}
     </div>
   );
 }
