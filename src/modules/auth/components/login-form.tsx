@@ -1,7 +1,8 @@
 'use client';
+import { useEffect, useRef } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -17,12 +18,22 @@ import {
 
 export function LoginForm() {
   const t = useTranslations();
+  const locale = useLocale();
+  const previousLocale = useRef(locale);
 
   const {
     register,
     handleSubmit,
+    trigger,
     formState: { errors },
   } = useForm<LoginValues>({ resolver: zodResolver(loginSchema(t)) });
+
+  useEffect(() => {
+    if (locale === previousLocale.current) return;
+    previousLocale.current = locale;
+    if (errors.email || errors.password) void trigger();
+  }, [locale, errors, trigger]);
+
   const client = useQueryClient();
   const login = useMutation({
     gcTime: 0,
