@@ -46,7 +46,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
               'text-base md:text-sm',
             hasError
               ? 'border-[color:var(--error)] focus:border-[color:var(--error)] focus:ring-2 focus:ring-[color:var(--error-ring)]'
-              : 'border-border-strong focus:border-focus focus:ring-2 focus:ring-focus',
+              : 'border-border-strong focus:border-focus focus:ring-2 focus:ring-focus-ring',
             'disabled:cursor-not-allowed disabled:opacity-50',
             className,
           )}

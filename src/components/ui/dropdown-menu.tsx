@@ -27,6 +27,8 @@ interface DropdownContextValue {
   toggle: () => void;
   menuId: string;
   triggerId: string;
+  triggerLabelId: string;
+  setTriggerLabelId: (id: string) => void;
   rootRef: React.RefObject<HTMLDivElement | null>;
   triggerRef: React.RefObject<HTMLElement | null>;
   contentRef: React.RefObject<HTMLDivElement | null>;
@@ -59,6 +61,7 @@ export function DropdownMenu({
   const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
   const menuId = useId();
   const triggerId = useId();
+  const [triggerLabelId, setTriggerLabelId] = useState(triggerId);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
@@ -92,6 +95,8 @@ export function DropdownMenu({
         toggle,
         menuId,
         triggerId,
+        triggerLabelId,
+        setTriggerLabelId,
         rootRef,
         triggerRef,
         contentRef,
@@ -115,17 +120,32 @@ export function DropdownMenuTrigger({
   className,
   children,
 }: DropdownMenuTriggerProps) {
-  const { open, toggle, menuId, triggerId, triggerRef } = useDropdownContext();
+  const {
+    open,
+    toggle,
+    menuId,
+    triggerId,
+    setTriggerLabelId,
+    triggerRef,
+  } = useDropdownContext();
 
-  if (asChild && isValidElement(children)) {
-    const child = children as ReactElement<{
-      id?: string;
-      onClick?: (e: MouseEvent<HTMLElement>) => void;
-      'aria-expanded'?: boolean;
-      'aria-haspopup'?: 'menu';
-      'aria-controls'?: string;
-    }>;
+  const childEl =
+    asChild && isValidElement(children)
+      ? (children as ReactElement<{
+          id?: string;
+          onClick?: (e: MouseEvent<HTMLElement>) => void;
+          'aria-expanded'?: boolean;
+          'aria-haspopup'?: 'menu';
+          'aria-controls'?: string;
+        }>)
+      : null;
+  const resolvedId = childEl?.props.id ?? triggerId;
 
+  useLayoutEffect(() => {
+    setTriggerLabelId(resolvedId);
+  }, [resolvedId, setTriggerLabelId]);
+
+  if (childEl) {
     return (
       <span
         ref={(node) => {
@@ -134,13 +154,13 @@ export function DropdownMenuTrigger({
         }}
         className="inline-flex"
       >
-        {cloneElement(child, {
-          id: child.props.id ?? triggerId,
+        {cloneElement(childEl, {
+          id: resolvedId,
           'aria-expanded': open,
           'aria-haspopup': 'menu',
           'aria-controls': open ? menuId : undefined,
           onClick: (event: MouseEvent<HTMLElement>) => {
-            child.props.onClick?.(event);
+            childEl.props.onClick?.(event);
             if (!event.defaultPrevented) {
               toggle();
             }
@@ -162,7 +182,7 @@ export function DropdownMenuTrigger({
       aria-controls={open ? menuId : undefined}
       onClick={toggle}
       className={cn(
-        'inline-flex cursor-pointer items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+        'inline-flex cursor-pointer items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
         className,
       )}
     >
@@ -184,8 +204,15 @@ export function DropdownMenuContent({
   className,
   children,
 }: DropdownMenuContentProps) {
-  const { open, menuId, triggerId, rootRef, contentRef, setOpen, triggerRef } =
-    useDropdownContext();
+  const {
+    open,
+    menuId,
+    triggerLabelId,
+    rootRef,
+    contentRef,
+    setOpen,
+    triggerRef,
+  } = useDropdownContext();
 
   const closeMenu = useCallback(() => setOpen(false), [setOpen]);
   const portal = useFloatingPortal({
@@ -239,7 +266,7 @@ export function DropdownMenuContent({
       ref={contentRef}
       id={menuId}
       role="menu"
-      aria-labelledby={triggerId}
+      aria-labelledby={triggerLabelId}
       data-side={portal.resolvedSide}
       onKeyDown={onKeyDown}
       style={portal.style}
@@ -291,7 +318,7 @@ export function DropdownMenuItem({
         }
       }}
       className={cn(
-        'group flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-control px-3 py-2 text-left text-sm transition-colors focus:outline-none',
+        'group flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-control px-3 py-2 text-left text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring',
         danger
           ? 'text-foreground hover:bg-[color:var(--danger-bg)] hover:text-[color:var(--danger)] focus-visible:bg-[color:var(--danger-bg)] focus-visible:text-[color:var(--danger)]'
           : 'text-foreground hover:bg-item-hover focus-visible:bg-item-hover',
@@ -318,12 +345,7 @@ export function DropdownMenuItem({
 }
 
 export function DropdownMenuSeparator({ className }: { className?: string }) {
-  return (
-    <hr
-      role="separator"
-      className={cn('-mx-1 my-1 border-border', className)}
-    />
-  );
+  return <hr className={cn('-mx-1 my-1 border-border', className)} />;
 }
 
 export interface DropdownMenuLabelProps {

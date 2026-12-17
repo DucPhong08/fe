@@ -23,7 +23,7 @@ export function ThemeControls({ className }: ThemeControlsProps) {
       aria-label={label}
       title={label}
       className={cn(
-        'inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-control border border-border-strong bg-surface text-foreground transition-colors hover:bg-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-focus md:h-10 md:w-10',
+        'inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-control border border-border-strong bg-surface text-foreground transition-colors hover:bg-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
         className,
       )}
     >

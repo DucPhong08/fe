@@ -1,4 +1,5 @@
 'use client';
+import { useId } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 
 import {
@@ -12,9 +13,10 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Drawer } from '@/components/ui/drawer';
+import { UserAvatar } from '@/components/ui/user-avatar';
 import { ROLE_KEYS, fullName, providerLabel } from '../users.constants';
 import type { AccountRow } from '../users.types';
-import { RoleBadge, Status, UserAvatar } from './user-cells';
+import { RoleBadge, Status } from './user-cells';
 
 interface UserDetailProps {
   row: AccountRow;
@@ -31,6 +33,8 @@ export function UserDetailDrawer({
 }: UserDetailProps) {
   const t = useTranslations();
   const format = useFormatter();
+  const identityHeadingId = useId();
+  const activityHeadingId = useId();
 
   const identityItems = [
     {
@@ -120,12 +124,15 @@ export function UserDetailDrawer({
 
         {/* Grouped Metadata Cards */}
         <section
-          aria-label={t('users.identitySection')}
+          aria-labelledby={identityHeadingId}
           className="rounded-card border border-border bg-background/50 p-4"
         >
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">
+          <h4
+            id={identityHeadingId}
+            className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted"
+          >
             {t('users.identitySection')}
-          </p>
+          </h4>
           <div className="space-y-3">
             {identityItems.map(({ icon: Icon, label, value }) => (
               <div key={label} className="flex items-start gap-3 text-sm">
@@ -144,12 +151,15 @@ export function UserDetailDrawer({
         </section>
 
         <section
-          aria-label={t('users.activitySection')}
+          aria-labelledby={activityHeadingId}
           className="rounded-card border border-border bg-background/50 p-4"
         >
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">
+          <h4
+            id={activityHeadingId}
+            className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted"
+          >
             {t('users.activitySection')}
-          </p>
+          </h4>
           <div className="grid gap-3 sm:grid-cols-2">
             {activityItems.map(({ icon: Icon, label, value }) => (
               <div

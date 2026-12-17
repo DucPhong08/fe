@@ -135,7 +135,7 @@ function triggerClasses(variant: TabsVariant, selected: boolean): string {
   switch (variant) {
     case 'underline':
       return cn(
-        'relative box-content inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl px-2 pb-px text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+        'relative box-content inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl px-2 pb-px text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring md:min-h-10',
         'after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:transition-colors',
         selected
           ? 'text-foreground after:bg-foreground'
@@ -143,21 +143,21 @@ function triggerClasses(variant: TabsVariant, selected: boolean): string {
       );
     case 'solid':
       return cn(
-        'inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+        'inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring md:min-h-9',
         selected
           ? 'bg-primary text-primary-foreground'
           : 'text-foreground/70 hover:bg-foreground/5 hover:text-foreground',
       );
     case 'segmented':
       return cn(
-        'inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-[color,background-color,box-shadow] duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+        'inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-[color,background-color,box-shadow] duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring md:min-h-9',
         selected
           ? 'bg-surface text-foreground shadow-segment-thumb'
           : 'text-foreground/70 hover:text-foreground',
       );
     case 'boxed':
       return cn(
-        'inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border px-3 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+        'inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border px-3 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring md:min-h-9',
         selected
           ? 'border-transparent bg-tab-selected text-foreground'
           : 'border-transparent text-foreground/70 hover:bg-foreground/5 hover:text-foreground',
@@ -307,7 +307,10 @@ export function TabsContent({ value, className, children }: TabsContentProps) {
       role="tabpanel"
       aria-labelledby={`${uid}-tab-${value}`}
       tabIndex={0}
-      className={cn('focus:outline-none', className)}
+      className={cn(
+        'rounded-control focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
+        className,
+      )}
     >
       {children}
     </div>

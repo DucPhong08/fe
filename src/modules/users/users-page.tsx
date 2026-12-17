@@ -13,11 +13,11 @@ import {
 import { Select } from '@/components/ui/select';
 import { useTableState } from '@/hooks/use-table-state';
 import { errorMessage } from '@/lib/api-error';
+import { queryString } from '@/lib/api-client';
 import type { BaseQueryParams } from '@/types/api';
 import { UserDetailDrawer } from './components/user-detail';
 import { UserFormModal } from './components/user-form';
 import { AccountConfirmation } from './components/account-confirmation';
-import { UsersInspector } from './components/users-inspector';
 import { Identity, RoleBadge, Status } from './components/user-cells';
 import { RowActions } from './components/user-actions';
 import {
@@ -76,6 +76,10 @@ export function UsersPageContent() {
   const [protectedIds, setProtectedIds] = useState<Set<string>>(
     () => new Set(),
   );
+  let isActiveFilter: boolean | undefined;
+  if (filters.status === 'active') isActiveFilter = true;
+  else if (filters.status === 'locked') isActiveFilter = false;
+
   const params: BaseQueryParams = {
     page,
     limit: Math.min(limit, 100),
@@ -84,12 +88,7 @@ export function UsersPageContent() {
     fields: USER_FIELDS,
     filter: {
       role: filters.role || undefined,
-      isActive:
-        filters.status === 'active'
-          ? true
-          : filters.status === 'locked'
-            ? false
-            : undefined,
+      isActive: isActiveFilter,
     },
   };
   const query = useQuery({
@@ -105,6 +104,9 @@ export function UsersPageContent() {
       : undefined;
   const loading =
     query.isLoading || (query.isFetching && isPlaceholderData && !rows.length);
+  let tableError: string | null = null;
+  if (query.error) tableError = errorMessage(query.error, t);
+  else if (query.isPaused && !data) tableError = t('users.loadingError');
   const view = useUserColumns(isPlaceholderData ? undefined : actions.detail);
   const eligible = selectedKeys.filter((key) => !protectedIds.has(key));
   const totalPages = data?.totalPages;
@@ -172,13 +174,7 @@ export function UsersPageContent() {
         getRowKey={(row) => row.id}
         isLoading={loading}
         isFetching={query.isFetching && !loading}
-        error={
-          query.error
-            ? errorMessage(query.error, t)
-            : query.isPaused && !data
-              ? t('users.loadingError')
-              : null
-        }
+        error={tableError}
         onRetry={() => void query.refetch()}
         sortField={table.sortField}
         sortOrder={table.sortOrder}
@@ -352,11 +348,18 @@ export function UsersPageContent() {
         />
       )}
       {process.env.NODE_ENV === 'development' && (
-        <UsersInspector
-          params={params}
-          status={query.status}
-          total={data?.total}
-        />
+        <details className="rounded-card border border-border p-4 text-sm text-muted">
+          <summary className="-my-3 cursor-pointer rounded py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring md:my-0 md:py-0">
+            {t('users.queryInfo')}
+          </summary>
+          <p className="mt-3">
+            {query.status} ·{' '}
+            {data?.total === undefined
+              ? '—'
+              : t('users.count', { count: data.total })}
+          </p>
+          <code className="break-all">GET /users{queryString(params)}</code>
+        </details>
       )}
     </div>
   );

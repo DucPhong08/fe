@@ -37,7 +37,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           'text-base md:text-sm',
         hasError
           ? 'border-[color:var(--error)] focus:border-[color:var(--error)] focus:ring-2 focus:ring-[color:var(--error-ring)]'
-          : 'border-border-strong focus:border-focus focus:ring-2 focus:ring-focus',
+          : 'border-border-strong focus:border-focus focus:ring-2 focus:ring-focus-ring',
         'disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
@@ -80,7 +80,12 @@ export function FormField({
       >
         {label}
         {required ? (
-          <span className="ml-0.5 text-[color:var(--error-text)]">*</span>
+          <span
+            aria-hidden="true"
+            className="ml-0.5 text-[color:var(--error-text)]"
+          >
+            *
+          </span>
         ) : null}
       </label>
       {children({
@@ -90,6 +95,7 @@ export function FormField({
       })}
       <p
         id={msgId}
+        role={error ? 'alert' : undefined}
         hidden={!hasMessage}
         className={cn(
           'min-h-4 text-xs',
@@ -137,7 +143,7 @@ export function SearchInput({
         type="search"
         value={value}
         onChange={(e) => onValueChange(e.target.value)}
-        className="pl-10 pr-11 md:pr-10 [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
+        className="pl-10 pr-12 [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
         {...rest}
       />
       {value ? (
@@ -148,7 +154,7 @@ export function SearchInput({
             onValueChange('');
             inputRef.current?.focus();
           }}
-          className="absolute inset-y-0 right-0 my-auto inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus md:right-1 md:h-8 md:w-8"
+          className="absolute inset-y-0 right-0 my-auto inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

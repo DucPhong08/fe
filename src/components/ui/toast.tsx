@@ -17,10 +17,18 @@ import {
   CheckCircle2,
   Info,
   X,
+  type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 export type ToastTone = 'success' | 'error' | 'info' | 'warning';
+
+const TOAST_ICONS: Record<ToastTone, LucideIcon> = {
+  success: CheckCircle2,
+  error: AlertCircle,
+  warning: AlertTriangle,
+  info: Info,
+};
 
 export interface ToastAction {
   label: string;
@@ -91,8 +99,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         { id, title, description, tone, action },
       ]);
 
-      const resolvedDuration =
-        durationMs !== undefined ? durationMs : tone === 'error' ? 0 : 4000;
+      const resolvedDuration = durationMs ?? (tone === 'error' ? 0 : 4000);
 
       if (resolvedDuration > 0) {
         const timer = setTimeout(() => dismiss(id), resolvedDuration);
@@ -117,24 +124,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         role="region"
-        aria-live="polite"
         aria-label={t('common.notifications')}
         className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0"
       >
         {items.map((item) => {
-          const Icon =
-            item.tone === 'success'
-              ? CheckCircle2
-              : item.tone === 'error'
-                ? AlertCircle
-                : item.tone === 'warning'
-                  ? AlertTriangle
-                  : Info;
+          const Icon = TOAST_ICONS[item.tone];
 
           return (
             <div
               key={item.id}
               role={item.tone === 'error' ? 'alert' : 'status'}
+              aria-atomic="true"
               className="pointer-events-auto flex items-start gap-3 rounded-card border border-border bg-surface-overlay p-3.5 shadow-popover"
             >
               <Icon
@@ -163,7 +163,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                       item.action?.onClick();
                       dismiss(item.id);
                     }}
-                    className="mt-1.5 cursor-pointer text-xs font-medium text-foreground underline underline-offset-4 hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    className="mt-1 inline-flex min-h-11 cursor-pointer items-center rounded px-2 text-xs font-medium text-foreground underline underline-offset-4 hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
                     {item.action.label}
                   </button>
@@ -173,9 +173,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 type="button"
                 aria-label={t('common.closeNotice')}
                 onClick={() => dismiss(item.id)}
-                className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           );

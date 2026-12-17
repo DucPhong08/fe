@@ -142,7 +142,7 @@ export function DataTableToolbar({
                 <button
                   type="button"
                   onClick={() => onSelectionChange([])}
-                  className="inline-flex min-h-11 cursor-pointer items-center rounded-lg px-2.5 text-xs font-medium text-muted underline-offset-4 hover:text-foreground hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-9 sm:px-2"
+                  className="inline-flex min-h-11 cursor-pointer items-center rounded-lg px-2.5 text-xs font-medium text-muted underline-offset-4 hover:text-foreground hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring sm:px-2"
                 >
                   {t('table.clear')}
                 </button>
@@ -350,7 +350,7 @@ export function DataTableToolbar({
       ) : null}
 
       {showChipsRow ? (
-        <div className="scrollbar-clean flex items-center gap-2 overflow-x-auto pb-0.5">
+        <div className="scrollbar-clean flex items-center gap-3 overflow-x-auto pb-1">
           {filterChips?.map((chip) => (
             <span
               key={chip.id}
@@ -361,7 +361,7 @@ export function DataTableToolbar({
                 type="button"
                 onClick={chip.onRemove}
                 aria-label={t('table.removeFilter', { label: chip.label })}
-                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-foreground/10 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:h-5 sm:w-5"
+                className="relative inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-muted transition-colors before:absolute before:-inset-2 hover:bg-foreground/10 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 <X className="h-3 w-3" aria-hidden="true" />
               </button>
@@ -371,7 +371,7 @@ export function DataTableToolbar({
             <button
               type="button"
               onClick={onClearFilters}
-              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-lg px-2.5 py-1 text-xs font-medium text-muted underline-offset-4 hover:text-foreground hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-8 sm:px-2"
+              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-lg px-2.5 py-1 text-xs font-medium text-muted underline-offset-4 hover:text-foreground hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring sm:px-2"
             >
               {t('table.clearFilters')}
             </button>

@@ -101,15 +101,19 @@ export function useFloatingPortal({
     );
 
     const fitsAbove = trigRect.top - popupH - offsetPx >= VIEWPORT_PADDING_PX;
+    let verticalPos: { top: number | 'auto'; bottom: number | 'auto' };
+    if (nextSide === 'bottom') {
+      verticalPos = { top: Math.round(trigRect.bottom + offsetPx), bottom: 'auto' };
+    } else if (fitsAbove) {
+      verticalPos = { top: 'auto', bottom: Math.round(vh - trigRect.top + offsetPx) };
+    } else {
+      verticalPos = { top: VIEWPORT_PADDING_PX, bottom: 'auto' };
+    }
 
     setResolvedSide(nextSide);
     setStyle({
       position: 'fixed',
-      ...(nextSide === 'bottom'
-        ? { top: Math.round(trigRect.bottom + offsetPx), bottom: 'auto' }
-        : fitsAbove
-          ? { top: 'auto', bottom: Math.round(vh - trigRect.top + offsetPx) }
-          : { top: VIEWPORT_PADDING_PX, bottom: 'auto' }),
+      ...verticalPos,
       left: Math.round(clampedLeft),
       ...(matchTriggerWidth && { width: Math.round(trigRect.width) }),
       visibility: 'visible',

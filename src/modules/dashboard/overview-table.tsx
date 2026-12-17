@@ -34,12 +34,6 @@ const VIBE_SUBTITLE_KEY = {
   spark: 'dashboard.welcomeSpark',
 } as const;
 
-const VIBE_COVER_LABEL_KEY = {
-  calm: 'common.nanoBanana.covers.calm',
-  studio: 'common.nanoBanana.covers.studio',
-  spark: 'common.nanoBanana.covers.spark',
-} as const;
-
 export function OverviewTable() {
   const t = useTranslations();
   const format = useFormatter();
@@ -143,7 +137,7 @@ export function OverviewTable() {
                     />
                   ))}
                 </span>
-                <span>{t(VIBE_COVER_LABEL_KEY[activeVibe])}</span>
+                <span>{t(cover.labelKey)}</span>
               </span>
             </div>
 
@@ -159,14 +153,14 @@ export function OverviewTable() {
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <Link
                 href="/users"
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-control bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-control bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring md:min-h-9"
               >
                 <Users className="size-3.5" aria-hidden="true" />
                 {t('dashboard.quickUsers')}
               </Link>
               <Link
                 href="/settings"
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-control border border-border-strong bg-surface/90 px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-button-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-border-strong bg-surface/90 px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-button-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring md:min-h-9"
               >
                 <SlidersHorizontal className="size-3.5" aria-hidden="true" />
                 {t('dashboard.quickSettings')}
@@ -179,7 +173,7 @@ export function OverviewTable() {
               src={cover.src}
               fallbackSrc={cover.fallbackSrc}
               alt={t('dashboard.coverAlt', {
-                vibe: t(VIBE_COVER_LABEL_KEY[activeVibe]),
+                vibe: t(cover.labelKey),
               })}
               width={1200}
               height={440}
@@ -206,7 +200,11 @@ export function OverviewTable() {
           className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4"
         >
           {metrics.map(({ href, label, value, icon: Icon, tone }) => (
-            <Link key={href} href={href} className="group rounded-card">
+            <Link
+              key={href}
+              href={href}
+              className="group block rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
               <StatCard
                 label={label}
                 value={format.number(value)}
@@ -234,7 +232,7 @@ export function OverviewTable() {
             {t('dashboard.recent')}
           </h2>
           <Link
-            className="flex min-h-11 items-center gap-1 rounded text-sm font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-focus"
+            className="flex min-h-11 items-center gap-1 rounded text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             href="/users"
           >
             {t('dashboard.viewAll')}

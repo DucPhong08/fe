@@ -3,15 +3,9 @@
 import { useTranslations } from 'next-intl';
 
 import { Badge } from '@/components/ui/badge';
-import {
-  UserAvatar,
-  type UserAvatarProps,
-  type UserAvatarSize,
-} from '@/components/ui/user-avatar';
+import { UserAvatar } from '@/components/ui/user-avatar';
 import { ROLE_KEYS, fullName } from '../users.constants';
 import type { AccountRow } from '../users.types';
-
-export { UserAvatar, type UserAvatarProps, type UserAvatarSize };
 
 export function Status({ active }: { active: boolean }) {
   const t = useTranslations();
@@ -45,7 +39,7 @@ export function Identity({
           <button
             type="button"
             onClick={() => onOpen(row)}
-            className="cursor-pointer rounded text-left text-sm font-semibold text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-focus"
+            className="inline-flex min-h-11 cursor-pointer items-center rounded text-left text-sm font-semibold text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring md:min-h-0"
           >
             {name}
           </button>

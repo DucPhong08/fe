@@ -153,6 +153,7 @@ export function DatePicker({
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const floatingRef = useRef<HTMLDivElement>(null);
+  const headerToggleRef = useRef<HTMLButtonElement>(null);
 
   const closePopup = useCallback(() => setOpen(false), []);
   const portal = useFloatingPortal({
@@ -182,6 +183,52 @@ export function DatePicker({
     setCursorMonth(base.getMonth());
   }, [open, selectedDate]);
 
+  useEffect(() => {
+    if (!open || !portal.mounted) return;
+    const frame = requestAnimationFrame(() => {
+      const dialogEl = floatingRef.current;
+      if (!dialogEl) return;
+      const selectedBtn = dialogEl.querySelector<HTMLElement>(
+        '[aria-pressed="true"]:not([disabled]):not([tabindex="-1"])',
+      );
+      (selectedBtn ?? headerToggleRef.current)?.focus();
+    });
+
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+      const dialogEl = floatingRef.current;
+      if (!dialogEl) return;
+      const nodes = Array.from(
+        dialogEl.querySelectorAll<HTMLElement>(
+          'button:not([disabled]):not([tabindex="-1"])',
+        ),
+      );
+      if (nodes.length === 0) return;
+
+      const first = nodes[0]!;
+      const last = nodes[nodes.length - 1]!;
+      const active = document.activeElement;
+      if (!dialogEl.contains(active)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+        return;
+      }
+      if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, portal.mounted]);
+
   const cells = useMemo(
     () => calendarCells(cursorYear, cursorMonth),
     [cursorYear, cursorMonth],
@@ -192,12 +239,6 @@ export function DatePicker({
     () => Array.from({ length: 12 }, (_, idx) => yearBlockStart + idx),
     [yearBlockStart],
   );
-
-  const isOutOfRange = (iso: string): boolean => {
-    if (minDate && iso < minDate) return true;
-    if (maxDate && iso > maxDate) return true;
-    return false;
-  };
 
   const shiftMonth = (delta: number) => {
     const next = new Date(cursorYear, cursorMonth + delta, 1);
@@ -219,6 +260,42 @@ export function DatePicker({
 
   const selectedIso = selectedDate ? toIsoDate(selectedDate) : null;
 
+  let triggerBorderClass =
+    'border-border-strong focus-visible:border-focus focus-visible:ring-2 focus-visible:ring-focus-ring';
+  if (hasError) {
+    triggerBorderClass =
+      'border-[color:var(--error)] focus-visible:ring-2 focus-visible:ring-[color:var(--error-ring)]';
+  } else if (open) {
+    triggerBorderClass =
+      'border-focus ring-2 ring-focus focus-visible:ring-focus-ring';
+  }
+
+  let headerLabel: string;
+  switch (view) {
+    case 'days':
+      headerLabel = monthFormat.format(new Date(cursorYear, cursorMonth, 1));
+      break;
+    case 'months':
+      headerLabel = `${cursorYear}`;
+      break;
+    case 'years':
+      headerLabel = `${yearBlockStart} – ${yearBlockStart + 11}`;
+      break;
+  }
+
+  const cycleView = () => {
+    setView((v) => {
+      switch (v) {
+        case 'days':
+          return 'months';
+        case 'months':
+          return 'years';
+        case 'years':
+          return 'days';
+      }
+    });
+  };
+
   return (
     <div ref={rootRef} className={cn('relative w-full', className)}>
       <div className="relative flex items-center">
@@ -234,12 +311,8 @@ export function DatePicker({
           onClick={() => !disabled && setOpen((prev) => !prev)}
           className={cn(
             'flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-control border bg-surface px-4 text-left text-base tabular-nums transition-colors focus:outline-none md:h-[var(--density-control-h,2.5rem)] md:text-sm dark:bg-white/4',
-            clearable && selectedDate ? 'pr-[4.5rem] md:pr-14' : 'pr-10',
-            hasError
-              ? 'border-[color:var(--error)] focus-visible:ring-2 focus-visible:ring-[color:var(--error-ring)]'
-              : open
-                ? 'border-focus ring-2 ring-focus'
-                : 'border-border-strong focus-visible:border-focus focus-visible:ring-2 focus-visible:ring-focus',
+            clearable && selectedDate ? 'pr-[4.5rem]' : 'pr-10',
+            triggerBorderClass,
             'disabled:cursor-not-allowed disabled:opacity-50',
           )}
         >
@@ -257,7 +330,7 @@ export function DatePicker({
               onValueChange?.(null);
               triggerRef.current?.focus();
             }}
-            className="absolute right-7 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus md:right-8 md:h-7 md:w-7"
+            className="absolute right-7 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -277,27 +350,16 @@ export function DatePicker({
               aria-label={t('common.calendar')}
               data-side={portal.resolvedSide}
               style={portal.style}
-              className="z-[70] w-72 max-w-[calc(100vw-2rem)] rounded-card border border-border bg-surface-overlay p-3 shadow-popover"
+              className="z-[70] w-[21.5rem] max-w-[calc(100vw-1.5rem)] rounded-card border border-border bg-surface-overlay p-3 shadow-popover"
             >
               <div className="mb-2 flex items-center justify-between gap-2">
                 <button
+                  ref={headerToggleRef}
                   type="button"
-                  onClick={() =>
-                    setView((v) =>
-                      v === 'days'
-                        ? 'months'
-                        : v === 'months'
-                          ? 'years'
-                          : 'days',
-                    )
-                  }
-                  className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-control px-2 text-sm font-medium text-foreground transition-colors hover:bg-item-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  onClick={cycleView}
+                  className="inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-1 rounded-control px-2.5 text-sm font-medium text-foreground transition-colors hover:bg-item-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 >
-                  {view === 'days'
-                    ? monthFormat.format(new Date(cursorYear, cursorMonth, 1))
-                    : view === 'months'
-                      ? `${cursorYear}`
-                      : `${yearBlockStart} – ${yearBlockStart + 11}`}
+                  {headerLabel}
                   <ChevronDown
                     className="h-3.5 w-3.5 text-muted"
                     aria-hidden="true"
@@ -309,7 +371,7 @@ export function DatePicker({
                     type="button"
                     aria-label={t('common.previousRange')}
                     onClick={handleHeaderPrev}
-                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-item-hover hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-item-hover hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
                     <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -317,7 +379,7 @@ export function DatePicker({
                     type="button"
                     aria-label={t('common.nextRange')}
                     onClick={handleHeaderNext}
-                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-item-hover hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-item-hover hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
                     <ChevronRight className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -345,16 +407,28 @@ export function DatePicker({
                     {cells.map((cell) => {
                       const isSelected = cell.iso === selectedIso;
                       const isToday = cell.iso === todayIso;
-                      const isDisabled = isOutOfRange(cell.iso);
+                      const isDisabled =
+                        (minDate && cell.iso < minDate) ||
+                        (maxDate && cell.iso > maxDate);
                       const date = longDateFormat.format(cell.date);
                       const fullDateLabel = isToday
                         ? t('common.today', { date })
                         : date;
+                      let dayClass = 'text-muted hover:bg-item-hover';
+                      if (isSelected) {
+                        dayClass =
+                          'bg-primary font-medium text-primary-foreground';
+                      } else if (isDisabled) {
+                        dayClass = 'cursor-not-allowed text-muted opacity-50';
+                      } else if (cell.inMonth) {
+                        dayClass = 'text-foreground hover:bg-item-hover';
+                      }
+
                       return (
                         <button
                           key={cell.iso}
                           type="button"
-                          disabled={isDisabled}
+                          disabled={Boolean(isDisabled)}
                           aria-label={fullDateLabel}
                           aria-pressed={isSelected}
                           tabIndex={view === 'days' ? 0 : -1}
@@ -364,14 +438,8 @@ export function DatePicker({
                             triggerRef.current?.focus();
                           }}
                           className={cn(
-                            'relative flex h-9 w-full cursor-pointer flex-col items-center justify-center rounded-control text-xs tabular-nums transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus',
-                            isSelected
-                              ? 'bg-primary font-medium text-primary-foreground'
-                              : isDisabled
-                                ? 'cursor-not-allowed text-muted opacity-50'
-                                : cell.inMonth
-                                  ? 'text-foreground hover:bg-item-hover'
-                                  : 'text-muted hover:bg-item-hover',
+                            'relative flex min-h-11 w-full cursor-pointer flex-col items-center justify-center rounded-control text-xs tabular-nums transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
+                            dayClass,
                             isToday && !isSelected && 'font-semibold',
                           )}
                         >
@@ -414,7 +482,7 @@ export function DatePicker({
                             setView('days');
                           }}
                           className={cn(
-                            'flex h-10 cursor-pointer items-center justify-center rounded-control text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+                            'flex min-h-11 cursor-pointer items-center justify-center rounded-control text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
                             isSelectedMonth
                               ? 'bg-primary font-medium text-primary-foreground'
                               : 'text-foreground hover:bg-item-hover',
@@ -443,7 +511,7 @@ export function DatePicker({
                             setView('months');
                           }}
                           className={cn(
-                            'flex h-10 cursor-pointer items-center justify-center rounded-control text-sm tabular-nums transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+                            'flex min-h-11 cursor-pointer items-center justify-center rounded-control text-sm tabular-nums transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
                             isSelectedYear
                               ? 'bg-primary font-medium text-primary-foreground'
                               : 'text-foreground hover:bg-item-hover',

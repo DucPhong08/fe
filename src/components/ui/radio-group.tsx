@@ -40,6 +40,7 @@ export function RadioGroup({
   className,
 }: RadioGroupProps) {
   const generatedName = useId();
+  const errorId = `${generatedName}-err`;
   const groupName = providedName ?? generatedName;
   const [internalValue, setInternalValue] = useState(
     defaultValue ?? options[0]?.value ?? '',
@@ -55,7 +56,7 @@ export function RadioGroup({
   };
 
   const radioClasses = cn(
-    'h-5 w-5 shrink-0 cursor-pointer appearance-none rounded-full border-[1.5px] transition-[border-color,border-width] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50',
+    'h-5 w-5 shrink-0 cursor-pointer appearance-none rounded-full border-[1.5px] transition-[border-color,border-width] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50',
     error
       ? 'border-[color:var(--error)]'
       : 'border-border-strong [&:not(:checked)]:hover:border-foreground',
@@ -65,7 +66,12 @@ export function RadioGroup({
   );
 
   return (
-    <fieldset disabled={disabled} className={cn('space-y-3', className)}>
+    <fieldset
+      disabled={disabled}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={error ? errorId : undefined}
+      className={cn('space-y-3', className)}
+    >
       {label ? (
         <legend className="text-sm font-medium text-foreground">{label}</legend>
       ) : null}
@@ -99,6 +105,7 @@ export function RadioGroup({
                   value={opt.value}
                   checked={isChecked}
                   disabled={isDisabled}
+                  aria-describedby={error ? errorId : undefined}
                   onChange={() => selectValue(opt.value)}
                   className={cn(radioClasses, 'mt-0.5')}
                 />
@@ -125,7 +132,7 @@ export function RadioGroup({
             <label
               key={opt.value}
               className={cn(
-                'flex w-fit min-h-11 items-start gap-3 text-sm sm:min-h-8',
+                'flex w-fit min-h-11 items-start gap-3 text-sm md:min-h-8',
                 isDisabled
                   ? 'cursor-not-allowed opacity-50'
                   : 'cursor-pointer',
@@ -137,8 +144,9 @@ export function RadioGroup({
                 value={opt.value}
                 checked={isChecked}
                 disabled={isDisabled}
+                aria-describedby={error ? errorId : undefined}
                 onChange={() => selectValue(opt.value)}
-                className={cn(radioClasses, opt.description ? 'mt-0.5' : 'mt-0.5 sm:mt-0')}
+                className={cn(radioClasses, opt.description ? 'mt-0.5' : 'mt-0.5 md:mt-0')}
               />
               <span className="min-w-0">
                 <span className="block font-medium text-foreground">
@@ -156,7 +164,13 @@ export function RadioGroup({
       </div>
 
       {error ? (
-        <p className="text-xs text-[color:var(--error-text)]">{error}</p>
+        <p
+          id={errorId}
+          role="alert"
+          className="text-xs text-[color:var(--error-text)]"
+        >
+          {error}
+        </p>
       ) : null}
     </fieldset>
   );

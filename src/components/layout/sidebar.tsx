@@ -18,7 +18,6 @@ import {
 } from 'lucide-react';
 import { brand } from '@/config/brand';
 import { useDialogFocus } from '@/hooks/use-dialog-focus';
-import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/cn';
 import { useAppShellState } from './app-shell-context';
 import { type NavGroup, type NavIconName } from './nav-types';
@@ -122,7 +121,7 @@ function SidebarContent({
                     aria-label={collapsed ? item.label : undefined}
                     title={collapsed ? item.label : undefined}
                     className={cn(
-                      'relative flex min-h-11 w-full items-center gap-2.5 whitespace-nowrap rounded-control px-3 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus lg:min-h-0 lg:h-[var(--density-control-h,2.5rem)]',
+                      'relative flex min-h-11 w-full items-center gap-2.5 whitespace-nowrap rounded-control px-3 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring lg:min-h-0 lg:h-[var(--density-control-h,2.5rem)]',
                       isActive
                         ? 'bg-primary-light font-semibold text-primary'
                         : 'font-medium text-muted hover:bg-item-hover hover:text-foreground',
@@ -210,15 +209,26 @@ export function Sidebar({
   const { isCollapsed, isMobileOpen, closeMobile } = useAppShellState();
 
   const mobileNav = useRef<HTMLElement>(null);
-  const desktop = useMediaQuery('(min-width: 1024px)');
   useDialogFocus({
     open: isMobileOpen,
     mounted: true,
     containerRef: mobileNav,
   });
   useEffect(() => {
-    if (desktop && isMobileOpen) closeMobile();
-  }, [desktop, isMobileOpen, closeMobile]);
+    if (!isMobileOpen || typeof window === 'undefined' || !window.matchMedia) {
+      return;
+    }
+    const media = window.matchMedia('(min-width: 1024px)');
+    if (media.matches) {
+      closeMobile();
+      return;
+    }
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) closeMobile();
+    };
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, [isMobileOpen, closeMobile]);
 
   return (
     <>
@@ -255,7 +265,7 @@ export function Sidebar({
               type="button"
               onClick={closeMobile}
               aria-label={t('common.closeNav')}
-              className="absolute right-2.5 top-2.5 z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              className="absolute right-2.5 top-2.5 z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

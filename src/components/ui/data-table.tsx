@@ -124,10 +124,6 @@ const DEFAULT_CELL_PAD: CellPad = {
   td: 'px-[var(--density-cell-x,1rem)] py-[var(--density-cell-y,0.75rem)]',
 };
 
-function cellPad(density?: DensityMode): CellPad {
-  return (density && CELL_PAD[density]) ?? DEFAULT_CELL_PAD;
-}
-
 export function DataTable<T>({
   columns,
   rows,
@@ -276,22 +272,18 @@ export function DataTable<T>({
     }
   };
 
-  const padding = cellPad(effectiveDensity);
+  const padding = (effectiveDensity && CELL_PAD[effectiveDensity]) ?? DEFAULT_CELL_PAD;
   const lastStickyColIdx = visibleColumns.reduce(
     (acc, col, idx) =>
       Boolean(col.sticky) || (stickyFirstColumn && idx === 0) ? idx : acc,
     -1,
   );
   const hasLeftSticky = lastStickyColIdx >= 0;
-  const selectableStickyLeft = renderExpandedRow ? 'left-10' : 'left-0';
-  const firstDataStickyLeft =
-    renderExpandedRow && selectable
-      ? 'left-[5.25rem]'
-      : renderExpandedRow
-        ? 'left-10'
-        : selectable
-          ? 'left-11'
-          : 'left-0';
+  const selectableStickyLeft = renderExpandedRow ? 'left-12' : 'left-0';
+  let firstDataStickyLeft = 'left-0';
+  if (renderExpandedRow && selectable) firstDataStickyLeft = 'left-[5.75rem]';
+  else if (renderExpandedRow) firstDataStickyLeft = 'left-12';
+  else if (selectable) firstDataStickyLeft = 'left-11';
   const showEmptyOrError = !isLoading && (Boolean(error) || rows.length === 0);
   const showMobileSort = Boolean(
     renderMobileRow &&
@@ -405,7 +397,7 @@ export function DataTable<T>({
                                 : t('table.expandDetail')
                             }
                             onClick={() => toggleExpand(key)}
-                            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:h-8 sm:w-8"
+                            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                           >
                             <ChevronRight
                               className={cn(
@@ -457,7 +449,7 @@ export function DataTable<T>({
                     <th
                       scope="col"
                       className={cn(
-                        'w-10 min-w-[2.5rem] max-w-[2.5rem] px-2 py-3',
+                        'w-12 min-w-[3rem] max-w-[3rem] px-0.5 py-2',
                         hasLeftSticky &&
                           cn(
                             'sticky left-0 bg-surface',
@@ -473,7 +465,7 @@ export function DataTable<T>({
                     <th
                       scope="col"
                       className={cn(
-                        'w-11 min-w-[2.75rem] max-w-[2.75rem] px-3 py-3',
+                        'w-11 min-w-[2.75rem] max-w-[2.75rem] px-0 py-1.5 text-center',
                         hasLeftSticky &&
                           cn(
                             'sticky bg-surface',
@@ -500,12 +492,14 @@ export function DataTable<T>({
 
                   {visibleColumns.map((col, idx) => {
                     const isSorted = sortField === col.id;
-                    const ariaSort =
-                      col.sortable && isSorted
-                        ? sortOrder === 'asc'
-                          ? 'ascending'
-                          : 'descending'
-                        : undefined;
+                    let ariaSort: 'ascending' | 'descending' | undefined;
+                    if (col.sortable && isSorted) {
+                      ariaSort = sortOrder === 'asc' ? 'ascending' : 'descending';
+                    }
+                    let SortIndicator = ArrowUpDown;
+                    if (isSorted) {
+                      SortIndicator = sortOrder === 'asc' ? ArrowUp : ArrowDown;
+                    }
                     const isStickyCol =
                       Boolean(col.sticky) || (stickyFirstColumn && idx === 0);
                     const isLastSticky = idx === lastStickyColIdx;
@@ -541,7 +535,7 @@ export function DataTable<T>({
                             type="button"
                             onClick={() => onSortChange(col.id)}
                             className={cn(
-                              'inline-flex h-11 w-full cursor-pointer items-center gap-1 whitespace-nowrap font-medium transition-colors hover:bg-transparent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus',
+                              'inline-flex h-11 w-full cursor-pointer items-center gap-1 whitespace-nowrap font-medium transition-colors hover:bg-transparent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring',
                               padding.thBtn,
                               col.align === 'right'
                                 ? 'flex-row-reverse justify-start'
@@ -552,24 +546,13 @@ export function DataTable<T>({
                             )}
                           >
                             <span>{col.header}</span>
-                            {isSorted ? (
-                              sortOrder === 'asc' ? (
-                                <ArrowUp
-                                  className="h-3.5 w-3.5 shrink-0"
-                                  aria-hidden="true"
-                                />
-                              ) : (
-                                <ArrowDown
-                                  className="h-3.5 w-3.5 shrink-0"
-                                  aria-hidden="true"
-                                />
-                              )
-                            ) : (
-                              <ArrowUpDown
-                                className="h-3.5 w-3.5 shrink-0 opacity-60"
-                                aria-hidden="true"
-                              />
-                            )}
+                            <SortIndicator
+                              className={cn(
+                                'h-3.5 w-3.5 shrink-0',
+                                !isSorted && 'opacity-60',
+                              )}
+                              aria-hidden="true"
+                            />
                           </button>
                         ) : (
                           col.header
@@ -609,7 +592,7 @@ export function DataTable<T>({
                           {renderExpandedRow ? (
                             <td
                               className={cn(
-                                'w-10 min-w-[2.5rem] max-w-[2.5rem] px-2 py-2 align-middle',
+                                'w-12 min-w-[3rem] max-w-[3rem] px-0.5 py-1.5 align-middle',
                                 hasLeftSticky &&
                                   cn(
                                     'sticky left-0 z-10 transition-colors',
@@ -628,7 +611,7 @@ export function DataTable<T>({
                                     : t('table.expandRow', { key })
                                 }
                                 onClick={() => toggleExpand(key)}
-                                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                               >
                                 <ChevronRight
                                   className={cn(
@@ -644,7 +627,7 @@ export function DataTable<T>({
                           {selectable ? (
                             <td
                               className={cn(
-                                'w-11 min-w-[2.75rem] max-w-[2.75rem] px-3 py-2 align-middle',
+                                'w-11 min-w-[2.75rem] max-w-[2.75rem] px-0 py-1.5 text-center align-middle',
                                 hasLeftSticky &&
                                   cn(
                                     'sticky z-10 transition-colors',

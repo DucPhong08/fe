@@ -125,7 +125,7 @@ export function Pagination({
                 onChange={(e) => onLimitChange(Number(e.target.value))}
                 options={selectOptions}
                 wrapperClassName="w-20"
-                className="h-9 rounded-lg pl-2.5 pr-7 text-xs md:text-xs"
+                className="h-11 rounded-lg pl-2.5 pr-7 text-xs md:h-10 md:text-xs"
               />
             </div>
           ) : null}
@@ -139,7 +139,7 @@ export function Pagination({
               disabled={isLoading || safePage <= 1}
               onClick={() => onPageChange(safePage - 1)}
               aria-label={t('table.previous')}
-              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent md:h-9 md:w-9"
+              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -153,7 +153,7 @@ export function Pagination({
               disabled={isLoading || !canGoNext}
               onClick={() => onPageChange(safePage + 1)}
               aria-label={t('table.next')}
-              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent md:h-9 md:w-9"
+              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -204,7 +204,7 @@ export function Pagination({
               onChange={(e) => onLimitChange?.(Number(e.target.value))}
               options={selectOptions}
               wrapperClassName="w-20"
-              className="h-9 rounded-lg pl-2.5 pr-7 text-xs md:text-xs"
+              className="h-11 rounded-lg pl-2.5 pr-7 text-xs md:h-10 md:text-xs"
             />
           </div>
         ) : null}
@@ -219,7 +219,7 @@ export function Pagination({
               disabled={isLoading || safePage <= 1}
               onClick={() => onPageChange(safePage - 1)}
               aria-label={t('table.previous')}
-              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent md:h-9 md:w-9"
+              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -237,7 +237,7 @@ export function Pagination({
                     <span
                       key={slot}
                       aria-hidden="true"
-                      className="inline-flex h-9 min-w-7 items-center justify-center text-sm text-muted"
+                      className="inline-flex h-11 min-w-7 items-center justify-center text-sm text-muted"
                     >
                       …
                     </span>
@@ -254,7 +254,7 @@ export function Pagination({
                     aria-label={t('table.page', { page: slot })}
                     onClick={() => onPageChange(slot)}
                     className={cn(
-                      'inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border px-2 text-sm font-medium tabular-nums transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50 md:h-9 md:min-w-9',
+                      'inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border px-2 text-sm font-medium tabular-nums transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50',
                       isCurrent
                         ? 'border-transparent bg-secondary text-foreground'
                         : 'border-transparent text-foreground/75 hover:bg-foreground/5 hover:text-foreground',
@@ -271,7 +271,7 @@ export function Pagination({
               disabled={isLoading || safePage >= safeTotalPages}
               onClick={() => onPageChange(safePage + 1)}
               aria-label={t('table.next')}
-              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent md:h-9 md:w-9"
+              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>

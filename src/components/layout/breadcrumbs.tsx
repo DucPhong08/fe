@@ -33,7 +33,7 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
         <Link
           href={backTarget.href}
           title={backTarget.label}
-          className="inline-flex h-10 max-w-full items-center gap-1 text-sm text-muted transition-colors hover:text-foreground focus:outline-none focus-visible:underline sm:hidden"
+          className="inline-flex min-h-11 max-w-full items-center gap-1 rounded text-sm text-muted transition-colors hover:text-foreground focus:outline-none focus-visible:underline focus-visible:ring-2 focus-visible:ring-focus-ring sm:hidden"
         >
           <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="truncate">{backTarget.label}</span>
@@ -58,7 +58,7 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
                 <Link
                   href={item.href}
                   title={item.label}
-                  className="inline-flex h-8 max-w-48 items-center text-muted transition-colors hover:text-foreground focus:outline-none focus-visible:underline"
+                  className="inline-flex min-h-11 max-w-48 items-center rounded text-muted transition-colors hover:text-foreground focus:outline-none focus-visible:underline focus-visible:ring-2 focus-visible:ring-focus-ring md:min-h-9"
                 >
                   <span className="truncate">{item.label}</span>
                 </Link>

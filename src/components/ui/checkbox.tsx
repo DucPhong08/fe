@@ -44,6 +44,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       error,
       disabled = false,
       id: providedId,
+      'aria-describedby': providedDescribedBy,
       className,
       ...rest
     },
@@ -51,6 +52,11 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
   ) {
     const generatedId = useId();
     const id = providedId ?? generatedId;
+    const errorId = `${id}-err`;
+    const describedBy =
+      [providedDescribedBy, error ? errorId : undefined]
+        .filter(Boolean)
+        .join(' ') || undefined;
     const innerRef = useRef<HTMLInputElement | null>(null);
 
     useEffect(() => {
@@ -75,12 +81,13 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           checked={checked}
           disabled={disabled}
           aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
           onChange={(event) => {
             onChange?.(event);
             onCheckedChange?.(event.target.checked);
           }}
           className={cn(
-            'peer cursor-pointer appearance-none border-[1.5px] bg-surface transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+            'peer cursor-pointer appearance-none border-[1.5px] bg-surface transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
             boxSize,
             error
               ? 'border-[color:var(--error)]'
@@ -93,7 +100,6 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
                 ? 'border-primary bg-primary'
                 : 'border-primary bg-surface'),
             'disabled:cursor-not-allowed disabled:opacity-50',
-            !label && className,
           )}
           {...rest}
         />
@@ -119,7 +125,18 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
     );
 
     if (!label && !description && !error) {
-      return inputEl;
+      return (
+        <label
+          htmlFor={id}
+          className={cn(
+            'inline-flex min-h-11 min-w-11 items-center justify-center',
+            disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+            className,
+          )}
+        >
+          {inputEl}
+        </label>
+      );
     }
 
     return (
@@ -127,7 +144,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
         <label
           htmlFor={id}
           className={cn(
-            'inline-flex w-fit items-start gap-3 text-sm',
+            'inline-flex w-fit min-h-11 items-start gap-3 py-1.5 text-sm md:min-h-0 md:py-0',
             disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
           )}
         >
@@ -144,7 +161,13 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           </span>
         </label>
         {error ? (
-          <p className="text-xs text-[color:var(--error-text)]">{error}</p>
+          <p
+            id={errorId}
+            role="alert"
+            className="text-xs text-[color:var(--error-text)]"
+          >
+            {error}
+          </p>
         ) : null}
       </div>
     );

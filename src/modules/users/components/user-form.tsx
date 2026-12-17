@@ -33,15 +33,6 @@ import {
 
 type MoodFilter = 'all' | NanoBananaMood;
 
-const AVATAR_LABEL_KEYS = {
-  'avatar-1': 'common.nanoBanana.avatars.sage',
-  'avatar-2': 'common.nanoBanana.avatars.mist',
-  'avatar-3': 'common.nanoBanana.avatars.lavender',
-  'avatar-4': 'common.nanoBanana.avatars.coral',
-  'avatar-5': 'common.nanoBanana.avatars.amber',
-  'avatar-6': 'common.nanoBanana.avatars.indigo',
-} as const;
-
 export function UserFormModal({
   row,
   onClose,
@@ -110,12 +101,9 @@ export function UserFormModal({
   const matchedPreset = NANO_BANANA_AVATARS.find((preset) =>
     isPresetAvatarMatch(preset, avatarValue),
   );
-  const presetLabel = (id: string) =>
-    t(
-      id in AVATAR_LABEL_KEYS
-        ? AVATAR_LABEL_KEYS[id as keyof typeof AVATAR_LABEL_KEYS]
-        : 'users.avatar',
-    );
+  let avatarSubtitle = t('users.avatarDefaultInitials');
+  if (matchedPreset) avatarSubtitle = t(matchedPreset.labelKey);
+  else if (avatarValue) avatarSubtitle = t('users.avatarCustomActive');
   const visiblePresets =
     moodFilter === 'all'
       ? NANO_BANANA_AVATARS
@@ -142,13 +130,12 @@ export function UserFormModal({
       }
       const { password, avatar: _ignored, ...profile } = values;
       void _ignored;
+      let avatarPatch: { avatar: string | null } | undefined;
+      if (cleanAvatar) avatarPatch = { avatar: cleanAvatar };
+      else if (row.avatar) avatarPatch = { avatar: null };
       return usersApi.updateById(row.id, {
         ...profile,
-        ...(cleanAvatar
-          ? { avatar: cleanAvatar }
-          : row.avatar
-            ? { avatar: null }
-            : {}),
+        ...avatarPatch,
         ...(password && { password }),
       });
     },
@@ -256,13 +243,7 @@ export function UserFormModal({
                         {t('common.nanoBanana.studio')}
                       </span>
                     </p>
-                    <p className="mt-0.5 text-xs text-muted">
-                      {matchedPreset
-                        ? presetLabel(matchedPreset.id)
-                        : avatarValue
-                          ? t('users.avatarCustomActive')
-                          : t('users.avatarDefaultInitials')}
-                    </p>
+                    <p className="mt-0.5 text-xs text-muted">{avatarSubtitle}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -312,7 +293,7 @@ export function UserFormModal({
                         aria-pressed={moodFilter === key}
                         onClick={() => setMoodFilter(key)}
                         className={cn(
-                          'cursor-pointer rounded-[calc(var(--radius-control)-0.2rem)] px-2.5 py-1 text-[11px] font-medium transition-colors',
+                          'min-h-11 cursor-pointer rounded-[calc(var(--radius-control)-0.2rem)] px-2.5 py-1 text-[11px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring md:min-h-7',
                           moodFilter === key
                             ? 'bg-primary text-primary-foreground'
                             : 'text-muted hover:text-foreground',
@@ -327,6 +308,7 @@ export function UserFormModal({
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                   {visiblePresets.map((preset) => {
                     const selected = isPresetAvatarMatch(preset, avatarValue);
+                    const label = t(preset.labelKey);
                     return (
                       <button
                         key={preset.id}
@@ -334,7 +316,7 @@ export function UserFormModal({
                         aria-pressed={selected}
                         onClick={() => selectAvatar(preset.src)}
                         className={cn(
-                          'group relative flex cursor-pointer flex-col items-center gap-1 rounded-control border p-1.5 text-center transition-colors focus-visible:ring-2 focus-visible:ring-focus',
+                          'group relative flex min-h-11 cursor-pointer flex-col items-center gap-1 rounded-control border p-1.5 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
                           selected
                             ? 'border-primary bg-[color:var(--surface-selected)] shadow-sm'
                             : 'border-border bg-surface hover:border-border-strong hover:bg-surface-hover',
@@ -344,14 +326,14 @@ export function UserFormModal({
                           <StudioImage
                             src={preset.src}
                             fallbackSrc={preset.fallbackSrc}
-                            alt={presetLabel(preset.id)}
+                            alt=""
                             width={40}
                             height={40}
                             className="h-full w-full object-cover transition-transform duration-150 group-hover:scale-105 motion-reduce:transition-none"
                           />
                         </span>
                         <span className="line-clamp-1 text-[10px] font-medium text-foreground">
-                          {presetLabel(preset.id)}
+                          {label}
                         </span>
                         {selected && (
                           <span

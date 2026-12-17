@@ -71,7 +71,7 @@ export function Topbar({
           aria-label={t('common.openNav')}
           aria-expanded={isMobileOpen}
           aria-controls={isMobileOpen ? 'mobile-nav' : undefined}
-          className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus lg:hidden"
+          className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring lg:hidden"
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -85,7 +85,7 @@ export function Topbar({
               : t('common.collapseSidebar')
           }
           aria-expanded={!isCollapsed}
-          className="hidden h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus lg:inline-flex"
+          className="hidden h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring lg:inline-flex"
         >
           {isCollapsed ? (
             <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
@@ -116,7 +116,7 @@ export function Topbar({
           type="button"
           onClick={search}
           aria-keyshortcuts="Control+k Meta+k"
-          className="hidden items-center gap-2 rounded-control border border-border px-3 py-1.5 text-sm text-muted hover:bg-background focus-visible:ring-2 focus-visible:ring-focus md:flex"
+          className="hidden min-h-11 items-center gap-2 rounded-control border border-border px-3 py-1.5 text-sm text-muted hover:bg-background focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring md:flex"
         >
           <Search aria-hidden className="size-4" />
           {t('common.findUsers')}{' '}

@@ -55,10 +55,10 @@ export function ColumnSettings({ view, setView }: Props) {
         <ol className="divide-y divide-border">
           {view.order.map((id, i) => (
             <li key={id} className="space-y-2 py-3">
-              <label className="flex items-center gap-2 text-sm font-medium">
+              <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-medium">
                 <input
                   type="checkbox"
-                  className="size-4 accent-primary"
+                  className="size-5 rounded accent-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   checked={view.visible[id] !== false}
                   onChange={(e) =>
                     setView({

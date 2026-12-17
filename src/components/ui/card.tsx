@@ -36,7 +36,7 @@ const VARIANT_CLASSES: Record<CardVariant, string> = {
   elevated: 'border border-border bg-surface shadow-card',
   muted: 'border border-border bg-surface-hover',
   interactive:
-    'border border-border bg-surface transition-colors hover:border-border-strong hover:bg-surface-hover focus-within:ring-2 focus-within:ring-focus',
+    'border border-border bg-surface transition-colors hover:border-border-strong hover:bg-surface-hover focus-within:ring-2 focus-within:ring-focus-ring',
 };
 
 const DENSITY_PAD: Record<CardDensity, string> = {
@@ -81,10 +81,6 @@ function densityPad(density?: CardDensity): string {
   return (density && DENSITY_PAD[density]) ?? DEFAULT_PAD;
 }
 
-function flushPad(density?: CardDensity): FlushPad {
-  return (density && FLUSH_PAD[density]) ?? DEFAULT_FLUSH_PAD;
-}
-
 export function Card({
   title,
   description,
@@ -115,7 +111,7 @@ export function Card({
 
   const hasHeader = Boolean(title || description || action || badge);
   const hasCustomPadding = Boolean(className && /(?:^|\s)p-/.test(className));
-  const flush = flushPad(density);
+  const flush = (density && FLUSH_PAD[density]) ?? DEFAULT_FLUSH_PAD;
 
   return (
     <section
@@ -335,7 +331,7 @@ export function StatCard({
   const TrendIcon = trendStyle.Icon;
 
   return (
-    <section
+    <div
       className={cn(
         'flex min-w-0 flex-col justify-between rounded-card',
         variantClass,
@@ -370,6 +366,6 @@ export function StatCard({
       </div>
 
       {hint ? <p className="mt-2 text-xs text-muted">{hint}</p> : null}
-    </section>
+    </div>
   );
 }

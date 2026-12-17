@@ -57,25 +57,46 @@ export function useDialogFocus({
           firstFocusable;
       }
 
-      initialTarget?.focus();
+      if (initialTarget) {
+        initialTarget.focus();
+      } else {
+        if (!containerEl.hasAttribute('tabindex')) {
+          containerEl.setAttribute('tabindex', '-1');
+        }
+        containerEl.focus();
+      }
     }
 
     const onKeyDown = (event: KeyboardEvent) => {
       const el = containerRef.current;
       if (event.key !== 'Tab' || !el) return;
-      if (!el.contains(document.activeElement)) return;
 
       const nodes = Array.from(
         el.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
       );
-      if (nodes.length === 0) return;
+      if (nodes.length === 0) {
+        event.preventDefault();
+        if (!el.hasAttribute('tabindex')) {
+          el.setAttribute('tabindex', '-1');
+        }
+        el.focus();
+        return;
+      }
 
       const first = nodes[0]!;
       const last = nodes[nodes.length - 1]!;
-      if (event.shiftKey && document.activeElement === first) {
+      const active = document.activeElement;
+
+      if (!el.contains(active)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+        return;
+      }
+
+      if (event.shiftKey && active === first) {
         event.preventDefault();
         last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
+      } else if (!event.shiftKey && active === last) {
         event.preventDefault();
         first.focus();
       }

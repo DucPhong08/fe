@@ -31,40 +31,56 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
     'bg-[color:var(--danger-bg)] text-[color:var(--danger)] hover:bg-[color:var(--danger-bg-hover)]',
 };
 
-function sizeClasses(
-  size: ButtonSize,
-  hasOverride: (pattern: RegExp) => boolean,
-): string {
-  switch (size) {
-    case 'sm':
-      return cn(
-        !hasOverride(/(?:^|\s)(?:[a-z]+:)?rounded(?:-|$)/) && 'rounded-control',
-        !hasOverride(/(?:^|\s)(?:[a-z]+:)?min-h-/) && 'min-h-8',
-        !hasOverride(/(?:^|\s)(?:[a-z]+:)?p[x]?-/) && 'px-3',
-        !hasOverride(/(?:^|\s)(?:[a-z]+:)?p[y]?-/) && 'py-1.5',
-        !hasOverride(/(?:^|\s)(?:[a-z]+:)?text-(?:xs|sm|base|lg|xl)/) &&
-          'text-xs',
-      );
-    case 'lg':
-      return cn(
-        !hasOverride(/(?:^|\s)(?:[a-z]+:)?rounded(?:-|$)/) && 'rounded-control',
-        !hasOverride(/(?:^|\s)(?:[a-z]+:)?min-h-/) && 'min-h-11',
-        !hasOverride(/(?:^|\s)(?:[a-z]+:)?p[x]?-/) && 'px-5',
-        !hasOverride(/(?:^|\s)(?:[a-z]+:)?p[y]?-/) && 'py-2.5',
-        !hasOverride(/(?:^|\s)(?:[a-z]+:)?text-(?:xs|sm|base|lg|xl)/) &&
-          'text-sm',
-      );
-    case 'md':
-      return cn(
-        !hasOverride(/(?:^|\s)(?:[a-z]+:)?rounded(?:-|$)/) && 'rounded-control',
-        !hasOverride(/(?:^|\s)(?:[a-z]+:)?min-h-/) &&
-          'min-h-11 md:min-h-[var(--density-control-h,2.5rem)]',
-        !hasOverride(/(?:^|\s)(?:[a-z]+:)?p[x]?-/) && 'px-4',
-        !hasOverride(/(?:^|\s)(?:[a-z]+:)?p[y]?-/) && 'py-2',
-        !hasOverride(/(?:^|\s)(?:[a-z]+:)?text-(?:xs|sm|base|lg|xl)/) &&
-          'text-sm',
-      );
+const SIZE_SPECS: Record<
+  ButtonSize,
+  {
+    defaults: string;
+    tokens: readonly (readonly [RegExp, string])[];
   }
+> = {
+  sm: {
+    defaults: 'rounded-control min-h-11 md:min-h-9 px-3 py-1.5 text-xs',
+    tokens: [
+      [/(?:^|\s)(?:[a-z]+:)?rounded(?:-|$)/, 'rounded-control'],
+      [/(?:^|\s)(?:[a-z]+:)?min-h-/, 'min-h-11 md:min-h-9'],
+      [/(?:^|\s)(?:[a-z]+:)?p[x]?-/, 'px-3'],
+      [/(?:^|\s)(?:[a-z]+:)?p[y]?-/, 'py-1.5'],
+      [/(?:^|\s)(?:[a-z]+:)?text-(?:xs|sm|base|lg|xl)/, 'text-xs'],
+    ],
+  },
+  md: {
+    defaults:
+      'rounded-control min-h-11 md:min-h-[var(--density-control-h,2.5rem)] px-4 py-2 text-sm',
+    tokens: [
+      [/(?:^|\s)(?:[a-z]+:)?rounded(?:-|$)/, 'rounded-control'],
+      [
+        /(?:^|\s)(?:[a-z]+:)?min-h-/,
+        'min-h-11 md:min-h-[var(--density-control-h,2.5rem)]',
+      ],
+      [/(?:^|\s)(?:[a-z]+:)?p[x]?-/, 'px-4'],
+      [/(?:^|\s)(?:[a-z]+:)?p[y]?-/, 'py-2'],
+      [/(?:^|\s)(?:[a-z]+:)?text-(?:xs|sm|base|lg|xl)/, 'text-sm'],
+    ],
+  },
+  lg: {
+    defaults: 'rounded-control min-h-11 px-5 py-2.5 text-sm',
+    tokens: [
+      [/(?:^|\s)(?:[a-z]+:)?rounded(?:-|$)/, 'rounded-control'],
+      [/(?:^|\s)(?:[a-z]+:)?min-h-/, 'min-h-11'],
+      [/(?:^|\s)(?:[a-z]+:)?p[x]?-/, 'px-5'],
+      [/(?:^|\s)(?:[a-z]+:)?p[y]?-/, 'py-2.5'],
+      [/(?:^|\s)(?:[a-z]+:)?text-(?:xs|sm|base|lg|xl)/, 'text-sm'],
+    ],
+  },
+};
+
+function sizeClasses(size: ButtonSize, className?: string): string {
+  const spec = SIZE_SPECS[size];
+  if (!className) return spec.defaults;
+  return spec.tokens
+    .filter(([pattern]) => !pattern.test(className))
+    .map(([, cls]) => cls)
+    .join(' ');
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -83,8 +99,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref,
   ) {
-    const hasOverride = (pattern: RegExp) =>
-      Boolean(className && pattern.test(className));
+    const hasWhitespaceOverride = Boolean(
+      className && /(?:^|\s)(?:[a-z]+:)?whitespace-/.test(className),
+    );
+    const hasGapOverride = Boolean(
+      className && /(?:^|\s)(?:[a-z]+:)?gap-/.test(className),
+    );
 
     return (
       <button
@@ -102,10 +122,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         }}
         className={cn(
           'relative inline-flex shrink-0 cursor-pointer items-center justify-center text-center font-medium leading-tight transition-colors',
-          !hasOverride(/(?:^|\s)(?:[a-z]+:)?gap-/) && 'gap-1.5',
-          !hasOverride(/(?:^|\s)(?:[a-z]+:)?whitespace-/) && 'whitespace-nowrap',
-          sizeClasses(size, hasOverride),
-          'focus:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+          !hasGapOverride && 'gap-1.5',
+          !hasWhitespaceOverride && 'whitespace-nowrap',
+          sizeClasses(size, className),
+          'focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
           'disabled:cursor-not-allowed disabled:opacity-50',
           isLoading && 'cursor-progress',
           VARIANT_CLASSES[variant] ?? VARIANT_CLASSES.outline,
@@ -132,8 +152,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           <span
             className={cn(
               'inline-flex items-center justify-center gap-1.5',
-              !hasOverride(/(?:^|\s)(?:[a-z]+:)?whitespace-/) &&
-                'whitespace-nowrap',
+              !hasWhitespaceOverride && 'whitespace-nowrap',
               !Icon && isLoading && 'invisible',
             )}
           >

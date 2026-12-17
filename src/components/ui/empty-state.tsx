@@ -17,12 +17,6 @@ export interface EmptyStateProps {
   onClear?: () => void;
 }
 
-function truncateQuery(raw: string): string {
-  const trimmed = raw.trim();
-  if (trimmed.length <= 24) return trimmed;
-  return `${trimmed.slice(0, 24)}…`;
-}
-
 export function EmptyState({
   title,
   message: messageProp,
@@ -81,7 +75,10 @@ export function EmptyState({
         <p className="max-w-md text-sm leading-relaxed text-pretty text-muted">
           {trimmedQuery
             ? t.rich('table.noMatch', {
-                query: truncateQuery(trimmedQuery),
+                query:
+                  trimmedQuery.length <= 24
+                    ? trimmedQuery
+                    : `${trimmedQuery.slice(0, 24)}…`,
                 term: (chunks) => (
                   <span
                     className="font-medium text-foreground"

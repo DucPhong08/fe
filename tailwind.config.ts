@@ -66,6 +66,7 @@ const config: Config = {
       },
       ringColor: {
         focus: 'var(--ring-focus)',
+        'focus-ring': 'var(--border-focus)',
       },
       boxShadow: {
         card: 'var(--elevation-card)',

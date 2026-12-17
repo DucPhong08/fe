@@ -15,10 +15,7 @@ export interface NanoBananaPreset {
   palette: readonly [string, string, string];
 }
 
-export const NANO_BANANA_SCENES: Record<
-  'authHero' | 'empty' | 'notFound',
-  NanoBananaPreset
-> = {
+export const NANO_BANANA_SCENES = {
   authHero: {
     id: 'scene-auth-hero',
     kind: 'scene',
@@ -52,9 +49,9 @@ export const NANO_BANANA_SCENES: Record<
     vibe: 'studio',
     palette: ['#EEF2FF', '#FEF3C7', '#2563EB'],
   },
-};
+} as const satisfies Record<'authHero' | 'empty' | 'notFound', NanoBananaPreset>;
 
-export const NANO_BANANA_AVATARS: readonly NanoBananaPreset[] = [
+export const NANO_BANANA_AVATARS = [
   {
     id: 'avatar-1',
     kind: 'avatar',
@@ -121,9 +118,9 @@ export const NANO_BANANA_AVATARS: readonly NanoBananaPreset[] = [
       'Dynamic innovator portrait with electric indigo and cyan wave ribbon and crisp golden star sparkles',
     palette: ['#DBEAFE', '#4F46E5', '#06B6D4'],
   },
-] as const;
+] as const satisfies readonly NanoBananaPreset[];
 
-export const NANO_BANANA_COVERS: Record<VibeMode, NanoBananaPreset> = {
+export const NANO_BANANA_COVERS = {
   calm: {
     id: 'cover-calm',
     kind: 'cover',
@@ -139,6 +136,7 @@ export const NANO_BANANA_COVERS: Record<VibeMode, NanoBananaPreset> = {
   studio: {
     id: 'cover-studio',
     kind: 'cover',
+    mood: undefined,
     vibe: 'studio',
     src: '/images/covers/cover-studio.webp',
     fallbackSrc: '/images/covers/cover-studio.svg',
@@ -159,7 +157,7 @@ export const NANO_BANANA_COVERS: Record<VibeMode, NanoBananaPreset> = {
       'Energetic sunset coral and golden amber geometric waves with vibrant studio sparkles',
     palette: ['#FFF1E6', '#F97316', '#FB7185'],
   },
-};
+} as const satisfies Record<VibeMode, NanoBananaPreset>;
 
 export const VIBE_BADGE_CLASSES: Record<VibeMode, string> = {
   calm: 'bg-teal-600/12 text-teal-800 dark:bg-teal-400/15 dark:text-teal-300',
@@ -331,14 +329,16 @@ function matchLocalResult(
 
   if (request.kind === 'scene') {
     const query = request.prompt.toLowerCase();
-    const scene =
-      query.includes('empty') || query.includes('trống')
-        ? NANO_BANANA_SCENES.empty
-        : query.includes('404') ||
-            query.includes('compass') ||
-            query.includes('lạc')
-          ? NANO_BANANA_SCENES.notFound
-          : NANO_BANANA_SCENES.authHero;
+    let scene: NanoBananaPreset = NANO_BANANA_SCENES.authHero;
+    if (query.includes('empty') || query.includes('trống')) {
+      scene = NANO_BANANA_SCENES.empty;
+    } else if (
+      query.includes('404') ||
+      query.includes('compass') ||
+      query.includes('lạc')
+    ) {
+      scene = NANO_BANANA_SCENES.notFound;
+    }
     return {
       src: scene.src,
       prompt: request.prompt.trim() || scene.prompt,
@@ -371,45 +371,6 @@ export const localNanoBananaAdapter: NanoBananaAdapter = {
     return matchLocalResult(request);
   },
 };
-
-export function createHttpNanoBananaAdapter(
-  endpoint = '/api/nano-banana',
-): NanoBananaAdapter {
-  return {
-    async generatePreview(request) {
-      try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            kind: request.kind,
-            prompt: request.prompt,
-            mood: request.mood,
-            vibe: request.vibe,
-            variantIndex: request.variantIndex,
-          }),
-          signal: request.signal,
-        });
-        if (!res.ok) {
-          return localNanoBananaAdapter.generatePreview(request);
-        }
-        const data =
-          (await res.json()) as Partial<NanoBananaGenerateResult> | null;
-        if (data?.src) {
-          return {
-            src: data.src,
-            prompt: data.prompt ?? request.prompt,
-            source: 'remote-api',
-            presetId: data.presetId,
-          };
-        }
-      } catch {
-        // Giữ trải nghiệm offline 100% khi chưa cấu hình endpoint sinh ảnh
-      }
-      return localNanoBananaAdapter.generatePreview(request);
-    },
-  };
-}
 
 export function generateNanoBananaPreview(
   request: NanoBananaGenerateRequest,

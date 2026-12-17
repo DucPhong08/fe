@@ -32,7 +32,6 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, type TabsVariant } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/toast';
 import { Tooltip } from '@/components/ui/tooltip';
-import { useDisclosure } from '@/hooks/use-disclosure';
 
 export function PrimitivesSection() {
   const t = useTranslations();
@@ -43,9 +42,9 @@ export function PrimitivesSection() {
   const [btnLoading, setBtnLoading] = useState(false);
   const [previewPage, setPreviewPage] = useState(1);
 
-  const modalDemo = useDisclosure(false);
-  const confirmDemo = useDisclosure(false);
-  const drawerDemo = useDisclosure(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const tabItems = [
     {
@@ -186,16 +185,19 @@ export function PrimitivesSection() {
                     {t('showcase.send')}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem danger onSelect={confirmDemo.open}>
+                  <DropdownMenuItem
+                    danger
+                    onSelect={() => setConfirmOpen(true)}
+                  >
                     {t('showcase.confirmDialog')}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <Button variant="outline" onClick={modalDemo.open}>
+              <Button variant="outline" onClick={() => setModalOpen(true)}>
                 {t('showcase.openModal')}
               </Button>
-              <Button variant="outline" onClick={drawerDemo.open}>
+              <Button variant="outline" onClick={() => setDrawerOpen(true)}>
                 {t('showcase.openDrawer')}
               </Button>
             </div>
@@ -295,20 +297,20 @@ export function PrimitivesSection() {
       </section>
 
       <BaseModal
-        open={modalDemo.isOpen}
-        onClose={modalDemo.close}
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
         title={t('showcase.modal')}
         description={t('showcase.modalText')}
         footer={
           <>
-            <Button variant="secondary" onClick={modalDemo.close}>
+            <Button variant="secondary" onClick={() => setModalOpen(false)}>
               {t('showcase.close')}
             </Button>
             <Button
               variant="primary"
               onClick={() => {
                 notify({ tone: 'success', title: t('showcase.confirmed') });
-                modalDemo.close();
+                setModalOpen(false);
               }}
             >
               {t('common.confirm')}
@@ -324,11 +326,11 @@ export function PrimitivesSection() {
       </BaseModal>
 
       <ConfirmDialog
-        open={confirmDemo.isOpen}
-        onClose={confirmDemo.close}
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
         onConfirm={() => {
           notify({ tone: 'info', title: t('showcase.done') });
-          confirmDemo.close();
+          setConfirmOpen(false);
         }}
         tone="danger"
         title={t('showcase.confirmDanger')}
@@ -336,12 +338,12 @@ export function PrimitivesSection() {
       />
 
       <Drawer
-        open={drawerDemo.isOpen}
-        onClose={drawerDemo.close}
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
         title={t('showcase.drawer')}
         description={t('showcase.drawerText')}
         footer={
-          <Button variant="primary" onClick={drawerDemo.close}>
+          <Button variant="primary" onClick={() => setDrawerOpen(false)}>
             {t('showcase.finish')}
           </Button>
         }

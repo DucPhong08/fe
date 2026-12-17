@@ -43,7 +43,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             'w-full resize-y rounded-control border bg-surface px-4 py-2.5 text-base text-foreground transition-colors placeholder:text-muted focus:outline-none md:text-sm dark:bg-white/4',
             hasError
               ? 'border-[color:var(--error)] focus:border-[color:var(--error)] focus:ring-2 focus:ring-[color:var(--error-ring)]'
-              : 'border-border-strong focus:border-focus focus:ring-2 focus:ring-focus',
+              : 'border-border-strong focus:border-focus focus:ring-2 focus:ring-focus-ring',
             'disabled:cursor-not-allowed disabled:opacity-50',
             className,
           )}

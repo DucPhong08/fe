@@ -85,7 +85,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       <title>{`${t(user ? 'auth.noAccess' : 'auth.signInTitle')} | ${brand.name}`}</title>
       <div className="w-full max-w-5xl overflow-hidden rounded-[calc(var(--radius)+0.5rem)] border border-border bg-surface shadow-modal lg:grid lg:grid-cols-[1.08fr_0.92fr]">
         {/* Editorial Studio Split-Hero Panel (Desktop) */}
-        <aside className="hidden flex-col justify-between gap-6 border-r border-border bg-[color:var(--vibe-surface-tint)] p-9 lg:flex">
+        <div className="hidden flex-col justify-between gap-6 border-r border-border bg-[color:var(--vibe-surface-tint)] p-9 lg:flex">
           <div className="flex items-center justify-between gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[color:var(--vibe-badge-bg)] px-3 py-1 text-xs font-medium text-[color:var(--vibe-badge-text)]">
               <Sparkles className="size-3.5" aria-hidden="true" />
@@ -105,9 +105,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           </div>
 
           <div className="space-y-3">
-            <h2 className="text-xl font-semibold tracking-tight text-balance text-foreground">
+            <p className="text-xl font-semibold tracking-tight text-balance text-foreground">
               {t('auth.heroTitle')}
-            </h2>
+            </p>
             <p className="text-sm leading-relaxed text-pretty text-muted">
               {t('auth.heroSubtitle')}
             </p>
@@ -120,7 +120,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
               </span>
             </div>
           </div>
-        </aside>
+        </div>
 
         {/* Auth Form & Session Gate Panel */}
         <div className="flex flex-col justify-between p-6 sm:p-9 lg:p-10">
@@ -131,7 +131,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
               </span>
               <span className="min-w-0 flex-1 truncate">{brand.name}</span>
               <div className="flex items-center gap-1.5">
-                <ThemeControls className="h-9 w-9 md:h-9 md:w-9" />
+                <ThemeControls />
                 <LanguageSwitch />
               </div>
             </div>
@@ -157,24 +157,35 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             </div>
 
             {profile.isPaused ? (
-              <Alert
-                tone="warning"
-                title={t('common.offline')}
-                description={t('auth.offline')}
-              />
-            ) : profile.isPending ? (
-              <p
-                role="status"
-                className="flex items-center gap-2 text-sm text-muted"
-              >
-                <Loader2
-                  className="size-4 animate-spin motion-reduce:animate-none"
-                  aria-hidden
+              <div className="space-y-4">
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                  {t('common.offline')}
+                </h1>
+                <Alert
+                  tone="warning"
+                  title={t('common.offline')}
+                  description={t('auth.offline')}
                 />
-                {t('auth.checking')}
-              </p>
-            ) : user ? (
+              </div>
+            ) : profile.isPending ? (
               <>
+                <h1 className="sr-only">{t('auth.checking')}</h1>
+                <p
+                  role="status"
+                  className="flex items-center gap-2 text-sm text-muted"
+                >
+                  <Loader2
+                    className="size-4 animate-spin motion-reduce:animate-none"
+                    aria-hidden
+                  />
+                  {t('auth.checking')}
+                </p>
+              </>
+            ) : user ? (
+              <div className="space-y-4">
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                  {t('auth.noAccess')}
+                </h1>
                 <Alert
                   tone="warning"
                   title={t('auth.noAccess')}
@@ -187,21 +198,26 @@ export function SessionProvider({ children }: { children: ReactNode }) {
                 >
                   {t('auth.signOut')}
                 </Button>
-              </>
+              </div>
             ) : profile.error &&
               !(
                 profile.error instanceof ApiClientError &&
                 profile.error.status === 401
               ) ? (
-              <Alert
-                tone="error"
-                title={errorMessage(profile.error, t)}
-                action={
-                  <Button onClick={() => void profile.refetch()}>
-                    {t('common.retry')}
-                  </Button>
-                }
-              />
+              <div className="space-y-4">
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                  {t('common.pageError')}
+                </h1>
+                <Alert
+                  tone="error"
+                  title={errorMessage(profile.error, t)}
+                  action={
+                    <Button onClick={() => void profile.refetch()}>
+                      {t('common.retry')}
+                    </Button>
+                  }
+                />
+              </div>
             ) : (
               <LoginForm />
             )}

@@ -63,11 +63,11 @@ export function Switch({
       disabled={disabled}
       onClick={toggle}
       className={cn(
-        'relative inline-flex shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors before:absolute before:-inset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+        'relative inline-flex shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors before:absolute before:-inset-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
         trackSize,
         isChecked
           ? 'bg-primary hover:bg-primary-hover'
-          : 'bg-muted/40 hover:bg-muted/60',
+          : 'bg-[#767f8e] hover:bg-[#646d7b] dark:bg-[#6c7588] dark:hover:bg-[#7d8699]',
         'disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
@@ -147,7 +147,7 @@ export function SwitchRow({
                 <button
                   type="button"
                   onClick={onRetry}
-                  className="cursor-pointer font-medium underline underline-offset-4 hover:opacity-80"
+                  className="inline-flex min-h-11 cursor-pointer items-center rounded font-medium underline underline-offset-4 hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring md:min-h-8"
                 >
                   {t('common.retry')}
                 </button>

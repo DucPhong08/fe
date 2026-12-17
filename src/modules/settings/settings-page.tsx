@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslations, useFormatter } from 'next-intl';
 
 import {
@@ -40,12 +40,6 @@ import {
   generateNanoBananaPreview,
   type NanoBananaGenerateResult,
 } from '@/lib/nano-banana';
-
-const VIBE_COVER_LABEL_KEY = {
-  calm: 'common.nanoBanana.covers.calm',
-  studio: 'common.nanoBanana.covers.studio',
-  spark: 'common.nanoBanana.covers.spark',
-} as const;
 
 export function SettingsPageContent() {
   const t = useTranslations();
@@ -185,6 +179,41 @@ export function SettingsPageContent() {
   } | null>(null);
   const [isShuffling, setIsShuffling] = useState(false);
   const shuffleSeqRef = useRef(0);
+  const vibeRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  function selectVibe(next: VibeMode) {
+    shuffleSeqRef.current += 1;
+    setIsShuffling(false);
+    setVibe(next);
+  }
+
+  function handleVibeKeyDown(e: KeyboardEvent<HTMLButtonElement>, idx: number) {
+    const len = VIBE_OPTIONS.length;
+    let nextIdx: number | null = null;
+    switch (e.key) {
+      case 'ArrowRight':
+      case 'ArrowDown':
+        nextIdx = (idx + 1) % len;
+        break;
+      case 'ArrowLeft':
+      case 'ArrowUp':
+        nextIdx = (idx - 1 + len) % len;
+        break;
+      case 'Home':
+        nextIdx = 0;
+        break;
+      case 'End':
+        nextIdx = len - 1;
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+    const target = VIBE_OPTIONS[nextIdx];
+    if (!target) return;
+    selectVibe(target.value);
+    vibeRefs.current[nextIdx]?.focus();
+  }
 
   const previewCoverSrc =
     shuffledPreview?.vibe === activeVibe
@@ -302,23 +331,24 @@ export function SettingsPageContent() {
                 aria-label={t('settings.vibe')}
                 className="grid grid-cols-1 gap-3 sm:grid-cols-3"
               >
-                {VIBE_OPTIONS.map((item) => {
+                {VIBE_OPTIONS.map((item, idx) => {
                   const Icon = item.icon;
                   const active = activeVibe === item.value;
                   const palette = NANO_BANANA_COVERS[item.value].palette;
                   return (
                     <button
                       key={item.value}
+                      ref={(el) => {
+                        vibeRefs.current[idx] = el;
+                      }}
                       type="button"
                       role="radio"
                       aria-checked={active}
-                      onClick={() => {
-                        shuffleSeqRef.current += 1;
-                        setIsShuffling(false);
-                        setVibe(item.value);
-                      }}
+                      tabIndex={active ? 0 : -1}
+                      onClick={() => selectVibe(item.value)}
+                      onKeyDown={(e) => handleVibeKeyDown(e, idx)}
                       className={cn(
-                        'flex cursor-pointer flex-col items-start justify-between gap-2.5 rounded-control border p-3.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+                        'flex cursor-pointer flex-col items-start justify-between gap-2.5 rounded-control border p-3.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
                         active
                           ? 'border-focus bg-[color:var(--vibe-surface-tint)] ring-2 ring-focus'
                           : 'border-border-strong bg-surface hover:bg-surface-hover',
@@ -385,7 +415,7 @@ export function SettingsPageContent() {
                       aria-pressed={active}
                       onClick={() => setAccent(item.value)}
                       className={cn(
-                        'flex cursor-pointer flex-col items-start gap-2 rounded-control border p-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+                        'flex cursor-pointer flex-col items-start gap-2 rounded-control border p-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
                         active
                           ? 'border-focus bg-surface ring-2 ring-focus'
                           : 'border-border-strong bg-surface hover:bg-surface-hover',
@@ -500,7 +530,7 @@ export function SettingsPageContent() {
                   src={previewCoverSrc}
                   fallbackSrc={activeCover.fallbackSrc}
                   alt={t('settings.coverAlt', {
-                    vibe: t(VIBE_COVER_LABEL_KEY[activeVibe]),
+                    vibe: t(activeCover.labelKey),
                   })}
                   width={1200}
                   height={440}
@@ -509,7 +539,7 @@ export function SettingsPageContent() {
                 <div className="absolute inset-x-2.5 bottom-2.5 flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-surface/90 px-2.5 py-0.5 text-xs font-medium text-foreground shadow-sm backdrop-blur-sm">
                     <Sparkles className="h-3 w-3 text-primary" aria-hidden="true" />
-                    {t(VIBE_COVER_LABEL_KEY[activeVibe])}
+                    {t(activeCover.labelKey)}
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-surface/90 px-2 py-0.5 text-[11px] font-medium text-muted backdrop-blur-sm">
                     {previewSource === 'remote-api'

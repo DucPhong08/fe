@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   Check,
@@ -23,26 +23,12 @@ import {
   VIBE_BADGE_CLASSES,
 } from '@/lib/nano-banana';
 
-const AVATAR_LABEL_KEYS = {
-  'avatar-1': 'common.nanoBanana.avatars.sage',
-  'avatar-2': 'common.nanoBanana.avatars.mist',
-  'avatar-3': 'common.nanoBanana.avatars.lavender',
-  'avatar-4': 'common.nanoBanana.avatars.coral',
-  'avatar-5': 'common.nanoBanana.avatars.amber',
-  'avatar-6': 'common.nanoBanana.avatars.indigo',
-} as const;
-
-const VIBE_COVER_KEYS = {
-  calm: 'common.nanoBanana.covers.calm',
-  studio: 'common.nanoBanana.covers.studio',
-  spark: 'common.nanoBanana.covers.spark',
-} as const;
-
 export function StudioSection() {
   const t = useTranslations();
   const { vibe, mounted, setVibe } = useTheme();
   const activeVibe: VibeMode = mounted ? vibe : 'studio';
   const activeCover = NANO_BANANA_COVERS[activeVibe];
+  const vibeRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const [selectedAvatar, setSelectedAvatar] = useState<string>(
     NANO_BANANA_AVATARS[0]?.src ?? '',
@@ -75,6 +61,34 @@ export function StudioSection() {
       icon: Zap,
     },
   ];
+
+  function handleVibeKeyDown(e: KeyboardEvent<HTMLButtonElement>, idx: number) {
+    const len = vibeItems.length;
+    let nextIdx: number | null = null;
+    switch (e.key) {
+      case 'ArrowRight':
+      case 'ArrowDown':
+        nextIdx = (idx + 1) % len;
+        break;
+      case 'ArrowLeft':
+      case 'ArrowUp':
+        nextIdx = (idx - 1 + len) % len;
+        break;
+      case 'Home':
+        nextIdx = 0;
+        break;
+      case 'End':
+        nextIdx = len - 1;
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+    const target = vibeItems[nextIdx];
+    if (!target) return;
+    setVibe(target.value);
+    vibeRefs.current[nextIdx]?.focus();
+  }
 
   const avatarSrc = simulateBrokenUrl
     ? 'data:image/webp;base64,broken'
@@ -109,19 +123,24 @@ export function StudioSection() {
               aria-label={t('settings.vibe')}
               className="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
             >
-              {vibeItems.map((item) => {
+              {vibeItems.map((item, idx) => {
                 const Icon = item.icon;
                 const active = activeVibe === item.value;
                 const palette = NANO_BANANA_COVERS[item.value].palette;
                 return (
                   <button
                     key={item.value}
+                    ref={(el) => {
+                      vibeRefs.current[idx] = el;
+                    }}
                     type="button"
                     role="radio"
                     aria-checked={active}
+                    tabIndex={active ? 0 : -1}
                     onClick={() => setVibe(item.value)}
+                    onKeyDown={(e) => handleVibeKeyDown(e, idx)}
                     className={cn(
-                      'flex cursor-pointer flex-col items-start gap-2 rounded-control border p-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-focus',
+                      'flex cursor-pointer flex-col items-start gap-2 rounded-control border p-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
                       active
                         ? 'border-focus bg-[color:var(--vibe-surface-tint)] ring-2 ring-focus'
                         : 'border-border-strong bg-surface hover:bg-surface-hover',
@@ -169,14 +188,14 @@ export function StudioSection() {
               <StudioImage
                 src={activeCover.src}
                 fallbackSrc={activeCover.fallbackSrc}
-                alt={t(VIBE_COVER_KEYS[activeVibe])}
+                alt={t(activeCover.labelKey)}
                 width={1200}
                 height={440}
                 className="aspect-[3/1] w-full object-cover"
               />
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/80 bg-surface/85 px-3.5 py-2.5 text-xs">
                 <span className="font-medium text-foreground">
-                  {t(VIBE_COVER_KEYS[activeVibe])}
+                  {t(activeCover.labelKey)}
                 </span>
                 <code className="font-mono text-[11px] text-muted">
                   data-vibe=&quot;{activeVibe}&quot;
@@ -231,26 +250,20 @@ export function StudioSection() {
 
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
               {NANO_BANANA_AVATARS.map((preset) => {
-                const labelKey =
-                  preset.id in AVATAR_LABEL_KEYS
-                    ? AVATAR_LABEL_KEYS[
-                        preset.id as keyof typeof AVATAR_LABEL_KEYS
-                      ]
-                    : 'users.avatar';
+                const label = t(preset.labelKey);
                 const active =
                   !simulateBrokenUrl && selectedAvatar === preset.src;
                 return (
                   <button
                     key={preset.id}
                     type="button"
-                    title={t(labelKey)}
                     aria-pressed={active}
                     onClick={() => {
                       setSimulateBrokenUrl(false);
                       setSelectedAvatar(preset.src);
                     }}
                     className={cn(
-                      'flex cursor-pointer flex-col items-center gap-1.5 rounded-control border p-2 text-center transition-colors focus-visible:ring-2 focus-visible:ring-focus',
+                      'flex min-h-11 cursor-pointer flex-col items-center gap-1.5 rounded-control border p-2 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
                       active
                         ? 'border-primary bg-[color:var(--surface-selected)]'
                         : 'border-border bg-surface hover:bg-surface-hover',
@@ -260,11 +273,11 @@ export function StudioSection() {
                       src={preset.src}
                       firstName="Thảo"
                       lastName="Nguyễn"
-                      alt={t(labelKey)}
+                      alt=""
                       size="md"
                     />
                     <span className="line-clamp-1 text-[10px] font-medium text-foreground">
-                      {t(labelKey)}
+                      {label}
                     </span>
                   </button>
                 );

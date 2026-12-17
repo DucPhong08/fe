@@ -43,7 +43,7 @@
   position: relative;
   z-index: 1;
   min-width: 84px;
-  height: 34px;
+  min-height: 44px;
   padding: 0 14px;
   border: 0;
   border-radius: 10px;
@@ -53,6 +53,12 @@
   color: var(--ux-ink-3);
   transition: color 0.25s;
   white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .u416-tab {
+    min-height: 36px;
+  }
 }
 
 .u416-tab:hover {

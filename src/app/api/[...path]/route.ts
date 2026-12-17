@@ -52,6 +52,10 @@ async function forward(request: NextRequest) {
   let session: Session | undefined;
   let result: NextResponse;
   try {
+    let body: string | undefined;
+    if (rotate) body = JSON.stringify({ refreshToken: refresh });
+    else if (method !== 'GET') body = (await request.text()) || undefined;
+
     const response = await fetch(`${base}/${path}${nextUrl.search}`, {
       method,
       headers: {
@@ -61,11 +65,7 @@ async function forward(request: NextRequest) {
           !login &&
           !rotate && { Authorization: `Bearer ${access}` }),
       },
-      body: rotate
-        ? JSON.stringify({ refreshToken: refresh })
-        : method === 'GET'
-          ? undefined
-          : (await request.text()) || undefined,
+      body,
       cache: 'no-store',
       redirect: 'error',
       signal: AbortSignal.any([

@@ -186,6 +186,16 @@ export function Combobox({
     }
   };
 
+  let triggerBorderClass =
+    'border-border-strong focus-visible:border-focus focus-visible:ring-2 focus-visible:ring-focus-ring';
+  if (hasError) {
+    triggerBorderClass =
+      'border-[color:var(--error)] focus-visible:ring-2 focus-visible:ring-[color:var(--error-ring)]';
+  } else if (open) {
+    triggerBorderClass =
+      'border-focus ring-2 ring-focus focus-visible:ring-focus-ring';
+  }
+
   return (
     <div ref={rootRef} className={cn('relative w-full', className)}>
       <div className="relative flex items-center">
@@ -205,12 +215,8 @@ export function Combobox({
           onClick={() => !disabled && setOpen((prev) => !prev)}
           className={cn(
             'flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-control border bg-surface px-4 text-left text-base transition-colors focus:outline-none md:h-[var(--density-control-h,2.5rem)] md:text-sm dark:bg-white/4',
-            clearable && selectedOption ? 'pr-[4.5rem] md:pr-14' : 'pr-9',
-            hasError
-              ? 'border-[color:var(--error)] focus-visible:ring-2 focus-visible:ring-[color:var(--error-ring)]'
-              : open
-                ? 'border-focus ring-2 ring-focus'
-                : 'border-border-strong focus-visible:border-focus focus-visible:ring-2 focus-visible:ring-focus',
+            clearable && selectedOption ? 'pr-[4.5rem]' : 'pr-10',
+            triggerBorderClass,
             'disabled:cursor-not-allowed disabled:opacity-50',
           )}
         >
@@ -233,7 +239,7 @@ export function Combobox({
               onValueChange?.('');
               triggerRef.current?.focus();
             }}
-            className="absolute right-7 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus md:right-8 md:h-7 md:w-7"
+            className="absolute right-7 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -257,7 +263,7 @@ export function Combobox({
               style={portal.style}
               className="z-[70] overflow-hidden rounded-card border border-border bg-surface-overlay shadow-popover"
             >
-              <div className="flex items-center gap-2 border-b border-border px-3 py-2">
+              <div className="flex items-center gap-2 border-b border-border px-3 py-2 focus-within:ring-2 focus-within:ring-inset focus-within:ring-focus-ring">
                 <Search
                   className="h-4 w-4 shrink-0 text-muted"
                   aria-hidden="true"
@@ -304,7 +310,7 @@ export function Combobox({
                         onMouseEnter={() => setHighlightedIdx(idx)}
                         onClick={() => selectOption(opt)}
                         className={cn(
-                          'flex min-h-10 w-full cursor-pointer items-start justify-between gap-2 rounded-control px-3 py-2 text-left text-sm transition-colors focus:outline-none',
+                          'flex min-h-11 w-full cursor-pointer items-start justify-between gap-2 rounded-control px-3 py-2 text-left text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring',
                           isHighlighted && 'bg-item-hover',
                           isSelected && 'font-medium',
                           'disabled:cursor-not-allowed disabled:opacity-50',

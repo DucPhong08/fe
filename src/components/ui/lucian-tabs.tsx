@@ -75,9 +75,12 @@ export function LucianTabs({
         tab.offsetLeft + tab.offsetWidth / 2 - scroller.clientWidth / 2,
       ),
     );
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     scroller.scrollTo({
       left: targetLeft,
-      behavior: animate ? 'smooth' : 'auto',
+      behavior: animate && !prefersReducedMotion ? 'smooth' : 'auto',
     });
   }, []);
 
@@ -154,29 +157,31 @@ export function LucianTabs({
     const count = items.length;
     if (!count) return;
     const cur = activeIndexRef.current;
-    const target =
-      event.key === 'ArrowRight'
-        ? (cur + 1) % count
-        : event.key === 'ArrowLeft'
-          ? (cur - 1 + count) % count
-          : event.key === 'Home'
-            ? 0
-            : event.key === 'End'
-              ? count - 1
-              : null;
-    if (target === null) return;
+    let target: number | null = null;
+    switch (event.key) {
+      case 'ArrowRight':
+        target = (cur + 1) % count;
+        break;
+      case 'ArrowLeft':
+        target = (cur - 1 + count) % count;
+        break;
+      case 'Home':
+        target = 0;
+        break;
+      case 'End':
+        target = count - 1;
+        break;
+      default:
+        return;
+    }
     event.preventDefault();
     selectIndex(target, true);
   };
 
-  const scrollFade =
-    scrollEdges.left && scrollEdges.right
-      ? 'both'
-      : scrollEdges.left
-        ? 'left'
-        : scrollEdges.right
-          ? 'right'
-          : undefined;
+  let scrollFade: 'both' | 'left' | 'right' | undefined;
+  if (scrollEdges.left && scrollEdges.right) scrollFade = 'both';
+  else if (scrollEdges.left) scrollFade = 'left';
+  else if (scrollEdges.right) scrollFade = 'right';
 
   return (
     <div className={cn('ux u416', className)}>
