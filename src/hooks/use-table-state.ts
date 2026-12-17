@@ -120,7 +120,7 @@ export function useTableState(options: UseTableStateOptions = {}) {
   }, []);
 
   const resetLocalFilters = useCallback(() => {
-    setLocalQuery((prev) => resetLocalQuery(prev));
+    setLocalQuery(resetLocalQuery);
   }, []);
 
   const toggleRowSelection = useCallback((key: string) => {

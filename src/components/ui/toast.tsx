@@ -112,7 +112,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const activeTimers = timersRef.current;
     return () => {
-      activeTimers.forEach((timer) => clearTimeout(timer));
+      activeTimers.forEach(clearTimeout);
       activeTimers.clear();
     };
   }, []);

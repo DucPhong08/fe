@@ -16,7 +16,7 @@ let keyListenerAttached = false;
 
 function onGlobalKeyDown(event: KeyboardEvent): void {
   if (event.key !== 'Escape' || activeStack.length === 0) return;
-  const top = activeStack[activeStack.length - 1];
+  const top = activeStack.at(-1);
   if (!top) return;
   event.preventDefault();
   event.stopPropagation();

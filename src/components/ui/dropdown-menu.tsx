@@ -255,7 +255,7 @@ export function DropdownMenuContent({
       items[0]?.focus();
     } else if (event.key === 'End') {
       event.preventDefault();
-      items[items.length - 1]?.focus();
+      items.at(-1)?.focus();
     } else if (event.key === 'Tab') {
       setOpen(false);
     }

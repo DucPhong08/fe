@@ -31,57 +31,11 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
     'bg-[color:var(--danger-bg)] text-[color:var(--danger)] hover:bg-[color:var(--danger-bg-hover)]',
 };
 
-const SIZE_SPECS: Record<
-  ButtonSize,
-  {
-    defaults: string;
-    tokens: readonly (readonly [RegExp, string])[];
-  }
-> = {
-  sm: {
-    defaults: 'rounded-control min-h-11 md:min-h-9 px-3 py-1.5 text-xs',
-    tokens: [
-      [/(?:^|\s)(?:[a-z]+:)?rounded(?:-|$)/, 'rounded-control'],
-      [/(?:^|\s)(?:[a-z]+:)?min-h-/, 'min-h-11 md:min-h-9'],
-      [/(?:^|\s)(?:[a-z]+:)?p[x]?-/, 'px-3'],
-      [/(?:^|\s)(?:[a-z]+:)?p[y]?-/, 'py-1.5'],
-      [/(?:^|\s)(?:[a-z]+:)?text-(?:xs|sm|base|lg|xl)/, 'text-xs'],
-    ],
-  },
-  md: {
-    defaults:
-      'rounded-control min-h-11 md:min-h-[var(--density-control-h,2.5rem)] px-4 py-2 text-sm',
-    tokens: [
-      [/(?:^|\s)(?:[a-z]+:)?rounded(?:-|$)/, 'rounded-control'],
-      [
-        /(?:^|\s)(?:[a-z]+:)?min-h-/,
-        'min-h-11 md:min-h-[var(--density-control-h,2.5rem)]',
-      ],
-      [/(?:^|\s)(?:[a-z]+:)?p[x]?-/, 'px-4'],
-      [/(?:^|\s)(?:[a-z]+:)?p[y]?-/, 'py-2'],
-      [/(?:^|\s)(?:[a-z]+:)?text-(?:xs|sm|base|lg|xl)/, 'text-sm'],
-    ],
-  },
-  lg: {
-    defaults: 'rounded-control min-h-11 px-5 py-2.5 text-sm',
-    tokens: [
-      [/(?:^|\s)(?:[a-z]+:)?rounded(?:-|$)/, 'rounded-control'],
-      [/(?:^|\s)(?:[a-z]+:)?min-h-/, 'min-h-11'],
-      [/(?:^|\s)(?:[a-z]+:)?p[x]?-/, 'px-5'],
-      [/(?:^|\s)(?:[a-z]+:)?p[y]?-/, 'py-2.5'],
-      [/(?:^|\s)(?:[a-z]+:)?text-(?:xs|sm|base|lg|xl)/, 'text-sm'],
-    ],
-  },
+const SIZE_CLASSES: Record<ButtonSize, string> = {
+  sm: 'rounded-control min-h-11 md:min-h-9 px-3 py-1.5 text-xs',
+  md: 'rounded-control min-h-11 md:min-h-[var(--density-control-h,2.5rem)] px-4 py-2 text-sm',
+  lg: 'rounded-control min-h-11 px-5 py-2.5 text-sm',
 };
-
-function sizeClasses(size: ButtonSize, className?: string): string {
-  const spec = SIZE_SPECS[size];
-  if (!className) return spec.defaults;
-  return spec.tokens
-    .filter(([pattern]) => !pattern.test(className))
-    .map(([, cls]) => cls)
-    .join(' ');
-}
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   function Button(
@@ -99,13 +53,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref,
   ) {
-    const hasWhitespaceOverride = Boolean(
-      className && /(?:^|\s)(?:[a-z]+:)?whitespace-/.test(className),
-    );
-    const hasGapOverride = Boolean(
-      className && /(?:^|\s)(?:[a-z]+:)?gap-/.test(className),
-    );
-
     return (
       <button
         ref={ref}
@@ -121,10 +68,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           onClick?.(event);
         }}
         className={cn(
-          'relative inline-flex shrink-0 cursor-pointer items-center justify-center text-center font-medium leading-tight transition-colors',
-          !hasGapOverride && 'gap-1.5',
-          !hasWhitespaceOverride && 'whitespace-nowrap',
-          sizeClasses(size, className),
+          'relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap text-center font-medium leading-tight transition-colors',
+          SIZE_CLASSES[size] ?? SIZE_CLASSES.md,
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
           'disabled:cursor-not-allowed disabled:opacity-50',
           isLoading && 'cursor-progress',
@@ -152,7 +97,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           <span
             className={cn(
               'inline-flex items-center justify-center gap-1.5',
-              !hasWhitespaceOverride && 'whitespace-nowrap',
               !Icon && isLoading && 'invisible',
             )}
           >

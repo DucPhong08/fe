@@ -206,7 +206,7 @@ export function DatePicker({
       if (nodes.length === 0) return;
 
       const first = nodes[0]!;
-      const last = nodes[nodes.length - 1]!;
+      const last = nodes.at(-1)!;
       const active = document.activeElement;
       if (!dialogEl.contains(active)) {
         event.preventDefault();
