@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <defs>
+    <linearGradient id="av5-bg" x1="20" y1="12" x2="140" y2="148" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7" />
+      <stop offset="100%" stop-color="#FDE68A" />
+    </linearGradient>
+    <linearGradient id="av5-prism" x1="46" y1="38" x2="118" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#B45309" />
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" rx="80" fill="url(#av5-bg)" />
+  <circle cx="80" cy="80" r="46" stroke="#F59E0B" stroke-width="2" stroke-dasharray="10 6" opacity="0.65" />
+  <polygon points="80,34 118,98 42,98" fill="url(#av5-prism)" opacity="0.92" />
+  <polygon points="80,58 106,118 54,118" fill="#FB7185" opacity="0.72" />
+  <circle cx="80" cy="78" r="10" fill="#FFFBEB" />
+  <path d="M118 44L121 51L128 54L121 57L118 64L115 57L108 54L115 51L118 44Z" fill="#B45309" />
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" fill="none">
+  <defs>
+    <linearGradient id="csp-bg" x1="0" y1="0" x2="960" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF1E6" />
+      <stop offset="50%" stop-color="#FEF3C7" />
+      <stop offset="100%" stop-color="#FCE7F3" />
+    </linearGradient>
+    <radialGradient id="csp-sun" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(740 112) scale(210)">
+      <stop offset="0%" stop-color="#FB923C" stop-opacity="0.58" />
+      <stop offset="100%" stop-color="#FB923C" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="960" height="320" fill="url(#csp-bg)" />
+  <circle cx="740" cy="112" r="210" fill="url(#csp-sun)" />
+  <circle cx="740" cy="112" r="56" fill="#F97316" opacity="0.34" />
+  <circle cx="740" cy="112" r="88" stroke="#F59E0B" stroke-opacity="0.35" stroke-width="2.5" stroke-dasharray="8 8" />
+  <path d="M0 226C190 154 390 272 620 202C760 158 864 188 960 162V320H0V226Z" fill="#FB7185" opacity="0.22" />
+  <path d="M0 264C230 218 430 288 670 246C800 224 890 240 960 228V320H0V264Z" fill="#F59E0B" opacity="0.22" />
+  <path d="M188 92L196 112L216 120L196 128L188 148L180 128L160 120L180 112L188 92Z" fill="#EA580C" opacity="0.45" />
+  <circle cx="320" cy="84" r="14" fill="#F43F5E" opacity="0.24" />
+  <circle cx="520" cy="140" r="9" fill="#F59E0B" opacity="0.4" />
+</svg>

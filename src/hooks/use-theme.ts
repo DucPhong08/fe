@@ -22,11 +22,15 @@ export type DensityMode = (typeof DENSITY_MODES)[number];
 export const RADIUS_MODES = ['sharp', 'default', 'rounded'] as const;
 export type RadiusMode = (typeof RADIUS_MODES)[number];
 
+export const VIBE_MODES = ['calm', 'studio', 'spark'] as const;
+export type VibeMode = (typeof VIBE_MODES)[number];
+
 export interface ThemePreferences {
   theme: ThemeMode;
   accent: AccentColor;
   density: DensityMode;
   radius: RadiusMode;
+  vibe: VibeMode;
 }
 
 const PREFS_STORAGE_KEY = 'base-fe-prefs';
@@ -39,11 +43,13 @@ const DEFAULT_PREFS: ThemePreferences = {
   accent: brand.accent,
   density: 'comfortable',
   radius: 'default',
+  vibe: 'studio',
 };
 
 const VALID_ACCENTS = new Set<AccentColor>(ACCENT_COLORS);
 const VALID_DENSITIES = new Set<DensityMode>(DENSITY_MODES);
 const VALID_RADII = new Set<RadiusMode>(RADIUS_MODES);
+const VALID_VIBES = new Set<VibeMode>(VIBE_MODES);
 
 function sanitizePrefs(raw: Partial<ThemePreferences> | null): ThemePreferences {
   return {
@@ -60,6 +66,10 @@ function sanitizePrefs(raw: Partial<ThemePreferences> | null): ThemePreferences 
       raw?.radius && VALID_RADII.has(raw.radius)
         ? raw.radius
         : DEFAULT_PREFS.radius,
+    vibe:
+      raw?.vibe && VALID_VIBES.has(raw.vibe)
+        ? raw.vibe
+        : DEFAULT_PREFS.vibe,
   };
 }
 
@@ -71,6 +81,7 @@ export function readDomPrefs(): ThemePreferences {
     accent: root.dataset.accent as AccentColor | undefined,
     density: root.dataset.density as DensityMode | undefined,
     radius: root.dataset.radius as RadiusMode | undefined,
+    vibe: root.dataset.vibe as VibeMode | undefined,
   });
 }
 
@@ -105,6 +116,7 @@ function applyDomPrefs(prefs: ThemePreferences): void {
   root.dataset.accent = prefs.accent;
   root.dataset.density = prefs.density;
   root.dataset.radius = prefs.radius;
+  root.dataset.vibe = prefs.vibe;
 }
 
 function broadcastPrefs(prefs: ThemePreferences, shouldPersist: boolean): void {
@@ -132,7 +144,9 @@ export function useTheme() {
     const initial = readDomPrefs();
     const stored = readStoredPrefs();
     const resolved =
-      typeof document !== 'undefined' && document.documentElement.dataset.density
+      typeof document !== 'undefined' &&
+      document.documentElement.dataset.density &&
+      document.documentElement.dataset.vibe
         ? initial
         : stored;
     prefsRef.current = resolved;
@@ -216,6 +230,13 @@ export function useTheme() {
     [updatePrefs],
   );
 
+  const setVibe = useCallback(
+    (vibe: VibeMode) => {
+      updatePrefs((prev) => ({ ...prev, vibe }));
+    },
+    [updatePrefs],
+  );
+
   const savePreferences = useCallback(() => {
     broadcastPrefs(prefsRef.current, true);
   }, []);
@@ -234,11 +255,13 @@ export function useTheme() {
     accent: prefs.accent,
     density: prefs.density,
     radius: prefs.radius,
+    vibe: prefs.vibe,
     setTheme,
     toggleTheme,
     setAccent,
     setDensity,
     setRadius,
+    setVibe,
     savePreferences,
     resetPreferences,
   };

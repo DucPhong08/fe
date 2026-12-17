@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <defs>
+    <linearGradient id="av4-bg" x1="16" y1="16" x2="144" y2="144" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE4D6" />
+      <stop offset="100%" stop-color="#FECDD3" />
+    </linearGradient>
+    <linearGradient id="av4-fig" x1="48" y1="40" x2="112" y2="136" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F97316" />
+      <stop offset="100%" stop-color="#E11D48" />
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" rx="80" fill="url(#av4-bg)" />
+  <circle cx="80" cy="64" r="40" fill="#FDBA74" opacity="0.45" />
+  <circle cx="80" cy="64" r="21" fill="url(#av4-fig)" />
+  <path d="M42 136C48 108 62 96 80 96C98 96 112 108 118 136" fill="url(#av4-fig)" />
+  <path d="M116 36L119.5 44.5L128 48L119.5 51.5L116 60L112.5 51.5L104 48L112.5 44.5L116 36Z" fill="#EA580C" />
+  <circle cx="42" cy="54" r="5" fill="#FB7185" opacity="0.7" />
+</svg>

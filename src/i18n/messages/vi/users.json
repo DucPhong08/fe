@@ -62,5 +62,17 @@
   "width": "Độ rộng {column}",
   "up": "Đưa {column} lên",
   "down": "Đưa {column} xuống",
-  "queryInfo": "Thông tin truy vấn dành cho lập trình viên"
+  "queryInfo": "Thông tin truy vấn dành cho lập trình viên",
+  "avatar": "Ảnh đại diện",
+  "avatarStudioHint": "Chọn mẫu Nano Banana hoặc dán liên kết ảnh riêng.",
+  "avatarMoodAll": "Tất cả",
+  "avatarCustomUrl": "Liên kết ảnh tùy chỉnh",
+  "avatarUrlPlaceholder": "https://example.com/avatar.png",
+  "avatarUrlHint": "Hỗ trợ liên kết https://, http:// hoặc đường dẫn /images/…",
+  "avatarClear": "Xóa ảnh",
+  "avatarDefaultInitials": "Hiển thị chữ cái đầu tên khi chưa chọn ảnh.",
+  "avatarCustomActive": "Đang dùng liên kết ảnh tùy chỉnh",
+  "avatarInvalid": "Liên kết ảnh cần bắt đầu bằng https://, http:// hoặc /images/.",
+  "identitySection": "Thông tin tài khoản",
+  "activitySection": "Lịch sử hoạt động"
 }

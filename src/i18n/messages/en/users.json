@@ -62,5 +62,17 @@
   "width": "Width of {column}",
   "up": "Move {column} up",
   "down": "Move {column} down",
-  "queryInfo": "Developer query information"
+  "queryInfo": "Developer query information",
+  "avatar": "Avatar",
+  "avatarStudioHint": "Pick a Nano Banana preset or paste a custom image URL.",
+  "avatarMoodAll": "All",
+  "avatarCustomUrl": "Custom image URL",
+  "avatarUrlPlaceholder": "https://example.com/avatar.png",
+  "avatarUrlHint": "Supports https://, http:// links or /images/… paths.",
+  "avatarClear": "Clear avatar",
+  "avatarDefaultInitials": "Shows name initials when no avatar is selected.",
+  "avatarCustomActive": "Using custom image URL",
+  "avatarInvalid": "Avatar URL must start with https://, http://, or /images/.",
+  "identitySection": "Account details",
+  "activitySection": "Activity timeline"
 }

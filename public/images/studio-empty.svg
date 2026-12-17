@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" fill="none">
+  <defs>
+    <linearGradient id="se-orb" x1="70" y1="30" x2="290" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.85" />
+      <stop offset="55%" stop-color="#EEF2FF" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#ECFDF5" stop-opacity="0.85" />
+    </linearGradient>
+    <linearGradient id="se-pot" x1="230" y1="150" x2="268" y2="194" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#94A3B8" />
+      <stop offset="100%" stop-color="#64748B" />
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="180" cy="134" rx="134" ry="94" fill="url(#se-orb)" />
+  <path d="M56 196H304" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Minimalist desk lamp -->
+  <path d="M84 196H118" stroke="#475569" stroke-width="4" stroke-linecap="round" />
+  <path d="M100 196L92 128L124 88" stroke="#475569" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M112 94C112 83.5066 120.507 75 131 75C141.493 75 150 83.5066 150 94H112Z" fill="#1E293B" />
+  <circle cx="131" cy="94" r="5" fill="#FDE047" />
+
+  <!-- Open serene notebook -->
+  <path d="M118 164C118 158.477 122.477 154 128 154H180V194H128C122.477 194 118 189.523 118 184V164Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+  <path d="M180 154H232C237.523 154 242 158.477 242 164V184C242 189.523 237.523 194 232 194H180V154Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+  <line x1="132" y1="168" x2="168" y2="168" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round" />
+  <line x1="132" y1="178" x2="160" y2="178" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round" />
+  <line x1="192" y1="168" x2="226" y2="168" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" />
+  <line x1="192" y1="178" x2="216" y2="178" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round" />
+
+  <!-- Botanical vessel -->
+  <path d="M262 156C252 138 256 116 270 104C278 122 276 142 262 156Z" fill="#14B8A6" />
+  <path d="M266 156C272 136 286 122 300 118C298 138 284 152 266 156Z" fill="#0F766E" opacity="0.85" />
+  <rect x="248" y="156" width="32" height="38" rx="8" fill="url(#se-pot)" />
+
+  <!-- Gentle stars -->
+  <circle cx="212" cy="86" r="5" fill="#818CF8" opacity="0.6" />
+  <circle cx="236" cy="68" r="3" fill="#14B8A6" opacity="0.7" />
+  <path d="M180 62L182.5 68.5L189 71L182.5 73.5L180 80L177.5 73.5L171 71L177.5 68.5L180 62Z" fill="#F59E0B" opacity="0.75" />
+</svg>

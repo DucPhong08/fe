@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" fill="none">
+  <defs>
+    <linearGradient id="snf-bg" x1="50" y1="20" x2="310" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EEF2FF" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#FEF3C7" stop-opacity="0.85" />
+    </linearGradient>
+    <linearGradient id="snf-card" x1="115" y1="68" x2="255" y2="196" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#F8FAFC" />
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="180" cy="132" rx="136" ry="96" fill="url(#snf-bg)" />
+  <circle cx="180" cy="132" r="78" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 7" opacity="0.55" />
+
+  <!-- Floating studio card -->
+  <g transform="rotate(-6 180 132)">
+    <rect x="116" y="72" width="128" height="120" rx="22" fill="url(#snf-card)" stroke="#CBD5E1" stroke-width="1.8" />
+    <circle cx="180" cy="126" r="34" fill="#EFF6FF" stroke="#93C5FD" stroke-width="2" />
+    <!-- Compass needle -->
+    <polygon points="180,98 188,126 180,132 172,126" fill="#2563EB" />
+    <polygon points="180,154 188,126 180,120 172,126" fill="#F59E0B" opacity="0.85" />
+    <circle cx="180" cy="126" r="4.5" fill="#1E293B" />
+    <rect x="148" y="172" width="64" height="6" rx="3" fill="#CBD5E1" />
+  </g>
+
+  <!-- Orbiting studio dots & sparkles -->
+  <circle cx="88" cy="108" r="7" fill="#6366F1" opacity="0.45" />
+  <circle cx="278" cy="156" r="8" fill="#14B8A6" opacity="0.45" />
+  <path d="M266 76L269 84L277 87L269 90L266 98L263 90L255 87L263 84L266 76Z" fill="#F59E0B" opacity="0.85" />
+  <path d="M96 178C118 198 148 208 182 208" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 6" opacity="0.5" />
+</svg>

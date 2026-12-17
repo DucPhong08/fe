@@ -37,9 +37,14 @@ export function LoginForm() {
         if (!login.isPending) login.mutate(values);
       })}
     >
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {t('auth.signInTitle')}
-      </h1>
+      <div className="space-y-1.5">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+          {t('auth.signInTitle')}
+        </h1>
+        <p className="text-sm text-pretty text-muted">
+          {t('auth.signInSubtitle')}
+        </p>
+      </div>
       {login.isError && (
         <Alert
           tone="error"

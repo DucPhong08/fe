@@ -16,7 +16,7 @@ export interface UserRecord extends BaseRecord {
   email: string;
   firstName: string;
   lastName: string;
-  avatar?: string;
+  avatar?: string | null;
   role: UserRole;
   provider: AuthProvider;
   isActive: boolean;
@@ -32,12 +32,15 @@ export interface CreateUserDto {
   avatar?: string;
 }
 
-export type UpdateUserDto = Partial<CreateUserDto> & { isActive?: boolean };
+export type UpdateUserDto = Partial<Omit<CreateUserDto, 'avatar'>> & {
+  avatar?: string | null;
+  isActive?: boolean;
+};
 
 export interface UpdateProfileDto {
   firstName?: string;
   lastName?: string;
-  avatar?: string;
+  avatar?: string | null;
 }
 
 export interface UsersSummary {
@@ -47,8 +50,8 @@ export interface UsersSummary {
 }
 
 export type AccountRow = Required<
-  Pick<UserRecord, (typeof USER_FIELDS)[number]>
->;
+  Omit<Pick<UserRecord, (typeof USER_FIELDS)[number]>, 'avatar'>
+> & { avatar?: string | null };
 export type AccountChange = {
   ids: string[];
   action: 'activate' | 'deactivate' | 'delete';

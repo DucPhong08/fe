@@ -45,12 +45,12 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f5f7fb' },
-    { media: '(prefers-color-scheme: dark)', color: '#05060f' },
+    { media: '(prefers-color-scheme: light)', color: '#f6f6f3' },
+    { media: '(prefers-color-scheme: dark)', color: '#090b11' },
   ],
 };
 
-const PREFS_INIT_SCRIPT = `(function(){try{var root=document.documentElement;var raw=localStorage.getItem('base-fe-prefs');var prefs=null;if(raw){try{prefs=JSON.parse(raw);}catch(e){prefs=null;}}if(!prefs||typeof prefs!=='object'){var legacy=localStorage.getItem('base-fe-theme');prefs={theme:legacy==='dark'?'dark':'light',accent:'${brand.accent}',density:'comfortable',radius:'default'};}var t=prefs.theme==='dark'?'dark':'light';var a=['neutral','blue','teal','violet','amber'].indexOf(prefs.accent)!==-1?prefs.accent:'${brand.accent}';var d=['compact','comfortable','spacious'].indexOf(prefs.density)!==-1?prefs.density:'comfortable';var r=['sharp','default','rounded'].indexOf(prefs.radius)!==-1?prefs.radius:'default';root.classList.toggle('dark',t==='dark');root.dataset.theme=t;root.dataset.accent=a;root.dataset.density=d;root.dataset.radius=r;}catch(e){}})();`;
+const PREFS_INIT_SCRIPT = `(function(){try{var root=document.documentElement;var raw=localStorage.getItem('base-fe-prefs');var prefs=null;if(raw){try{prefs=JSON.parse(raw);}catch(e){prefs=null;}}if(!prefs||typeof prefs!=='object'){var legacy=localStorage.getItem('base-fe-theme');prefs={theme:legacy==='dark'?'dark':'light',accent:'${brand.accent}',density:'comfortable',radius:'default',vibe:'studio'};}var t=prefs.theme==='dark'?'dark':'light';var a=['neutral','blue','teal','violet','amber'].indexOf(prefs.accent)!==-1?prefs.accent:'${brand.accent}';var d=['compact','comfortable','spacious'].indexOf(prefs.density)!==-1?prefs.density:'comfortable';var r=['sharp','default','rounded'].indexOf(prefs.radius)!==-1?prefs.radius:'default';var v=['calm','studio','spark'].indexOf(prefs.vibe)!==-1?prefs.vibe:'studio';root.classList.toggle('dark',t==='dark');root.dataset.theme=t;root.dataset.accent=a;root.dataset.density=d;root.dataset.radius=r;root.dataset.vibe=v;}catch(e){}})();`;
 
 export default async function RootLayout({
   children,
@@ -64,6 +64,7 @@ export default async function RootLayout({
     <html
       lang={locale}
       data-accent={brand.accent}
+      data-vibe="studio"
       className={inter.variable}
       suppressHydrationWarning
     >

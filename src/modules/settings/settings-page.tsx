@@ -1,7 +1,18 @@
 'use client';
+import { useRef, useState } from 'react';
 import { useTranslations, useFormatter } from 'next-intl';
 
-import { Check, Moon, RotateCcw, Sparkles, Sun } from 'lucide-react';
+import {
+  Check,
+  Feather,
+  LayoutGrid,
+  Moon,
+  RotateCcw,
+  Shuffle,
+  Sparkles,
+  Sun,
+  Zap,
+} from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, StatCard } from '@/components/ui/card';
@@ -10,6 +21,7 @@ import { Input } from '@/components/ui/input';
 import { RadioGroup } from '@/components/ui/radio-group';
 import { SwitchRow } from '@/components/ui/switch';
 import { useToast } from '@/components/ui/toast';
+import { StudioImage } from '@/components/ui/user-avatar';
 import { brand } from '@/config/brand';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import {
@@ -18,8 +30,22 @@ import {
   type DensityMode,
   type RadiusMode,
   type ThemeMode,
+  type VibeMode,
 } from '@/hooks/use-theme';
 import { cn } from '@/lib/cn';
+import {
+  NANO_BANANA_COVERS,
+  NANO_BANANA_COVER_VARIANTS,
+  VIBE_BADGE_CLASSES,
+  generateNanoBananaPreview,
+  type NanoBananaGenerateResult,
+} from '@/lib/nano-banana';
+
+const VIBE_COVER_LABEL_KEY = {
+  calm: 'common.nanoBanana.covers.calm',
+  studio: 'common.nanoBanana.covers.studio',
+  spark: 'common.nanoBanana.covers.spark',
+} as const;
 
 export function SettingsPageContent() {
   const t = useTranslations();
@@ -102,6 +128,30 @@ export function SettingsPageContent() {
     { value: 'rounded', label: t('settings.rounded') },
   ] as const;
 
+  const VIBE_OPTIONS = [
+    {
+      value: 'calm',
+      label: t('settings.vibeCalm'),
+      tag: t('settings.vibeTagCalm'),
+      description: t('settings.vibeCalmHint'),
+      icon: Feather,
+    },
+    {
+      value: 'studio',
+      label: t('settings.vibeStudio'),
+      tag: t('settings.vibeTagStudio'),
+      description: t('settings.vibeStudioHint'),
+      icon: LayoutGrid,
+    },
+    {
+      value: 'spark',
+      label: t('settings.vibeSpark'),
+      tag: t('settings.vibeTagSpark'),
+      description: t('settings.vibeSparkHint'),
+      icon: Zap,
+    },
+  ] as const;
+
   const PREVIEW_ROWS = [
     { id: '1', label: t('common.account'), active: true },
     { id: '2', label: t('settings.notifications'), active: false },
@@ -116,13 +166,64 @@ export function SettingsPageContent() {
     accent,
     density,
     radius,
+    vibe,
     setTheme,
     setAccent,
     setDensity,
     setRadius,
+    setVibe,
     savePreferences,
     resetPreferences,
   } = useTheme();
+
+  const activeVibe: VibeMode = mounted ? vibe : 'studio';
+  const activeCover = NANO_BANANA_COVERS[activeVibe];
+  const [shuffledPreview, setShuffledPreview] = useState<{
+    vibe: VibeMode;
+    index: number;
+    result: NanoBananaGenerateResult;
+  } | null>(null);
+  const [isShuffling, setIsShuffling] = useState(false);
+  const shuffleSeqRef = useRef(0);
+
+  const previewCoverSrc =
+    shuffledPreview?.vibe === activeVibe
+      ? shuffledPreview.result.src
+      : activeCover.src;
+  const previewPrompt =
+    shuffledPreview?.vibe === activeVibe
+      ? shuffledPreview.result.prompt
+      : activeCover.prompt;
+  const previewSource =
+    shuffledPreview?.vibe === activeVibe
+      ? shuffledPreview.result.source
+      : 'local-preset';
+
+  const handleShufflePrompt = async () => {
+    const variants = NANO_BANANA_COVER_VARIANTS[activeVibe];
+    const currentIndex =
+      shuffledPreview?.vibe === activeVibe ? shuffledPreview.index : 0;
+    const nextIndex = (currentIndex + 1) % variants.length;
+    const seq = ++shuffleSeqRef.current;
+
+    setIsShuffling(true);
+    try {
+      const result = await generateNanoBananaPreview({
+        kind: 'cover',
+        vibe: activeVibe,
+        mood: activeCover.mood,
+        variantIndex: nextIndex,
+        prompt: variants[nextIndex]?.prompt ?? activeCover.prompt,
+      });
+      if (shuffleSeqRef.current === seq) {
+        setShuffledPreview({ vibe: activeVibe, index: nextIndex, result });
+      }
+    } finally {
+      if (shuffleSeqRef.current === seq) {
+        setIsShuffling(false);
+      }
+    }
+  };
 
   const [syncUrlPref, setSyncUrlPref] = useLocalStorage(
     'base-fe-pref-sync-url',
@@ -163,6 +264,9 @@ export function SettingsPageContent() {
               size="sm"
               icon={RotateCcw}
               onClick={() => {
+                shuffleSeqRef.current += 1;
+                setShuffledPreview(null);
+                setIsShuffling(false);
                 resetPreferences();
                 notify({
                   tone: 'info',
@@ -184,7 +288,87 @@ export function SettingsPageContent() {
               onValueChange={(val) => setTheme(val as ThemeMode)}
             />
 
-            <div className="space-y-2.5">
+            <div className="space-y-2.5 border-t border-border pt-5">
+              <div>
+                <p className="text-sm font-medium text-foreground">
+                  {t('settings.vibe')}
+                </p>
+                <p className="mt-0.5 text-xs text-muted">
+                  {t('settings.vibeHint')}
+                </p>
+              </div>
+              <div
+                role="radiogroup"
+                aria-label={t('settings.vibe')}
+                className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+              >
+                {VIBE_OPTIONS.map((item) => {
+                  const Icon = item.icon;
+                  const active = activeVibe === item.value;
+                  const palette = NANO_BANANA_COVERS[item.value].palette;
+                  return (
+                    <button
+                      key={item.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => {
+                        shuffleSeqRef.current += 1;
+                        setIsShuffling(false);
+                        setVibe(item.value);
+                      }}
+                      className={cn(
+                        'flex cursor-pointer flex-col items-start justify-between gap-2.5 rounded-control border p-3.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+                        active
+                          ? 'border-focus bg-[color:var(--vibe-surface-tint)] ring-2 ring-focus'
+                          : 'border-border-strong bg-surface hover:bg-surface-hover',
+                      )}
+                    >
+                      <div className="flex w-full items-center justify-between gap-2">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-background text-foreground ring-1 ring-border">
+                          <Icon className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <span className="flex items-center gap-1" aria-hidden="true">
+                          {palette.map((swatch) => (
+                            <span
+                              key={swatch}
+                              className="h-2.5 w-2.5 rounded-full ring-1 ring-black/10 dark:ring-white/20"
+                              style={{ backgroundColor: swatch }}
+                            />
+                          ))}
+                        </span>
+                      </div>
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex items-center gap-1.5">
+                          <p className="text-xs font-semibold text-foreground">
+                            {item.label}
+                          </p>
+                          {active ? (
+                            <Check
+                              className="h-3.5 w-3.5 shrink-0 text-primary"
+                              aria-hidden="true"
+                            />
+                          ) : null}
+                        </div>
+                        <p
+                          className={cn(
+                            'inline-block rounded-full px-2 py-0.5 text-[11px] font-medium',
+                            VIBE_BADGE_CLASSES[item.value],
+                          )}
+                        >
+                          {item.tag}
+                        </p>
+                        <p className="text-xs leading-relaxed text-muted">
+                          {item.description}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-2.5 border-t border-border pt-5">
               <p className="text-sm font-medium text-foreground">
                 {t('settings.accent')}
               </p>
@@ -310,6 +494,52 @@ export function SettingsPageContent() {
           description={t('settings.previewHint')}
         >
           <div className="space-y-4">
+            <div className="overflow-hidden rounded-card border border-border bg-[color:var(--vibe-surface-tint)]">
+              <div className="relative">
+                <StudioImage
+                  src={previewCoverSrc}
+                  fallbackSrc={activeCover.fallbackSrc}
+                  alt={t('settings.coverAlt', {
+                    vibe: t(VIBE_COVER_LABEL_KEY[activeVibe]),
+                  })}
+                  width={1200}
+                  height={440}
+                  className="aspect-[3/1] w-full object-cover"
+                />
+                <div className="absolute inset-x-2.5 bottom-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-surface/90 px-2.5 py-0.5 text-xs font-medium text-foreground shadow-sm backdrop-blur-sm">
+                    <Sparkles className="h-3 w-3 text-primary" aria-hidden="true" />
+                    {t(VIBE_COVER_LABEL_KEY[activeVibe])}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-surface/90 px-2 py-0.5 text-[11px] font-medium text-muted backdrop-blur-sm">
+                    {previewSource === 'remote-api'
+                      ? t('settings.sourceRemote')
+                      : t('settings.sourcePreset')}
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-2.5 border-t border-border/80 bg-surface/75 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-foreground">
+                    {t('settings.promptLabel')}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    icon={Shuffle}
+                    isLoading={isShuffling}
+                    onClick={() => void handleShufflePrompt()}
+                  >
+                    {t('settings.shufflePrompt')}
+                  </Button>
+                </div>
+                <p className="rounded-control border border-border/70 bg-background/80 px-2.5 py-2 font-mono text-[11px] leading-relaxed text-muted">
+                  {previewPrompt}
+                </p>
+              </div>
+            </div>
+
             <StatCard
               label={t('settings.completion')}
               value={format.number(0.986, {

@@ -5,6 +5,8 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, RotateCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { StudioImage } from '@/components/ui/user-avatar';
+import { NANO_BANANA_SCENES } from '@/lib/nano-banana';
 
 export default function GlobalRouteError({
   error,
@@ -22,24 +24,36 @@ export default function GlobalRouteError({
   return (
     <main
       id="main-content"
-      className="flex min-h-[75vh] items-center justify-center p-4"
+      className="flex min-h-[75vh] items-center justify-center p-4 sm:p-6"
     >
       <title>{t('common.pageError')}</title>
       <section
         role="alert"
-        className="w-full max-w-md rounded-card border border-border bg-surface p-6 text-center"
+        className="w-full max-w-lg rounded-[calc(var(--radius)+0.25rem)] border border-border bg-surface p-7 text-center shadow-card sm:p-9"
       >
-        <h1 className="text-base font-semibold text-[color:var(--error-text)]">
+        <div className="mx-auto mb-5 flex max-w-xs items-center justify-center rounded-card bg-[color:var(--vibe-surface-tint)] px-6 py-4 ring-1 ring-border/70">
+          <StudioImage
+            src={NANO_BANANA_SCENES.notFound.src}
+            fallbackSrc={NANO_BANANA_SCENES.notFound.fallbackSrc}
+            alt={t('table.errorArtAlt')}
+            width={280}
+            height={210}
+            className="h-36 w-auto rounded-[calc(var(--radius-control)-0.25rem)] select-none object-cover"
+          />
+        </div>
+        <h1 className="text-lg font-semibold tracking-tight text-balance text-[color:var(--error-text)]">
           {t('common.pageError')}
         </h1>
-        <p className="mt-1.5 text-sm text-muted">{t('common.retryHint')}</p>
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-pretty text-muted">
+          {t('common.retryHint')}
+        </p>
         {error.digest ? (
-          <p className="mt-2 font-mono text-xs text-muted">
+          <p className="mt-3 inline-flex rounded-full border border-border bg-background px-3 py-1 font-mono text-xs text-muted">
             {t('common.trace', { id: error.digest })}
           </p>
         ) : null}
-        <div className="mt-5 flex flex-wrap justify-center gap-2">
-          <Button variant="outline" icon={RotateCw} onClick={reset}>
+        <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+          <Button variant="primary" icon={RotateCw} onClick={reset}>
             {t('common.retry')}
           </Button>
           <Link

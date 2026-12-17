@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <defs>
+    <linearGradient id="av3-bg" x1="12" y1="16" x2="148" y2="144" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EDE9FE" />
+      <stop offset="100%" stop-color="#DCE4F7" />
+    </linearGradient>
+    <linearGradient id="av3-fig" x1="56" y1="42" x2="108" y2="136" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C3AED" />
+      <stop offset="100%" stop-color="#4338CA" />
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" rx="80" fill="url(#av3-bg)" />
+  <circle cx="80" cy="80" r="50" stroke="#A78BFA" stroke-width="1.5" stroke-dasharray="4 6" opacity="0.7" />
+  <path d="M108 42C98 42 90 50 90 60C90 70 98 78 108 78C101 74 98 67 98 60C98 53 101 46 108 42Z" fill="#FDE68A" />
+  <circle cx="76" cy="70" r="19" fill="url(#av3-fig)" />
+  <path d="M44 136C48 111 60 98 76 98C92 98 104 111 108 136" fill="url(#av3-fig)" opacity="0.88" />
+  <circle cx="52" cy="48" r="3.5" fill="#8B5CF6" opacity="0.55" />
+</svg>

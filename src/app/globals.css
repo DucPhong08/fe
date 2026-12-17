@@ -18,28 +18,28 @@
   --primary-light: #1818180d;
   --surface-selected: color-mix(in srgb, var(--primary) 7%, var(--surface));
 
-  /* Nền, bề mặt & chữ (WCAG AA >= 4.5:1) */
-  --background: #f5f7fb;
+  /* Nền, bề mặt & chữ (Calm Editorial Studio — WCAG AA >= 4.5:1) */
+  --background: #f6f6f3;
   --surface: #ffffff;
-  --foreground: #16233b;
-  --muted: #55647a;
+  --foreground: #18212f;
+  --muted: #586374;
 
   /* Đường tóc & viền điều khiển */
-  --border: #e1e6ef;
-  --border-strong: #c7d0df;
+  --border: #e5e4de;
+  --border-strong: #cfcdc4;
   --tab-rail: color-mix(in srgb, var(--foreground) 10%, transparent);
 
   /* Lớp nổi & bóng */
   --surface-overlay: #ffffff;
   --elevation-popover:
-    0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    0 12px 24px -6px rgb(24 33 47 / 0.1), 0 4px 8px -4px rgb(24 33 47 / 0.06);
   --elevation-modal:
-    0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+    0 24px 40px -12px rgb(24 33 47 / 0.14), 0 8px 14px -6px rgb(24 33 47 / 0.07);
   --elevation-card:
-    0 1px 2px 0 rgb(0 0 0 / 0.04), 0 2px 8px -2px rgb(0 0 0 / 0.06);
+    0 1px 2px 0 rgb(24 33 47 / 0.04), 0 4px 12px -4px rgb(24 33 47 / 0.05);
 
   /* Tương tác & biểu đồ */
-  --item-hover: #f5f7fb;
+  --item-hover: #f3f2ed;
   --chart-fill: var(--primary);
 
   /* Sắc phân loại (Tinted — P17) */
@@ -51,24 +51,31 @@
   --cat-6: #4f46e5;
   --accent-to: #a21caf;
 
-  --secondary: #e7e8ec;
-  --secondary-hover: #dbdce2;
+  --secondary: #ecebe5;
+  --secondary-hover: #e2e0d8;
   --tab-selected: color-mix(in srgb, var(--foreground) 8%, transparent);
-  --background-hover: #e7e7ea;
-  --surface-hover: #f8f8fa;
+  --background-hover: #eae8e1;
+  --surface-hover: #faf9f6;
 
-  --button-hover-surface: #f1f1f3;
-  --button-hover-page: #e4e4e7;
+  --button-hover-surface: #f2f1ec;
+  --button-hover-page: #e7e5dd;
   --button-hover: var(--button-hover-page);
 
   --shadow-segment-track:
-    inset 0 0 0 1px rgb(0 0 0 / 0.05), inset 0 1px 2px rgb(0 0 0 / 0.04);
+    inset 0 0 0 1px rgb(24 33 47 / 0.06), inset 0 1px 2px rgb(24 33 47 / 0.04);
   --shadow-segment-thumb:
-    0 0 0 1px rgb(0 0 0 / 0.04), 0 1px 2px rgb(0 0 0 / 0.06),
-    0 2px 6px -2px rgb(0 0 0 / 0.08);
+    0 0 0 1px rgb(24 33 47 / 0.04), 0 1px 2px rgb(24 33 47 / 0.06),
+    0 2px 6px -2px rgb(24 33 47 / 0.08);
 
-  --ring-focus: rgba(24, 24, 24, 0.12);
+  --ring-focus: rgba(24, 33, 47, 0.12);
   --border-focus: var(--primary);
+
+  /* Vibe studio ambient tokens (mặc định: studio) */
+  --vibe-glow: rgba(29, 78, 216, 0.09);
+  --vibe-glow-secondary: rgba(15, 118, 110, 0.07);
+  --vibe-surface-tint: rgba(246, 243, 235, 0.72);
+  --vibe-badge-bg: rgba(29, 78, 216, 0.1);
+  --vibe-badge-text: #1e40af;
 
   /* Màu mang nghĩa (M7, M30, I4) */
   --danger: #c70036;
@@ -107,13 +114,13 @@
      ========================================================================== */
   --ux-page: var(--background);
   --ux-surface: var(--surface);
-  --ux-surface-2: #f5f7fb;
-  --ux-surface-3: #e7e8ec;
+  --ux-surface-2: #f1f0eb;
+  --ux-surface-3: #e7e5dd;
   --ux-ink: var(--foreground);
   --ux-ink-2: #52525c;
   --ux-ink-3: var(--muted);
-  --ux-line: rgba(24, 24, 24, 0.09);
-  --ux-line-2: rgba(24, 24, 24, 0.16);
+  --ux-line: rgba(24, 33, 47, 0.09);
+  --ux-line-2: rgba(24, 33, 47, 0.16);
   --ux-accent: #1d4ed8;
   --ux-accent-2: #0f766e;
   --ux-accent-soft: rgba(29, 78, 216, 0.12);
@@ -140,24 +147,25 @@
   /* Màu nhấn (Chỗ 2/2 — Nền tối) */
   --primary: #e9edf5;
   --primary-hover: #cfd5e0;
-  --primary-foreground: #05060f;
+  --primary-foreground: #090b11;
   --primary-light: rgba(233, 237, 245, 0.1);
   --surface-selected: color-mix(in srgb, var(--primary) 11%, var(--surface));
 
-  --background: #05060f;
-  --surface: #0f111a;
+  --background: #090b11;
+  --surface: #121520;
   --foreground: #e9edf5;
   --muted: #9aa3b8;
 
-  --border: rgba(160, 180, 220, 0.14);
-  --border-strong: rgba(160, 180, 220, 0.22);
+  --border: rgba(176, 190, 218, 0.14);
+  --border-strong: rgba(176, 190, 218, 0.24);
 
-  --surface-overlay: #171a26;
+  --surface-overlay: #181c2a;
   --elevation-popover:
-    0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.5);
-  --elevation-card: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+    0 12px 24px -4px rgb(0 0 0 / 0.55), 0 4px 8px -4px rgb(0 0 0 / 0.45);
+  --elevation-card:
+    0 1px 2px 0 rgb(0 0 0 / 0.45), inset 0 1px 0 0 rgb(255 255 255 / 0.03);
   --elevation-modal:
-    0 20px 25px -5px rgb(0 0 0 / 0.6), 0 8px 10px -6px rgb(0 0 0 / 0.6);
+    0 24px 36px -6px rgb(0 0 0 / 0.65), 0 8px 12px -6px rgb(0 0 0 / 0.55);
 
   --chart-fill: color-mix(in srgb, var(--primary) 70%, transparent);
 
@@ -174,7 +182,7 @@
   --secondary-hover: rgb(255 255 255 / 0.13);
 
   --background-hover: #171a26;
-  --surface-hover: #141722;
+  --surface-hover: #161a27;
   --button-hover-surface: rgb(255 255 255 / 0.08);
   --button-hover-page: rgb(255 255 255 / 0.08);
 
@@ -185,6 +193,12 @@
     0 1px 2px rgb(0 0 0 / 0.5);
   --ring-focus: rgba(233, 237, 245, 0.14);
   --border-focus: rgba(233, 237, 245, 0.42);
+
+  --vibe-glow: rgba(96, 165, 250, 0.13);
+  --vibe-glow-secondary: rgba(45, 212, 191, 0.09);
+  --vibe-surface-tint: rgba(24, 28, 42, 0.72);
+  --vibe-badge-bg: rgba(96, 165, 250, 0.16);
+  --vibe-badge-text: #93c5fd;
 
   --danger: #ff637e;
   --danger-bg: rgb(255 32 86 / 0.1);
@@ -217,12 +231,12 @@
   --ux-ink: var(--foreground);
   --ux-ink-2: rgba(233, 237, 245, 0.76);
   --ux-ink-3: var(--muted);
-  --ux-line: rgba(160, 180, 220, 0.14);
-  --ux-line-2: rgba(160, 180, 220, 0.24);
+  --ux-line: rgba(176, 190, 218, 0.14);
+  --ux-line-2: rgba(176, 190, 218, 0.24);
   --ux-accent: #60a5fa;
   --ux-accent-2: #2dd4bf;
   --ux-accent-soft: rgba(96, 165, 250, 0.16);
-  --ux-accent-ink: #05060f;
+  --ux-accent-ink: #090b11;
   --ux-mint: var(--success);
   --ux-warn: var(--warning);
   --ux-danger: var(--danger);
@@ -253,11 +267,11 @@
 .force-dark[data-accent='neutral'] {
   --primary: #e9edf5;
   --primary-hover: #cfd5e0;
-  --primary-foreground: #05060f;
+  --primary-foreground: #090b11;
   --primary-light: rgba(233, 237, 245, 0.1);
   --surface-selected: color-mix(in srgb, var(--primary) 11%, var(--surface));
   --ux-accent: #e9edf5;
-  --ux-accent-ink: #05060f;
+  --ux-accent-ink: #090b11;
   --ux-accent-soft: rgba(233, 237, 245, 0.14);
   --ring-focus: rgba(233, 237, 245, 0.14);
   --border-focus: rgba(233, 237, 245, 0.42);
@@ -279,10 +293,10 @@
 .force-dark[data-accent='blue'] {
   --primary: #60a5fa;
   --primary-hover: #93c5fd;
-  --primary-foreground: #05060f;
+  --primary-foreground: #090b11;
   --primary-light: rgba(96, 165, 250, 0.14);
   --ux-accent: #60a5fa;
-  --ux-accent-ink: #05060f;
+  --ux-accent-ink: #090b11;
   --ux-accent-soft: rgba(96, 165, 250, 0.18);
   --ring-focus: rgba(96, 165, 250, 0.22);
   --border-focus: rgba(96, 165, 250, 0.65);
@@ -304,10 +318,10 @@
 .force-dark[data-accent='teal'] {
   --primary: #2dd4bf;
   --primary-hover: #5eead4;
-  --primary-foreground: #05060f;
+  --primary-foreground: #090b11;
   --primary-light: rgba(45, 212, 191, 0.14);
   --ux-accent: #2dd4bf;
-  --ux-accent-ink: #05060f;
+  --ux-accent-ink: #090b11;
   --ux-accent-soft: rgba(45, 212, 191, 0.18);
   --ring-focus: rgba(45, 212, 191, 0.22);
   --border-focus: rgba(45, 212, 191, 0.65);
@@ -329,10 +343,10 @@
 .force-dark[data-accent='violet'] {
   --primary: #a78bfa;
   --primary-hover: #c4b5fd;
-  --primary-foreground: #05060f;
+  --primary-foreground: #090b11;
   --primary-light: rgba(167, 139, 250, 0.14);
   --ux-accent: #a78bfa;
-  --ux-accent-ink: #05060f;
+  --ux-accent-ink: #090b11;
   --ux-accent-soft: rgba(167, 139, 250, 0.18);
   --ring-focus: rgba(167, 139, 250, 0.22);
   --border-focus: rgba(167, 139, 250, 0.65);
@@ -354,17 +368,88 @@
 .force-dark[data-accent='amber'] {
   --primary: #fbbf24;
   --primary-hover: #fcd34d;
-  --primary-foreground: #05060f;
+  --primary-foreground: #090b11;
   --primary-light: rgba(251, 191, 36, 0.14);
   --ux-accent: #fbbf24;
-  --ux-accent-ink: #05060f;
+  --ux-accent-ink: #090b11;
   --ux-accent-soft: rgba(251, 191, 36, 0.18);
   --ring-focus: rgba(251, 191, 36, 0.22);
   --border-focus: rgba(251, 191, 36, 0.65);
 }
 
 /* ============================================================================
-   3c. DENSITY & RADIUS TOKENS
+   3c. WORKSPACE VIBE TOKENS (Calm / Studio / Spark)
+   ============================================================================ */
+[data-vibe='calm'] {
+  --background: #f3f7f5;
+  --item-hover: #ecf3f0;
+  --surface-hover: #f8fbf9;
+  --vibe-glow: rgba(15, 118, 110, 0.09);
+  --vibe-glow-secondary: rgba(100, 116, 139, 0.07);
+  --vibe-surface-tint: rgba(230, 244, 241, 0.72);
+  --vibe-badge-bg: rgba(15, 118, 110, 0.1);
+  --vibe-badge-text: #0f766e;
+}
+
+.dark[data-vibe='calm'],
+.force-dark[data-vibe='calm'] {
+  --background: #080d0e;
+  --surface: #0f1719;
+  --item-hover: rgba(45, 212, 191, 0.06);
+  --surface-hover: #131d20;
+  --vibe-glow: rgba(45, 212, 191, 0.12);
+  --vibe-glow-secondary: rgba(56, 189, 248, 0.07);
+  --vibe-surface-tint: rgba(15, 29, 31, 0.75);
+  --vibe-badge-bg: rgba(45, 212, 191, 0.16);
+  --vibe-badge-text: #5eead4;
+}
+
+[data-vibe='studio'] {
+  --background: #f6f6f3;
+  --vibe-glow: rgba(29, 78, 216, 0.09);
+  --vibe-glow-secondary: rgba(15, 118, 110, 0.07);
+  --vibe-surface-tint: rgba(246, 243, 235, 0.72);
+  --vibe-badge-bg: rgba(29, 78, 216, 0.1);
+  --vibe-badge-text: #1e40af;
+}
+
+.dark[data-vibe='studio'],
+.force-dark[data-vibe='studio'] {
+  --background: #090b11;
+  --surface: #121520;
+  --vibe-glow: rgba(96, 165, 250, 0.13);
+  --vibe-glow-secondary: rgba(45, 212, 191, 0.09);
+  --vibe-surface-tint: rgba(24, 28, 42, 0.72);
+  --vibe-badge-bg: rgba(96, 165, 250, 0.16);
+  --vibe-badge-text: #93c5fd;
+}
+
+[data-vibe='spark'] {
+  --background: #faf6f1;
+  --item-hover: #f7efe5;
+  --surface-hover: #fdfaf6;
+  --vibe-glow: rgba(217, 119, 6, 0.11);
+  --vibe-glow-secondary: rgba(225, 29, 72, 0.07);
+  --vibe-surface-tint: rgba(255, 241, 230, 0.78);
+  --vibe-badge-bg: rgba(180, 83, 9, 0.12);
+  --vibe-badge-text: #b45309;
+}
+
+.dark[data-vibe='spark'],
+.force-dark[data-vibe='spark'] {
+  --background: #100c0b;
+  --surface: #191313;
+  --item-hover: rgba(251, 191, 36, 0.07);
+  --surface-hover: #211919;
+  --vibe-glow: rgba(251, 191, 36, 0.14);
+  --vibe-glow-secondary: rgba(251, 113, 133, 0.09);
+  --vibe-surface-tint: rgba(34, 22, 22, 0.78);
+  --vibe-badge-bg: rgba(251, 191, 36, 0.16);
+  --vibe-badge-text: #fcd34d;
+}
+
+/* ============================================================================
+   3d. DENSITY & RADIUS TOKENS
    ============================================================================ */
 [data-density='compact'] {
   --density-cell-y: 0.5rem;

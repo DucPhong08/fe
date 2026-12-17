@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" fill="none">
+  <defs>
+    <linearGradient id="cs-bg" x1="0" y1="0" x2="960" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E8EEFD" />
+      <stop offset="52%" stop-color="#F6F3EB" />
+      <stop offset="100%" stop-color="#E5E9FA" />
+    </linearGradient>
+    <radialGradient id="cs-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(220 96) scale(240)">
+      <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#93C5FD" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="cs-arch" x1="620" y1="40" x2="860" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#4F46E5" stop-opacity="0.32" />
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="320" fill="url(#cs-bg)" />
+  <circle cx="220" cy="96" r="240" fill="url(#cs-glow)" />
+  <path d="M580 320V168C580 96.203 638.203 38 710 38C781.797 38 840 96.203 840 168V320H580Z" fill="url(#cs-arch)" />
+  <path d="M626 320V174C626 127.608 663.608 90 710 90C756.392 90 794 127.608 794 174V320" stroke="#1D4ED8" stroke-opacity="0.24" stroke-width="2" />
+  <circle cx="786" cy="116" r="34" fill="#FDE68A" opacity="0.82" />
+  <path d="M0 248C220 202 410 278 640 232C780 204 880 226 960 212V320H0V248Z" fill="#6366F1" opacity="0.16" />
+  <line x1="90" y1="90" x2="290" y2="90" stroke="#1E40AF" stroke-opacity="0.12" stroke-width="2" stroke-dasharray="6 10" />
+  <line x1="90" y1="126" x2="230" y2="126" stroke="#1E40AF" stroke-opacity="0.12" stroke-width="2" stroke-dasharray="6 10" />
+</svg>

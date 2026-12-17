@@ -74,5 +74,28 @@
   "previousRange": "Previous period",
   "nextRange": "Next period",
   "today": "{date} (Today)",
-  "year": "Year {year}"
+  "year": "Year {year}",
+  "nanoBanana": {
+    "studio": "Nano Banana Studio",
+    "introvert": "Introvert · Quiet",
+    "extrovert": "Extrovert · Spark",
+    "scenes": {
+      "authHero": "Morning study desk",
+      "empty": "Ready notebook",
+      "notFound": "Explorer compass"
+    },
+    "avatars": {
+      "sage": "Calm Sage",
+      "mist": "Misty Horizon",
+      "lavender": "Lavender Dusk",
+      "coral": "Solar Coral",
+      "amber": "Amber Rhythm",
+      "indigo": "Electric Indigo"
+    },
+    "covers": {
+      "calm": "Quiet · Calm",
+      "studio": "Balanced · Studio",
+      "spark": "Energetic · Spark"
+    }
+  }
 }

@@ -16,6 +16,7 @@ import {
 import { useAppShellState } from './app-shell-context';
 import { Breadcrumbs, type BreadcrumbItem } from './breadcrumbs';
 import { ThemeControls } from './theme-controls';
+import { UserAvatar } from '@/components/ui/user-avatar';
 
 export interface TopbarProps {
   breadcrumbs?: readonly BreadcrumbItem[];
@@ -126,9 +127,17 @@ export function Topbar({
         {headerActions}
         <LanguageSwitch />
         <ThemeControls />
-        <span className="hidden max-w-40 truncate border-l border-border pl-3 text-sm font-medium xl:block">
-          {`${user.lastName} ${user.firstName}`.trim()}
-        </span>
+        <div className="hidden items-center gap-2.5 border-l border-border pl-3 md:flex">
+          <UserAvatar
+            src={user.avatar}
+            firstName={user.firstName}
+            lastName={user.lastName}
+            size="sm"
+          />
+          <span className="hidden max-w-40 truncate text-sm font-medium text-foreground xl:block">
+            {`${user.lastName} ${user.firstName}`.trim()}
+          </span>
+        </div>
         <Button
           icon={LogOut}
           aria-label={t('auth.signOut')}

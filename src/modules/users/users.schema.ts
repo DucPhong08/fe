@@ -1,6 +1,28 @@
 import type { AppTranslator } from '@/i18n/config';
 import { z } from 'zod';
 
+export function isValidAvatar(value: string) {
+  if (!value) return true;
+  if (value.startsWith('/images/')) {
+    return (
+      !value.startsWith('/images//') &&
+      !value.includes('..') &&
+      !value.includes('\\') &&
+      /^\/images\/\S+$/.test(value)
+    );
+  }
+  if (!/^https?:\/\//i.test(value)) return false;
+  try {
+    const parsed = new URL(value);
+    return (
+      (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+      Boolean(parsed.hostname)
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function userSchema(t: AppTranslator, editing: boolean) {
   const name = z
     .string()
@@ -21,6 +43,13 @@ export function userSchema(t: AppTranslator, editing: boolean) {
       .max(150, t('validation.maxLength', { max: 150 }))
       .pipe(z.email(t('validation.email'))),
     password: editing ? password.or(z.literal('')) : password,
+    avatar: z
+      .string()
+      .trim()
+      .max(500, t('validation.maxLength', { max: 500 }))
+      .refine(isValidAvatar, t('users.avatarInvalid'))
+      .nullable()
+      .optional(),
   });
 }
 

@@ -4,11 +4,13 @@ import { useTranslations } from 'next-intl';
 import { CardsSection } from './components/cards-section';
 import { FormsSection } from './components/forms-section';
 import { PrimitivesSection } from './components/primitives-section';
+import { StudioSection } from './components/studio-section';
 import { TableSection } from './components/table-section';
 
 export function ShowcasePageContent() {
   const t = useTranslations();
   const sections = [
+    ['sec-studio', t('showcase.studioNav')],
     ['sec-cards', t('showcase.cards')],
     ['sec-table', t('showcase.data')],
     ['sec-primitives', t('showcase.buttons')],
@@ -28,6 +30,7 @@ export function ShowcasePageContent() {
           </a>
         ))}
       </nav>
+      <StudioSection />
       <CardsSection />
       <TableSection />
       <PrimitivesSection />

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" fill="none">
+  <defs>
+    <linearGradient id="sah-bg" x1="40" y1="20" x2="600" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EEF2FF" stop-opacity="0.95" />
+      <stop offset="52%" stop-color="#F6F3EC" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#E6F4F1" stop-opacity="0.95" />
+    </linearGradient>
+    <radialGradient id="sah-sun" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(470 120) rotate(135) scale(210)">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.85" />
+      <stop offset="55%" stop-color="#FDBA74" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#FDBA74" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="sah-arch" x1="165" y1="68" x2="455" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DBEAFE" />
+      <stop offset="100%" stop-color="#EDE9FE" />
+    </linearGradient>
+    <linearGradient id="sah-desk" x1="60" y1="362" x2="580" y2="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D6C7B2" />
+      <stop offset="100%" stop-color="#B8A389" />
+    </linearGradient>
+    <linearGradient id="sah-lamp-cone" x1="178" y1="184" x2="290" y2="365" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#FEF08A" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="sah-card" x1="380" y1="130" x2="538" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.94" />
+      <stop offset="100%" stop-color="#F8FAFC" stop-opacity="0.86" />
+    </linearGradient>
+    <linearGradient id="sah-leaf" x1="480" y1="220" x2="545" y2="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2DD4BF" />
+      <stop offset="100%" stop-color="#0F766E" />
+    </linearGradient>
+  </defs>
+
+  <rect x="16" y="16" width="608" height="488" rx="32" fill="url(#sah-bg)" />
+  <circle cx="470" cy="120" r="190" fill="url(#sah-sun)" />
+
+  <!-- Editorial window arch -->
+  <path d="M168 362V210C168 128.262 234.262 62 316 62C397.738 62 464 128.262 464 210V362H168Z" fill="url(#sah-arch)" opacity="0.72" />
+  <path d="M196 362V214C196 147.726 249.726 94 316 94C382.274 94 436 147.726 436 214V362" stroke="#93C5FD" stroke-width="2" stroke-dasharray="6 8" opacity="0.7" />
+  <circle cx="372" cy="156" r="34" fill="#FDE68A" opacity="0.9" />
+  <path d="M196 296C238 274 282 280 326 296C364 310 398 302 436 286V362H196V296Z" fill="#A5B4FC" opacity="0.32" />
+
+  <!-- Soft warm lamp cone -->
+  <polygon points="184,182 118,362 294,362 214,182" fill="url(#sah-lamp-cone)" />
+
+  <!-- Minimalist desk lamp -->
+  <path d="M142 362H194" stroke="#334155" stroke-width="6" stroke-linecap="round" />
+  <path d="M162 362L146 254L184 180" stroke="#334155" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="146" cy="254" r="5" fill="#F59E0B" />
+  <path d="M168 188C168 172.536 180.536 160 196 160C211.464 160 224 172.536 224 188H168Z" fill="#1E293B" />
+  <circle cx="196" cy="188" r="8" fill="#FDE047" />
+
+  <!-- Floating studio progress card -->
+  <rect x="386" y="132" width="160" height="106" rx="18" fill="url(#sah-card)" stroke="#CBD5E1" stroke-width="1.5" />
+  <circle cx="414" cy="160" r="10" fill="#1D4ED8" opacity="0.16" />
+  <circle cx="414" cy="160" r="5" fill="#1D4ED8" />
+  <rect x="434" y="154" width="84" height="6" rx="3" fill="#334155" opacity="0.75" />
+  <rect x="434" y="166" width="56" height="5" rx="2.5" fill="#94A3B8" opacity="0.7" />
+  <rect x="404" y="190" width="124" height="8" rx="4" fill="#E2E8F0" />
+  <rect x="404" y="190" width="88" height="8" rx="4" fill="#0F766E" />
+  <rect x="404" y="210" width="38" height="12" rx="6" fill="#FEF3C7" />
+  <rect x="448" y="210" width="48" height="12" rx="6" fill="#DBEAFE" />
+
+  <!-- Open editorial notebook on desk -->
+  <rect x="220" y="328" width="186" height="34" rx="8" fill="#1E293B" opacity="0.08" />
+  <path d="M224 318C224 311.373 229.373 306 236 306H312V358H236C229.373 358 224 352.627 224 346V318Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+  <path d="M312 306H388C394.627 306 400 311.373 400 318V346C400 352.627 394.627 358 388 358H312V306Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+  <line x1="242" y1="322" x2="294" y2="322" stroke="#94A3B8" stroke-width="3" stroke-linecap="round" />
+  <line x1="242" y1="334" x2="284" y2="334" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round" />
+  <line x1="330" y1="322" x2="380" y2="322" stroke="#60A5FA" stroke-width="3" stroke-linecap="round" />
+  <line x1="330" y1="334" x2="368" y2="334" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round" />
+  <path d="M342 306V324L348 319L354 324V306H342Z" fill="#F59E0B" />
+
+  <!-- Ceramic mug with gentle steam -->
+  <rect x="424" y="322" width="34" height="40" rx="8" fill="#F97316" opacity="0.88" />
+  <path d="M458 330H464C468.418 330 472 333.582 472 338V344C472 348.418 468.418 352 464 352H458" stroke="#EA580C" stroke-width="4" stroke-linecap="round" />
+  <path d="M435 314C433 306 441 301 438 294" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round" opacity="0.65" />
+  <path d="M447 314C445 307 452 302 449 296" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round" opacity="0.55" />
+
+  <!-- Botanical plant pot -->
+  <path d="M510 326C492 304 494 274 514 256C528 276 528 304 510 326Z" fill="url(#sah-leaf)" />
+  <path d="M514 326C520 296 542 276 562 270C562 296 544 318 514 326Z" fill="#14B8A6" opacity="0.9" />
+  <path d="M506 326C486 314 472 294 474 274C494 282 506 302 506 326Z" fill="#0F766E" opacity="0.82" />
+  <path d="M490 326H534L527 362H497L490 326Z" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5" />
+
+  <!-- Warm wooden desk surface -->
+  <rect x="64" y="362" width="512" height="22" rx="11" fill="url(#sah-desk)" />
+  <rect x="104" y="384" width="432" height="10" rx="5" fill="#1E293B" opacity="0.1" />
+
+  <!-- Subtle sparkles & geometric accents -->
+  <path d="M114 146L118 156L128 160L118 164L114 174L110 164L100 160L110 156L114 146Z" fill="#F59E0B" opacity="0.75" />
+  <circle cx="546" cy="96" r="6" fill="#6366F1" opacity="0.45" />
+  <circle cx="96" cy="242" r="5" fill="#14B8A6" opacity="0.55" />
+  <rect x="148" y="424" width="120" height="8" rx="4" fill="#CBD5E1" opacity="0.5" />
+  <rect x="282" y="424" width="210" height="8" rx="4" fill="#94A3B8" opacity="0.35" />
+</svg>

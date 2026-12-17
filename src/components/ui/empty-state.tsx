@@ -2,8 +2,10 @@
 import { useTranslations } from 'next-intl';
 
 import type { ReactNode } from 'react';
-import { RotateCw, type LucideIcon } from 'lucide-react';
+import { RotateCw, SearchX, type LucideIcon } from 'lucide-react';
+import { NANO_BANANA_SCENES } from '@/lib/nano-banana';
 import { Button } from './button';
+import { StudioImage } from './user-avatar';
 
 export interface EmptyStateProps {
   title?: string;
@@ -38,43 +40,62 @@ export function EmptyState({
 
   if (!isFiltered) {
     return (
-      <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
-        {Icon ? (
-          <div className="mb-1 flex h-10 w-10 items-center justify-center rounded-full bg-foreground/5 text-muted">
-            <Icon className="h-5 w-5" aria-hidden="true" />
-          </div>
-        ) : null}
-        {title ? (
-          <p className="text-sm font-medium text-foreground">{title}</p>
-        ) : null}
-        <p className="max-w-md text-sm text-muted">{message}</p>
-        {action ? <div className="mt-2">{action}</div> : null}
+      <div className="flex flex-col items-center justify-center gap-3 px-4 py-10 text-center">
+        <div className="relative flex items-center justify-center rounded-card bg-[color:var(--vibe-surface-tint)] px-6 py-3 ring-1 ring-border/70">
+          <StudioImage
+            src={NANO_BANANA_SCENES.empty.src}
+            fallbackSrc={NANO_BANANA_SCENES.empty.fallbackSrc}
+            alt={t('table.emptyArtAlt')}
+            width={240}
+            height={180}
+            className="h-32 w-auto rounded-[calc(var(--radius-control)-0.25rem)] select-none object-cover"
+          />
+          {Icon ? (
+            <span className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-muted shadow-card">
+              <Icon className="h-4 w-4" aria-hidden="true" />
+            </span>
+          ) : null}
+        </div>
+        <div className="space-y-1">
+          {title ? (
+            <p className="text-sm font-semibold text-foreground">{title}</p>
+          ) : null}
+          <p className="max-w-md text-sm leading-relaxed text-pretty text-muted">
+            {message}
+          </p>
+        </div>
+        {action ? <div className="mt-1">{action}</div> : null}
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
-      <p className="text-sm font-medium text-foreground">
-        {t('table.noResults')}
-      </p>
-      <p className="max-w-md text-sm text-muted">
-        {trimmedQuery
-          ? t.rich('table.noMatch', {
-              query: truncateQuery(trimmedQuery),
-              term: (chunks) => (
-                <span
-                  className="font-medium text-foreground"
-                  title={trimmedQuery}
-                >
-                  {chunks}
-                </span>
-              ),
-            })
-          : t('table.noMatchFilter')}
-      </p>
+    <div className="flex flex-col items-center justify-center gap-3 px-4 py-10 text-center">
+      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[color:var(--vibe-surface-tint)] text-muted ring-1 ring-border/70">
+        <SearchX className="h-5 w-5" aria-hidden="true" />
+      </div>
+      <div className="space-y-1">
+        <p className="text-sm font-semibold text-foreground">
+          {t('table.noResults')}
+        </p>
+        <p className="max-w-md text-sm leading-relaxed text-pretty text-muted">
+          {trimmedQuery
+            ? t.rich('table.noMatch', {
+                query: truncateQuery(trimmedQuery),
+                term: (chunks) => (
+                  <span
+                    className="font-medium text-foreground"
+                    title={trimmedQuery}
+                  >
+                    {chunks}
+                  </span>
+                ),
+              })
+            : t('table.noMatchFilter')}
+        </p>
+      </div>
       {onClear ? (
-        <div className="mt-2">
+        <div className="mt-1">
           <Button variant="outline" size="md" onClick={onClear}>
             {t('table.resetFilters')}
           </Button>
@@ -101,13 +122,17 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="flex flex-col items-center gap-3 py-8 text-center"
+      className="flex flex-col items-center gap-3 px-4 py-10 text-center"
     >
-      <div>
-        <p className="text-sm font-medium text-[color:var(--error-text)]">
+      <div className="space-y-1">
+        <p className="text-sm font-semibold text-[color:var(--error-text)]">
           {title}
         </p>
-        {reason ? <p className="mt-1 text-sm text-muted">{reason}</p> : null}
+        {reason ? (
+          <p className="max-w-md text-sm leading-relaxed text-pretty text-muted">
+            {reason}
+          </p>
+        ) : null}
       </div>
       {onRetry ? (
         <Button variant="outline" icon={RotateCw} onClick={onRetry}>

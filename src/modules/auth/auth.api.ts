@@ -5,7 +5,7 @@ import type { UserRecord } from '@/modules/users/users.types';
 
 export type Profile = Pick<
   UserRecord,
-  'id' | 'email' | 'firstName' | 'lastName' | 'role' | 'isActive'
+  'id' | 'email' | 'firstName' | 'lastName' | 'avatar' | 'role' | 'isActive'
 >;
 
 export function loginSchema(t: AppTranslator) {

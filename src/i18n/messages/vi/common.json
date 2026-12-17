@@ -74,5 +74,28 @@
   "previousRange": "Khoảng trước",
   "nextRange": "Khoảng sau",
   "today": "{date} (Hôm nay)",
-  "year": "Năm {year}"
+  "year": "Năm {year}",
+  "nanoBanana": {
+    "studio": "Nano Banana Studio",
+    "introvert": "Hướng nội · Tĩnh lặng",
+    "extrovert": "Hướng ngoại · Bứt phá",
+    "scenes": {
+      "authHero": "Góc làm việc buổi sáng",
+      "empty": "Sổ tay sẵn sàng",
+      "notFound": "La bàn khám phá"
+    },
+    "avatars": {
+      "sage": "Lá xanh tĩnh",
+      "mist": "Chân trời sương",
+      "lavender": "Hoàng hôn oải hương",
+      "coral": "Nắng san hô",
+      "amber": "Nhịp hổ phách",
+      "indigo": "Chàm rực rỡ"
+    },
+    "covers": {
+      "calm": "Tĩnh lặng · Calm",
+      "studio": "Cân bằng · Studio",
+      "spark": "Bứt phá · Spark"
+    }
+  }
 }

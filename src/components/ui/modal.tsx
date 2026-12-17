@@ -1,7 +1,14 @@
 'use client';
 import { useTranslations } from 'next-intl';
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, X } from 'lucide-react';
 import { useDialogFocus } from '@/hooks/use-dialog-focus';
@@ -17,6 +24,7 @@ export interface BaseModalProps {
   footer?: ReactNode;
   maxWidthClassName?: string;
   closeOnBackdropClick?: boolean;
+  initialFocusRef?: RefObject<HTMLElement | null>;
   children: ReactNode;
 }
 
@@ -28,6 +36,7 @@ export function BaseModal({
   footer,
   maxWidthClassName = 'max-w-lg',
   closeOnBackdropClick = true,
+  initialFocusRef,
   children,
 }: BaseModalProps) {
   const t = useTranslations();
@@ -53,7 +62,8 @@ export function BaseModal({
     open,
     mounted,
     containerRef: dialogRef,
-    initialFocusMode: 'input-first',
+    initialFocusMode: initialFocusRef ? 'ref' : 'input-first',
+    initialFocusRef,
   });
 
   if (!open || !mounted) return null;

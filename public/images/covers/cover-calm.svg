@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" fill="none">
+  <defs>
+    <linearGradient id="cc-sky" x1="0" y1="0" x2="960" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E6F4F1" />
+      <stop offset="50%" stop-color="#EFF6F5" />
+      <stop offset="100%" stop-color="#E8EEFA" />
+    </linearGradient>
+    <radialGradient id="cc-mist" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(760 88) scale(220)">
+      <stop offset="0%" stop-color="#99F6E4" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#99F6E4" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="cc-wave1" x1="0" y1="170" x2="960" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5EEAD4" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#0F766E" stop-opacity="0.24" />
+    </linearGradient>
+    <linearGradient id="cc-wave2" x1="0" y1="210" x2="960" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#99F6E4" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#0D9488" stop-opacity="0.28" />
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="320" fill="url(#cc-sky)" />
+  <circle cx="760" cy="88" r="220" fill="url(#cc-mist)" />
+  <circle cx="760" cy="88" r="46" fill="#CCFBF1" opacity="0.9" />
+  <path d="M0 198C180 156 340 232 540 196C720 164 840 192 960 172V320H0V198Z" fill="url(#cc-wave1)" />
+  <path d="M0 242C210 212 390 278 600 240C760 210 860 232 960 220V320H0V242Z" fill="url(#cc-wave2)" />
+  <path d="M126 244C112 214 122 182 146 164C156 194 148 224 126 244Z" fill="#0F766E" opacity="0.26" />
+  <path d="M134 244C146 216 172 198 198 194C190 222 164 240 134 244Z" fill="#14B8A6" opacity="0.26" />
+</svg>
