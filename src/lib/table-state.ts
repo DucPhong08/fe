@@ -1,5 +1,4 @@
-import { createTranslator } from 'next-intl';
-import table from '@/i18n/messages/vi/table.json';
+import type { useTranslations } from 'next-intl';
 import type { SortOrder } from '@/types/api';
 
 export interface TableQueryState {
@@ -18,15 +17,25 @@ export interface TableQueryDefaults {
   filterKeys?: readonly string[];
 }
 
+export type TableQueryAction =
+  | { type: 'page'; page: number }
+  | { type: 'limit'; limit: number }
+  | { type: 'search'; search: string }
+  | { type: 'sort'; field: string; order?: SortOrder }
+  | { type: 'filter'; key: string; value: string }
+  | { type: 'reset' };
+
 export interface PageSelectionState {
   selectedOnPageCount: number;
   allOnPageSelected: boolean;
   someOnPageSelected: boolean;
 }
 
-const DEFAULT_LIMIT = 10;
-const DEFAULT_SORT_FIELD = 'createdAt';
-const DEFAULT_SORT_ORDER: SortOrder = 'desc';
+export const TABLE_DEFAULTS = {
+  limit: 10,
+  sortField: 'createdAt',
+  sortOrder: 'desc' as SortOrder,
+} as const;
 
 export function parsePositiveInt(
   raw: string | null | undefined,
@@ -46,8 +55,8 @@ export function formatSortParam(
 
 export function parseSortParam(
   rawSort: string | null | undefined,
-  defaultField = DEFAULT_SORT_FIELD,
-  defaultOrder: SortOrder = DEFAULT_SORT_ORDER,
+  defaultField: string = TABLE_DEFAULTS.sortField,
+  defaultOrder: SortOrder = TABLE_DEFAULTS.sortOrder,
 ): { sortField: string; sortOrder: SortOrder } {
   const trimmed = rawSort?.trim() ?? '';
   if (!trimmed) {
@@ -66,7 +75,7 @@ export function parseSortParam(
   return { sortField: defaultField, sortOrder: defaultOrder };
 }
 
-export function readFilterParam(sp: URLSearchParams, key: string): string {
+function readFilterParam(sp: URLSearchParams, key: string): string {
   return (
     sp.get(`filter[${key}]`) ??
     sp.get(`filter[${key}][eq]`) ??
@@ -75,28 +84,40 @@ export function readFilterParam(sp: URLSearchParams, key: string): string {
   );
 }
 
-export function deleteFilterParam(sp: URLSearchParams, key: string): void {
+function deleteFilterParam(sp: URLSearchParams, key: string): void {
   sp.delete(key);
   sp.delete(`filter[${key}]`);
   sp.delete(`filter[${key}][eq]`);
 }
 
-function toSearchParams(input: URLSearchParams | string): URLSearchParams {
+function setOrDelete(sp: URLSearchParams, key: string, value: string): void {
+  if (value) sp.set(key, value);
+  else sp.delete(key);
+}
+
+function cloneSearchParams(input: URLSearchParams | string): URLSearchParams {
   return typeof input === 'string'
     ? new URLSearchParams(input)
     : new URLSearchParams(input.toString());
 }
 
-export function parseTableQueryParams(
+function resolveDefaults(
+  defaults: TableQueryDefaults,
+): Required<TableQueryDefaults> {
+  return {
+    defaultLimit: defaults.defaultLimit ?? TABLE_DEFAULTS.limit,
+    defaultSortField: defaults.defaultSortField ?? TABLE_DEFAULTS.sortField,
+    defaultSortOrder: defaults.defaultSortOrder ?? TABLE_DEFAULTS.sortOrder,
+    filterKeys: defaults.filterKeys ?? [],
+  };
+}
+
+export function fromSearchParams(
   input: URLSearchParams | string,
   defaults: TableQueryDefaults = {},
 ): TableQueryState {
-  const {
-    defaultLimit = DEFAULT_LIMIT,
-    defaultSortField = DEFAULT_SORT_FIELD,
-    defaultSortOrder = DEFAULT_SORT_ORDER,
-    filterKeys = [],
-  } = defaults;
+  const { defaultLimit, defaultSortField, defaultSortOrder, filterKeys } =
+    resolveDefaults(defaults);
 
   const sp = typeof input === 'string' ? new URLSearchParams(input) : input;
 
@@ -118,126 +139,90 @@ export function parseTableQueryParams(
   return { page, limit, search, sortField, sortOrder, filters };
 }
 
-export function withUrlPage(
-  current: URLSearchParams | string,
-  page: number,
-): URLSearchParams {
-  const next = toSearchParams(current);
-  const safePage = Number.isFinite(page) ? Math.trunc(page) : 1;
-  if (safePage <= 1) next.delete('page');
-  else next.set('page', String(safePage));
-  return next;
+export function nextQuery(
+  state: TableQueryState,
+  action: TableQueryAction,
+  defaults: TableQueryDefaults = {},
+): TableQueryState {
+  switch (action.type) {
+    case 'page': {
+      const safePage = Number.isFinite(action.page)
+        ? Math.max(1, Math.trunc(action.page))
+        : 1;
+      return { ...state, page: safePage };
+    }
+    case 'limit': {
+      const fallbackLimit = defaults.defaultLimit ?? state.limit;
+      const safeLimit =
+        Number.isFinite(action.limit) && action.limit >= 1
+          ? Math.trunc(action.limit)
+          : fallbackLimit;
+      return { ...state, page: 1, limit: safeLimit };
+    }
+    case 'search':
+      return { ...state, page: 1, search: action.search.trim() };
+    case 'sort': {
+      const sortOrder =
+        action.order ??
+        (state.sortField === action.field && state.sortOrder === 'asc'
+          ? 'desc'
+          : 'asc');
+      return { ...state, page: 1, sortField: action.field, sortOrder };
+    }
+    case 'filter': {
+      const nextFilters = { ...state.filters };
+      if (!action.value) delete nextFilters[action.key];
+      else nextFilters[action.key] = action.value;
+      return { ...state, page: 1, filters: nextFilters };
+    }
+    case 'reset':
+      return { ...state, page: 1, search: '', filters: {} };
+  }
 }
 
-export function withUrlLimit(
+/**
+ * Áp một thao tác lên query string. Giá trị mới lấy từ nextQuery, nhưng chỉ ghi
+ * các param thao tác đó sở hữu; param khác (kể cả param lạ người dùng tự gõ) giữ
+ * nguyên chuỗi gốc để URL chia sẻ không bị đổi ngoài ý muốn.
+ */
+export function nextSearchParams(
   current: URLSearchParams | string,
-  limit: number,
-  defaultLimit = DEFAULT_LIMIT,
+  action: TableQueryAction,
+  defaults: TableQueryDefaults = {},
 ): URLSearchParams {
-  const next = toSearchParams(current);
-  next.delete('page');
-  const safeLimit = Number.isFinite(limit) ? Math.trunc(limit) : defaultLimit;
-  if (safeLimit <= 0 || safeLimit === defaultLimit) next.delete('limit');
-  else next.set('limit', String(safeLimit));
-  return next;
-}
+  const resolved = resolveDefaults(defaults);
+  const state = nextQuery(
+    fromSearchParams(current, resolved),
+    action,
+    resolved,
+  );
+  const next = cloneSearchParams(current);
 
-export function withUrlSearch(
-  current: URLSearchParams | string,
-  search: string,
-): URLSearchParams {
-  const next = toSearchParams(current);
-  next.delete('page');
-  const trimmed = search.trim();
-  if (!trimmed) next.delete('q');
-  else next.set('q', trimmed);
-  return next;
-}
-
-export function withUrlSort(
-  current: URLSearchParams | string,
-  currentSort: Pick<TableQueryState, 'sortField' | 'sortOrder'>,
-  field: string,
-  order?: SortOrder,
-): URLSearchParams {
-  const next = toSearchParams(current);
-  next.delete('page');
-  const { sortOrder } = applyLocalSort(currentSort, field, order);
-  next.set('sort', formatSortParam(field, sortOrder));
-  return next;
-}
-
-export function withUrlFilter(
-  current: URLSearchParams | string,
-  key: string,
-  value: string,
-): URLSearchParams {
-  const next = toSearchParams(current);
-  next.delete('page');
-  deleteFilterParam(next, key);
-  if (value) next.set(key, value);
-  return next;
-}
-
-export function withoutUrlFilters(
-  current: URLSearchParams | string,
-  filterKeys: readonly string[],
-): URLSearchParams {
-  const next = toSearchParams(current);
-  next.delete('page');
-  next.delete('q');
-  for (const key of filterKeys) {
-    deleteFilterParam(next, key);
+  setOrDelete(next, 'page', state.page > 1 ? String(state.page) : '');
+  switch (action.type) {
+    case 'limit':
+      setOrDelete(
+        next,
+        'limit',
+        state.limit === resolved.defaultLimit ? '' : String(state.limit),
+      );
+      break;
+    case 'search':
+      setOrDelete(next, 'q', state.search);
+      break;
+    case 'sort':
+      next.set('sort', formatSortParam(state.sortField, state.sortOrder));
+      break;
+    case 'filter':
+      deleteFilterParam(next, action.key);
+      setOrDelete(next, action.key, state.filters[action.key] ?? '');
+      break;
+    case 'reset':
+      next.delete('q');
+      for (const key of resolved.filterKeys) deleteFilterParam(next, key);
+      break;
   }
   return next;
-}
-
-export function applyLocalPage(
-  state: TableQueryState,
-  page: number,
-): TableQueryState {
-  const safePage = Number.isFinite(page) ? Math.max(1, Math.trunc(page)) : 1;
-  return { ...state, page: safePage };
-}
-
-export function applyLocalLimit(
-  state: TableQueryState,
-  limit: number,
-): TableQueryState {
-  const safeLimit =
-    Number.isFinite(limit) && limit >= 1 ? Math.trunc(limit) : state.limit;
-  return { ...state, page: 1, limit: safeLimit };
-}
-
-export function applyLocalSearch(
-  state: TableQueryState,
-  search: string,
-): TableQueryState {
-  return { ...state, page: 1, search: search.trim() };
-}
-
-export function applyLocalSort<
-  T extends Pick<TableQueryState, 'sortField' | 'sortOrder'>,
->(state: T, field: string, order?: SortOrder) {
-  const sortOrder =
-    order ??
-    (state.sortField === field && state.sortOrder === 'asc' ? 'desc' : 'asc');
-  return { ...state, page: 1, sortField: field, sortOrder };
-}
-
-export function applyLocalFilter(
-  state: TableQueryState,
-  key: string,
-  value: string,
-): TableQueryState {
-  const nextFilters = { ...state.filters };
-  if (!value) delete nextFilters[key];
-  else nextFilters[key] = value;
-  return { ...state, page: 1, filters: nextFilters };
-}
-
-export function resetLocalQuery(state: TableQueryState): TableQueryState {
-  return { ...state, page: 1, search: '', filters: {} };
 }
 
 /**
@@ -285,12 +270,8 @@ export function getPageSelectionState(
 
 export function selectionText(
   total: number,
-  onPage?: number,
-  t = createTranslator({
-    locale: 'vi',
-    messages: { table },
-    namespace: 'table',
-  }),
+  onPage: number | undefined,
+  t: ReturnType<typeof useTranslations<'table'>>,
 ): string {
   const safeTotal = Math.max(0, Math.trunc(total));
   if (onPage === undefined) return t('selected', { total: safeTotal });

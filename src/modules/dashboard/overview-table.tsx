@@ -247,7 +247,7 @@ export function OverviewTable() {
           isLoading={recent.isPending}
           error={recent.error ? errorMessage(recent.error, t) : null}
           onRetry={() => void recent.refetch()}
-          emptyTitle={t('users.empty')}
+          empty={{ title: t('users.empty') }}
           renderMobileRow={(row) => (
             <div className="space-y-2">
               <Identity row={row} />

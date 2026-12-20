@@ -8,10 +8,6 @@ export interface BaseRecord {
 export interface ApiSuccessEnvelope<T> {
   success: true;
   data: T;
-  statusCode?: number;
-  message?: string;
-  meta?: Record<string, unknown>;
-  timestamp?: string;
 }
 
 export interface ApiErrorDetail {
@@ -48,6 +44,7 @@ export interface BulkResult {
 
 export type SortOrder = 'asc' | 'desc';
 
+// Khớp FILTER_OPS ở back/src/infra/query/query.pipe.ts
 export const FILTER_OPS = [
   'eq',
   'ne',

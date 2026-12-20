@@ -1,37 +1,133 @@
 'use client';
-import { useTranslations } from 'next-intl';
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Check, Link2, Sparkles, X } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { useTranslations } from 'next-intl';
+import { useForm, type UseFormSetError } from 'react-hook-form';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FormField, Input } from '@/components/ui/input';
 import { BaseModal, ConfirmDialog } from '@/components/ui/modal';
 import { useToast } from '@/components/ui/toast';
-import { StudioImage, UserAvatar } from '@/components/ui/user-avatar';
+import type { AppTranslator } from '@/i18n/config';
 import { ApiClientError } from '@/lib/api-client';
 import { errorMessage } from '@/lib/api-error';
-import { cn } from '@/lib/cn';
-import {
-  NANO_BANANA_AVATARS,
-  isPresetAvatarMatch,
-  type NanoBananaMood,
-} from '@/lib/nano-banana';
 import { sessionKey } from '@/modules/auth/auth.api';
 import { useSession } from '@/providers/session-provider';
-import { ROLE_KEYS } from '../users.constants';
-import type { AccountRow } from '../users.types';
 import { usersApi, usersKey } from '../users.api';
-import {
-  isValidAvatar,
-  userSchema,
-  type UserFormValues,
-} from '../users.schema';
+import { ROLE_KEYS, USER_LIMITS } from '../users.constants';
+import { userSchema, type UserFormValues } from '../users.schema';
+import type { AccountRow, CreateUserDto, UpdateUserDto } from '../users.types';
+import { AvatarPicker } from './avatar-picker';
 
-type MoodFilter = 'all' | NanoBananaMood;
+const FORM_FIELDS = new Set<keyof UserFormValues>([
+  'firstName',
+  'lastName',
+  'email',
+  'password',
+  'avatar',
+]);
+
+export function userDefaults(row?: AccountRow): UserFormValues {
+  return {
+    email: row?.email ?? '',
+    firstName: row?.firstName ?? '',
+    lastName: row?.lastName ?? '',
+    password: '',
+    avatar: row?.avatar ?? '',
+  };
+}
+
+export function toUserPayload(values: UserFormValues): CreateUserDto;
+export function toUserPayload(
+  values: UserFormValues,
+  row: Pick<AccountRow, 'avatar'>,
+): UpdateUserDto;
+export function toUserPayload(
+  values: UserFormValues,
+  row?: Pick<AccountRow, 'avatar'>,
+): CreateUserDto | UpdateUserDto;
+export function toUserPayload(
+  values: UserFormValues,
+  row?: Pick<AccountRow, 'avatar'>,
+): CreateUserDto | UpdateUserDto {
+  const avatar = values.avatar?.trim() ?? '';
+  if (!row) {
+    const { avatar: _avatar, ...rest } = values;
+    return {
+      ...rest,
+      ...(avatar && { avatar }),
+    };
+  }
+
+  const { password, avatar: _avatar, ...profile } = values;
+  let avatarPatch: { avatar: string | null } | undefined;
+  if (avatar) avatarPatch = { avatar };
+  else if (row.avatar) avatarPatch = { avatar: null };
+
+  return {
+    ...profile,
+    ...avatarPatch,
+    ...(password && { password }),
+  };
+}
+
+function applyServerErrors(
+  error: unknown,
+  setError: UseFormSetError<UserFormValues>,
+  t: AppTranslator,
+) {
+  const message = errorMessage(error, t);
+  if (error instanceof ApiClientError) {
+    if (error.code === 'EMAIL_TAKEN') {
+      setError('email', { type: 'server', message });
+      return;
+    }
+
+    let mapped = false;
+    for (const detail of error.details ?? []) {
+      const field = detail.field as keyof UserFormValues | undefined;
+      if (!field || !FORM_FIELDS.has(field)) continue;
+      setError(field, { type: 'server', message: detail.message || message });
+      mapped = true;
+    }
+    if (mapped) return;
+  }
+
+  setError('root', { message });
+}
+
+function useSaveUser(
+  row: AccountRow | undefined,
+  setError: UseFormSetError<UserFormValues>,
+  onSuccess: () => void,
+) {
+  const t = useTranslations();
+  const { user: currentUser } = useSession();
+  const client = useQueryClient();
+  const { notify } = useToast();
+
+  return useMutation({
+    gcTime: 0,
+    mutationFn: (values: UserFormValues) =>
+      row
+        ? usersApi.updateById(row.id, toUserPayload(values, row))
+        : usersApi.create(toUserPayload(values)),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: usersKey });
+      if (row?.id === currentUser.id) {
+        void client.invalidateQueries({ queryKey: sessionKey });
+      }
+      notify({
+        tone: 'success',
+        title: row ? t('users.updated') : t('users.created'),
+      });
+      onSuccess();
+    },
+    onError: (error) => applyServerErrors(error, setError, t),
+  });
+}
 
 export function UserFormModal({
   row,
@@ -41,24 +137,9 @@ export function UserFormModal({
   onClose: () => void;
 }) {
   const t = useTranslations();
-
-  const { user: currentUser } = useSession();
-  const client = useQueryClient();
-  const { notify } = useToast();
   const formId = useId();
   const lastNameRef = useRef<HTMLInputElement | null>(null);
   const [discard, setDiscard] = useState(false);
-  const [moodFilter, setMoodFilter] = useState<MoodFilter>('all');
-  const isCustomRowAvatar = (avatar?: string | null) =>
-    Boolean(
-      avatar &&
-        !NANO_BANANA_AVATARS.some((preset) =>
-          isPresetAvatarMatch(preset, avatar),
-        ),
-    );
-  const [showCustomUrl, setShowCustomUrl] = useState(() =>
-    isCustomRowAvatar(row?.avatar),
-  );
 
   const {
     register,
@@ -71,96 +152,19 @@ export function UserFormModal({
     formState: { errors, isDirty },
   } = useForm<UserFormValues>({
     resolver: zodResolver(userSchema(t, !!row)),
-    defaultValues: {
-      email: row?.email ?? '',
-      firstName: row?.firstName ?? '',
-      lastName: row?.lastName ?? '',
-      password: '',
-      avatar: row?.avatar ?? '',
-    },
+    defaultValues: userDefaults(row),
   });
 
   useEffect(() => {
-    setShowCustomUrl(isCustomRowAvatar(row?.avatar));
-    reset({
-      email: row?.email ?? '',
-      firstName: row?.firstName ?? '',
-      lastName: row?.lastName ?? '',
-      password: '',
-      avatar: row?.avatar ?? '',
-    });
+    reset(userDefaults(row));
   }, [row, reset]);
 
-  const avatarValue = (watch('avatar') ?? '').trim();
-  const previewAvatarSrc =
-    avatarValue && isValidAvatar(avatarValue) ? avatarValue : null;
-  const firstNameValue = watch('firstName') ?? '';
-  const lastNameValue = watch('lastName') ?? '';
-  const lastNameReg = register('lastName');
+  const save = useSaveUser(row, setError, onClose);
 
-  const matchedPreset = NANO_BANANA_AVATARS.find((preset) =>
-    isPresetAvatarMatch(preset, avatarValue),
-  );
-  let avatarSubtitle = t('users.avatarDefaultInitials');
-  if (matchedPreset) avatarSubtitle = t(matchedPreset.labelKey);
-  else if (avatarValue) avatarSubtitle = t('users.avatarCustomActive');
-  const visiblePresets =
-    moodFilter === 'all'
-      ? NANO_BANANA_AVATARS
-      : NANO_BANANA_AVATARS.filter((preset) => preset.mood === moodFilter);
-
-  function selectAvatar(nextAvatar: string) {
-    setValue('avatar', nextAvatar, {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
-  }
-
-  const save = useMutation({
-    gcTime: 0,
-    mutationFn: (values: UserFormValues) => {
-      const cleanAvatar = values.avatar?.trim() ?? '';
-      if (!row) {
-        const { avatar: _ignored, ...rest } = values;
-        void _ignored;
-        return usersApi.create({
-          ...rest,
-          ...(cleanAvatar ? { avatar: cleanAvatar } : {}),
-        });
-      }
-      const { password, avatar: _ignored, ...profile } = values;
-      void _ignored;
-      let avatarPatch: { avatar: string | null } | undefined;
-      if (cleanAvatar) avatarPatch = { avatar: cleanAvatar };
-      else if (row.avatar) avatarPatch = { avatar: null };
-      return usersApi.updateById(row.id, {
-        ...profile,
-        ...avatarPatch,
-        ...(password && { password }),
-      });
-    },
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: usersKey });
-      if (row?.id === currentUser.id)
-        void client.invalidateQueries({ queryKey: sessionKey });
-      notify({
-        tone: 'success',
-        title: row ? t('users.updated') : t('users.created'),
-      });
-      onClose();
-    },
-    onError: (error) => {
-      const message = errorMessage(error, t);
-      if (error instanceof ApiClientError && error.code === 'EMAIL_TAKEN') {
-        setError('email', { type: 'server', message });
-        return;
-      }
-      setError('root', { message });
-    },
-  });
   useEffect(() => {
     if (!save.isPending && errors.email?.type === 'server') setFocus('email');
   }, [errors.email, save.isPending, setFocus]);
+
   useEffect(() => {
     if (!isDirty) return;
     const warn = (e: BeforeUnloadEvent) => {
@@ -170,11 +174,16 @@ export function UserFormModal({
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [isDirty]);
+
   function close() {
     if (save.isPending) return;
     if (isDirty) setDiscard(true);
     else onClose();
   }
+
+  const avatarValue = (watch('avatar') ?? '').trim();
+  const lastNameReg = register('lastName');
+
   return (
     <>
       <BaseModal
@@ -219,155 +228,20 @@ export function UserFormModal({
               <Alert tone="error" title={errors.root.message} />
             )}
 
-            {/* Nano Banana Avatar Studio Picker */}
-            <section
-              aria-label={t('users.avatar')}
-              className="space-y-3 rounded-card border border-border bg-[color:var(--vibe-surface-tint)] p-3.5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2.5">
-                <div className="flex min-w-0 items-center gap-3">
-                  <UserAvatar
-                    src={previewAvatarSrc}
-                    firstName={firstNameValue}
-                    lastName={lastNameValue}
-                    size="lg"
-                    className="shadow-sm ring-2 ring-surface"
-                  />
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-                      <Sparkles
-                        className="size-3.5 shrink-0 text-primary"
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">
-                        {t('common.nanoBanana.studio')}
-                      </span>
-                    </p>
-                    <p className="mt-0.5 text-xs text-muted">{avatarSubtitle}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant={showCustomUrl ? 'secondary' : 'outline'}
-                    icon={Link2}
-                    onClick={() => setShowCustomUrl((prev) => !prev)}
-                  >
-                    {t('users.avatarCustomUrl')}
-                  </Button>
-                  {avatarValue && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      icon={X}
-                      onClick={() => selectAvatar('')}
-                    >
-                      {t('users.avatarClear')}
-                    </Button>
-                  )}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs text-muted">
-                    {t('users.avatarStudioHint')}
-                  </span>
-                  <div
-                    role="group"
-                    aria-label={t('users.avatar')}
-                    className="inline-flex rounded-control border border-border bg-surface p-0.5"
-                  >
-                    {(
-                      [
-                        ['all', t('users.avatarMoodAll')],
-                        ['introvert', t('common.nanoBanana.introvert')],
-                        ['extrovert', t('common.nanoBanana.extrovert')],
-                      ] as const
-                    ).map(([key, label]) => (
-                      <button
-                        key={key}
-                        type="button"
-                        aria-pressed={moodFilter === key}
-                        onClick={() => setMoodFilter(key)}
-                        className={cn(
-                          'min-h-11 cursor-pointer rounded-[calc(var(--radius-control)-0.2rem)] px-2.5 py-1 text-[11px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring md:min-h-7',
-                          moodFilter === key
-                            ? 'bg-primary text-primary-foreground'
-                            : 'text-muted hover:text-foreground',
-                        )}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-                  {visiblePresets.map((preset) => {
-                    const selected = isPresetAvatarMatch(preset, avatarValue);
-                    const label = t(preset.labelKey);
-                    return (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        aria-pressed={selected}
-                        onClick={() => selectAvatar(preset.src)}
-                        className={cn(
-                          'group relative flex min-h-11 cursor-pointer flex-col items-center gap-1 rounded-control border p-1.5 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
-                          selected
-                            ? 'border-primary bg-[color:var(--surface-selected)] shadow-sm'
-                            : 'border-border bg-surface hover:border-border-strong hover:bg-surface-hover',
-                        )}
-                      >
-                        <span className="relative size-10 overflow-hidden rounded-full ring-1 ring-inset ring-black/10 dark:ring-white/15">
-                          <StudioImage
-                            src={preset.src}
-                            fallbackSrc={preset.fallbackSrc}
-                            alt=""
-                            width={40}
-                            height={40}
-                            className="h-full w-full object-cover transition-transform duration-150 group-hover:scale-105 motion-reduce:transition-none"
-                          />
-                        </span>
-                        <span className="line-clamp-1 text-[10px] font-medium text-foreground">
-                          {label}
-                        </span>
-                        {selected && (
-                          <span
-                            aria-hidden="true"
-                            className="absolute right-1 top-1 grid size-3.5 place-items-center rounded-full bg-primary text-primary-foreground"
-                          >
-                            <Check className="size-2.5" />
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {(showCustomUrl || Boolean(errors.avatar?.message)) && (
-                <FormField
-                  label={t('users.avatarCustomUrl')}
-                  hint={t('users.avatarUrlHint')}
-                  error={errors.avatar?.message}
-                >
-                  {(props) => (
-                    <Input
-                      {...props}
-                      {...register('avatar')}
-                      type="text"
-                      autoComplete="off"
-                      placeholder={t('users.avatarUrlPlaceholder')}
-                      maxLength={500}
-                    />
-                  )}
-                </FormField>
-              )}
-            </section>
+            <AvatarPicker
+              value={avatarValue}
+              rowAvatar={row?.avatar}
+              firstName={watch('firstName') ?? ''}
+              lastName={watch('lastName') ?? ''}
+              error={errors.avatar?.message}
+              inputProps={register('avatar')}
+              onSelect={(nextAvatar) =>
+                setValue('avatar', nextAvatar, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                })
+              }
+            />
 
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField
@@ -385,7 +259,7 @@ export function UserFormModal({
                     }}
                     required
                     autoComplete="off"
-                    maxLength={150}
+                    maxLength={USER_LIMITS.nameMax}
                   />
                 )}
               </FormField>
@@ -400,7 +274,7 @@ export function UserFormModal({
                     {...register('firstName')}
                     required
                     autoComplete="off"
-                    maxLength={150}
+                    maxLength={USER_LIMITS.nameMax}
                   />
                 )}
               </FormField>
@@ -417,7 +291,7 @@ export function UserFormModal({
                   required
                   type="email"
                   autoComplete="off"
-                  maxLength={150}
+                  maxLength={USER_LIMITS.emailMax}
                 />
               )}
             </FormField>
@@ -434,7 +308,7 @@ export function UserFormModal({
                   required={!row}
                   type="password"
                   autoComplete="new-password"
-                  maxLength={100}
+                  maxLength={USER_LIMITS.passwordMax}
                 />
               )}
             </FormField>

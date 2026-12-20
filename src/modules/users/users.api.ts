@@ -47,10 +47,11 @@ export async function changeAccounts({ ids, action }: AccountChange) {
   if (action === 'delete') {
     if (ids.length > 1) return usersApi.deleteMany(ids);
     await usersApi.deleteById(id);
-  } else {
-    const data = { isActive: action === 'activate' };
-    if (ids.length > 1) return usersApi.updateMany(ids, data);
-    await usersApi.updateById(id, data);
+    return { count: 1 };
   }
+
+  const data = { isActive: action === 'activate' };
+  if (ids.length > 1) return usersApi.updateMany(ids, data);
+  await usersApi.updateById(id, data);
   return { count: 1 };
 }

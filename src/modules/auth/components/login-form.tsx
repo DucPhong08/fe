@@ -7,8 +7,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FormField, Input } from '@/components/ui/input';
-import { ApiClientError } from '@/lib/api-client';
-import { errorMessage } from '@/lib/api-error';
+import { errorMessage, isUnauthorized } from '@/lib/api-error';
+import { USER_LIMITS } from '@/modules/users/users.constants';
 import {
   authApi,
   loginSchema,
@@ -60,7 +60,7 @@ export function LoginForm() {
         <Alert
           tone="error"
           title={
-            login.error instanceof ApiClientError && login.error.status === 401
+            isUnauthorized(login.error)
               ? t('auth.incorrect')
               : errorMessage(login.error, t)
           }
@@ -73,7 +73,7 @@ export function LoginForm() {
             {...register('email')}
             type="email"
             required
-            maxLength={150}
+            maxLength={USER_LIMITS.emailMax}
             autoComplete="username"
             placeholder={t('auth.emailExample')}
           />

@@ -104,25 +104,26 @@ export function TableSection() {
         columns={columns}
         rows={PREVIEW_ROWS}
         getRowKey={(row) => row.id}
-        selectable
-        selectedKeys={selected}
-        onSelectionChange={setSelected}
-        bulkActions={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              notify({
-                tone: 'info',
-                title: t('showcase.chosen', { count: selected.length }),
-              });
-              setSelected([]);
-            }}
-          >
-            {t('showcase.record', { count: selected.length })}
-          </Button>
-        }
-        enableDensityToggle
+        selection={{
+          keys: selected,
+          onChange: setSelected,
+          bulkActions: (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                notify({
+                  tone: 'info',
+                  title: t('showcase.chosen', { count: selected.length }),
+                });
+                setSelected([]);
+              }}
+            >
+              {t('showcase.record', { count: selected.length })}
+            </Button>
+          ),
+        }}
+        density={{ toggle: true }}
         renderMobileRow={(row) => (
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">

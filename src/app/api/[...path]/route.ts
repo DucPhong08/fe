@@ -1,126 +1,204 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { NextRequest, NextResponse } from 'next/server';
-import { frontendEnv } from '@/config/env';
+import { frontendEnv, serverEnv } from '@/config/env';
+import type { Locale } from '@/i18n/config';
 import type { ApiSuccessEnvelope } from '@/types/api';
 
-const routes = new Set([
-  'POST auth/login',
-  'POST auth/refresh',
-  'POST auth/logout',
-  'GET auth/me',
-  'GET users',
-  'GET users/many',
-  'GET users/summary',
-  'POST users',
-  'PUT users/bulk',
-  'DELETE users/bulk',
-]);
-const userById = /^(GET|PUT|DELETE) users\/[a-zA-Z0-9_-]{16,128}$/;
-const noStore = { 'Cache-Control': 'private, no-store' };
+const ACCESS_COOKIE = 'ht_access';
+const ACCESS_COOKIE_PATH = '/api';
+const REFRESH_COOKIE = 'ht_refresh';
+const REFRESH_COOKIE_PATH = '/api/auth';
+const MAX_BODY_BYTES = 5_000_000;
+const NO_STORE = { 'Cache-Control': 'private, no-store' };
+const ID_RE = /^[a-zA-Z0-9_-]{16,128}$/;
+
+type ResourceSpec = {
+  routes: Record<string, readonly string[]>;
+  byId?: readonly string[];
+};
+
+const ALLOWED_RESOURCES: Record<string, ResourceSpec> = {
+  auth: {
+    routes: { login: ['POST'], refresh: ['POST'], logout: ['POST'], me: ['GET'] },
+  },
+  users: {
+    routes: { '': ['GET', 'POST'], many: ['GET'], summary: ['GET'], bulk: ['PUT', 'DELETE'] },
+    byId: ['GET', 'PUT', 'DELETE'],
+  },
+};
 
 type Session = { accessToken: string; refreshToken: string; user?: unknown };
+
+function isAllowed(method: string, path: string): boolean {
+  const slash = path.indexOf('/');
+  const resource = slash === -1 ? path : path.slice(0, slash);
+  const sub = slash === -1 ? '' : path.slice(slash + 1);
+  if (slash !== -1 && !sub) return false;
+
+  const spec = Object.hasOwn(ALLOWED_RESOURCES, resource)
+    ? ALLOWED_RESOURCES[resource]
+    : undefined;
+  if (!spec) return false;
+
+  const methods = Object.hasOwn(spec.routes, sub) ? spec.routes[sub] : undefined;
+  if (methods?.includes(method)) return true;
+
+  return Boolean(
+    sub &&
+      !Object.hasOwn(spec.routes, sub) &&
+      spec.byId?.includes(method) &&
+      ID_RE.test(sub),
+  );
+}
+
+function isSameOrigin(req: NextRequest): boolean {
+  const origin = req.headers.get('origin');
+  const host = req.headers.get('host');
+  return Boolean(origin && origin === `${req.nextUrl.protocol}//${host}`);
+}
+
+async function upstreamRequest(
+  request: NextRequest,
+  path: string,
+  locale: Locale,
+  tokens: { access?: string; refresh?: string },
+): Promise<Response> {
+  const { method, nextUrl } = request;
+  const isLogin = path === 'auth/login';
+  const isRotate = path === 'auth/refresh';
+
+  let body: string | undefined;
+  if (isRotate) {
+    body = JSON.stringify({ refreshToken: tokens.refresh });
+  } else if (method !== 'GET') {
+    body = (await request.text()) || undefined;
+  }
+
+  return fetch(`${serverEnv.apiBaseUrl}/${path}${nextUrl.search}`, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      'x-custom-lang': locale,
+      ...(tokens.access &&
+        !isLogin &&
+        !isRotate && { Authorization: `Bearer ${tokens.access}` }),
+    },
+    body,
+    cache: 'no-store',
+    redirect: 'error',
+    signal: AbortSignal.any([
+      request.signal,
+      AbortSignal.timeout(frontendEnv.apiTimeoutMs),
+    ]),
+  });
+}
+
+async function sessionResponse(
+  response: Response,
+  isLogin: boolean,
+): Promise<{ response: NextResponse; session: Session }> {
+  const { data } = (await response.json()) as ApiSuccessEnvelope<Session>;
+  if (!data?.accessToken || !data.refreshToken) {
+    throw new Error('INVALID_SESSION');
+  }
+  return {
+    session: data,
+    response: NextResponse.json(
+      { success: true, data: isLogin ? data.user : true },
+      { headers: NO_STORE },
+    ),
+  };
+}
+
+function setSessionCookies(
+  res: NextResponse,
+  session: Session | null,
+  isHttps: boolean,
+): void {
+  const options = {
+    httpOnly: true,
+    sameSite: 'strict' as const,
+    secure: isHttps,
+    ...(session ? {} : { maxAge: 0 }),
+  };
+  res.cookies.set(ACCESS_COOKIE, session?.accessToken ?? '', {
+    ...options,
+    path: ACCESS_COOKIE_PATH,
+  });
+  res.cookies.set(REFRESH_COOKIE, session?.refreshToken ?? '', {
+    ...options,
+    path: REFRESH_COOKIE_PATH,
+  });
+}
+
+async function apiUnavailable(locale: Locale): Promise<NextResponse> {
+  const t = await getTranslations({ locale, namespace: 'common' });
+  return NextResponse.json(
+    {
+      success: false,
+      error: {
+        code: 'API_UNAVAILABLE',
+        message: t('apiUnavailable'),
+      },
+    },
+    { status: 502, headers: NO_STORE },
+  );
+}
 
 async function forward(request: NextRequest) {
   const { method, headers, cookies, nextUrl } = request;
   const path = nextUrl.pathname.slice('/api/'.length);
-  const route = `${method} ${path}`;
-  if (!routes.has(route) && !userById.test(route))
+  if (!isAllowed(method, path)) {
     return new NextResponse(null, { status: 404 });
-  const origin = headers.get('origin');
-  if (
-    method !== 'GET' &&
-    (!origin || origin !== `${nextUrl.protocol}//${headers.get('host')}`)
-  ) {
+  }
+  if (method !== 'GET' && !isSameOrigin(request)) {
     return new NextResponse(null, { status: 403 });
   }
-  if (Number(headers.get('content-length')) > 5_000_000)
+  if (Number(headers.get('content-length')) > MAX_BODY_BYTES) {
     return new NextResponse(null, { status: 413 });
+  }
 
-  const access = cookies.get('ht_access')?.value;
-  const refresh = cookies.get('ht_refresh')?.value;
-  const login = path === 'auth/login';
-  const rotate = path === 'auth/refresh';
-  const logout = path === 'auth/logout';
+  const access = cookies.get(ACCESS_COOKIE)?.value;
+  const refresh = cookies.get(REFRESH_COOKIE)?.value;
+  const isLogin = path === 'auth/login';
+  const isRotate = path === 'auth/refresh';
+  const isLogout = path === 'auth/logout';
+
   if (path === 'auth/me' && !access && !refresh) {
     return NextResponse.json(
       { success: true, data: null },
-      { headers: noStore },
+      { headers: NO_STORE },
     );
   }
-  const base =
-    process.env.API_BASE_URL?.replace(/\/+$/, '') || frontendEnv.apiBaseUrl;
+
+  const locale = await getLocale();
   let session: Session | undefined;
   let result: NextResponse;
   try {
-    let body: string | undefined;
-    if (rotate) body = JSON.stringify({ refreshToken: refresh });
-    else if (method !== 'GET') body = (await request.text()) || undefined;
-
-    const response = await fetch(`${base}/${path}${nextUrl.search}`, {
-      method,
-      headers: {
-        'Content-Type': 'application/json',
-        'x-custom-lang': await getLocale(),
-        ...(access &&
-          !login &&
-          !rotate && { Authorization: `Bearer ${access}` }),
-      },
-      body,
-      cache: 'no-store',
-      redirect: 'error',
-      signal: AbortSignal.any([
-        request.signal,
-        AbortSignal.timeout(frontendEnv.apiTimeoutMs),
-      ]),
+    const response = await upstreamRequest(request, path, locale, {
+      access,
+      refresh,
     });
-    const status = response.status;
-    if ((login || rotate) && response.ok) {
-      const { data } = (await response.json()) as ApiSuccessEnvelope<Session>;
-      if (!data?.accessToken || !data.refreshToken)
-        throw new Error('INVALID_SESSION');
-      session = data;
-      result = NextResponse.json(
-        { success: true, data: login ? data.user : true },
-        { headers: noStore },
-      );
+    if ((isLogin || isRotate) && response.ok) {
+      const next = await sessionResponse(response, isLogin);
+      session = next.session;
+      result = next.response;
     } else {
       result = new NextResponse(response.body, {
-        status,
-        headers: { ...noStore, 'Content-Type': 'application/json' },
+        status: response.status,
+        headers: { ...NO_STORE, 'Content-Type': 'application/json' },
       });
     }
   } catch {
-    const t = await getTranslations('common');
-    result = NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: 'API_UNAVAILABLE',
-          message: t('apiUnavailable'),
-        },
-      },
-      { status: 502, headers: noStore },
-    );
+    result = await apiUnavailable(locale);
   }
+
   if (
     session ||
-    logout ||
-    (rotate && [400, 401, 403].includes(result.status))
+    isLogout ||
+    (isRotate && [400, 401, 403].includes(result.status))
   ) {
-    const options = {
-      httpOnly: true,
-      sameSite: 'strict' as const,
-      secure: nextUrl.protocol === 'https:',
-      ...(session ? {} : { maxAge: 0 }),
-    };
-    result.cookies.set('ht_access', session?.accessToken ?? '', {
-      ...options,
-      path: '/api',
-    });
-    result.cookies.set('ht_refresh', session?.refreshToken ?? '', {
-      ...options,
-      path: '/api/auth',
-    });
+    setSessionCookies(result, session ?? null, nextUrl.protocol === 'https:');
   }
   return result;
 }

@@ -34,6 +34,15 @@ export class ApiClientError extends Error {
   }
 }
 
+function clientError(
+  status: number,
+  code: string,
+  message: string,
+  extra?: { details?: ApiErrorDetail[]; requestId?: string },
+): ApiClientError {
+  return new ApiClientError({ status, code, message, ...extra });
+}
+
 function serializeFilterVal(val: ScalarValue | readonly ScalarValue[]): string {
   if (Array.isArray(val)) {
     return val
@@ -72,11 +81,11 @@ function appendFieldFilter(
   for (const [name, opVal] of Object.entries(input)) {
     if (opVal === undefined) continue;
     if (!FILTER_OP_SET.has(name)) {
-      throw new ApiClientError({
-        status: 400,
-        code: 'QUERY_OPERATOR_NOT_ALLOWED',
-        message: `Invalid filter operator "${name}" for field "${field}".`,
-      });
+      throw clientError(
+        400,
+        'QUERY_OPERATOR_NOT_ALLOWED',
+        `Invalid filter operator "${name}" for field "${field}".`,
+      );
     }
     if (Array.isArray(opVal) && opVal.length === 0) continue;
     const op = name === 'isNull' ? 'null' : name;
@@ -94,11 +103,11 @@ export function serializeSortParam(
   for (const [field, dir] of Object.entries(sort)) {
     if (dir === undefined) continue;
     if (dir !== 'asc' && dir !== 'desc') {
-      throw new ApiClientError({
-        status: 400,
-        code: 'QUERY_SORT_NOT_ALLOWED',
-        message: `Invalid sort order for field "${field}".`,
-      });
+      throw clientError(
+        400,
+        'QUERY_SORT_NOT_ALLOWED',
+        `Invalid sort order for field "${field}".`,
+      );
     }
     tokens.push(dir === 'desc' ? `-${field}` : field);
   }
@@ -163,7 +172,7 @@ export interface RequestConfig extends Omit<RequestInit, 'body'> {
 function scopedSignal(
   externalSignal: AbortSignal | null | undefined,
   timeoutMs: number,
-): { signal: AbortSignal; cleanup: () => void; didTimeout: () => boolean } {
+) {
   const controller = new AbortController();
   let timedOut = false;
 
@@ -181,12 +190,15 @@ function scopedSignal(
   return {
     signal: controller.signal,
     didTimeout: () => timedOut,
+    isAborted: () => Boolean(externalSignal?.aborted),
     cleanup: () => {
       clearTimeout(timer);
       externalSignal?.removeEventListener('abort', onExternalAbort);
     },
   };
 }
+
+type ScopedSignal = ReturnType<typeof scopedSignal>;
 
 function isApiEnvelope<T>(payload: unknown): payload is ApiEnvelope<T> {
   return (
@@ -195,6 +207,106 @@ function isApiEnvelope<T>(payload: unknown): payload is ApiEnvelope<T> {
     'success' in payload &&
     typeof (payload as { success: unknown }).success === 'boolean'
   );
+}
+
+function toUrl(baseUrl: string, path: string, query?: BaseQueryParams): string {
+  const normalized = path.startsWith('http')
+    ? path
+    : `${baseUrl}${path.startsWith('/') ? path : `/${path}`}`;
+  return `${normalized}${queryString(query)}`;
+}
+
+function toHeaders(
+  defaults: Record<string, string> | undefined,
+  custom: HeadersInit | undefined,
+  requestId: string | undefined,
+  token: string | null | undefined,
+): Headers {
+  const headers = new Headers(defaults);
+  if (custom) {
+    new Headers(custom).forEach((val, key) => headers.set(key, val));
+  }
+  if (requestId) headers.set('X-Request-Id', requestId);
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+  return headers;
+}
+
+function toBody(raw: unknown, headers: Headers): BodyInit | undefined {
+  if (raw === undefined) return undefined;
+  if (
+    (typeof FormData !== 'undefined' && raw instanceof FormData) ||
+    (typeof Blob !== 'undefined' && raw instanceof Blob) ||
+    typeof raw === 'string'
+  ) {
+    return raw;
+  }
+  if (!headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+  return JSON.stringify(raw);
+}
+
+async function send(
+  fetchFn: typeof fetch,
+  url: string,
+  init: RequestInit,
+  signal: ScopedSignal,
+): Promise<Response> {
+  try {
+    return await fetchFn(url, { ...init, signal: signal.signal });
+  } catch (err) {
+    if (signal.didTimeout()) {
+      throw clientError(408, 'REQUEST_TIMEOUT', 'Request timed out');
+    }
+    if (signal.isAborted()) {
+      throw clientError(499, 'REQUEST_ABORTED', 'Request aborted');
+    }
+    throw clientError(
+      0,
+      'NETWORK_ERROR',
+      err instanceof Error ? err.message : 'Network error',
+    );
+  } finally {
+    signal.cleanup();
+  }
+}
+
+async function readPayload<T>(res: Response): Promise<T> {
+  if (res.status === 204) return undefined as T;
+
+  const requestId = res.headers.get('x-request-id') ?? undefined;
+  const contentType = res.headers.get('content-type') ?? '';
+  if (!contentType.includes('application/json')) {
+    if (!res.ok) {
+      throw clientError(res.status, 'HTTP_ERROR', `HTTP ${res.status}`, {
+        requestId,
+      });
+    }
+    return (await res.blob()) as unknown as T;
+  }
+
+  const payload = (await res.json()) as unknown;
+  if (isApiEnvelope<T>(payload)) {
+    if (!payload.success) {
+      throw clientError(
+        res.status || 400,
+        payload.error.code,
+        payload.error.message,
+        {
+          details: payload.error.details,
+          requestId: payload.requestId ?? requestId,
+        },
+      );
+    }
+    return payload.data;
+  }
+
+  if (!res.ok) {
+    throw clientError(res.status, 'HTTP_ERROR', `HTTP ${res.status}`, {
+      requestId,
+    });
+  }
+  return payload as T;
 }
 
 export function createApiClient(options: ApiClientOptions = {}) {
@@ -223,8 +335,7 @@ export function createApiClient(options: ApiClientOptions = {}) {
   async function request<T>(
     path: string,
     cfg: RequestConfig = {},
-    isRetry = false,
-    retryAccessToken?: string,
+    internal: { retry?: { token?: string } } = {},
   ): Promise<T> {
     const {
       query,
@@ -237,130 +348,39 @@ export function createApiClient(options: ApiClientOptions = {}) {
       ...fetchInit
     } = cfg;
 
-    const normalizedPath = path.startsWith('http')
-      ? path
-      : `${baseUrl}${path.startsWith('/') ? path : `/${path}`}`;
-    const url = `${normalizedPath}${queryString(query)}`;
-
-    const headers = new Headers(options.defaultHeaders);
-    if (customHeaders) {
-      new Headers(customHeaders).forEach((val, key) => headers.set(key, val));
-    }
-    if (requestId) headers.set('X-Request-Id', requestId);
-
-    if (!skipAuth) {
-      const token =
-        retryAccessToken ?? (await authHooks?.getAccessToken?.()) ?? null;
-      if (token) headers.set('Authorization', `Bearer ${token}`);
-    }
-
-    let serializedBody: BodyInit | undefined;
-
-    if (rawBody !== undefined) {
-      if (
-        (typeof FormData !== 'undefined' && rawBody instanceof FormData) ||
-        (typeof Blob !== 'undefined' && rawBody instanceof Blob) ||
-        typeof rawBody === 'string'
-      ) {
-        serializedBody = rawBody;
-      } else {
-        if (!headers.has('Content-Type')) {
-          headers.set('Content-Type', 'application/json');
-        }
-        serializedBody = JSON.stringify(rawBody);
-      }
-    }
-
-    const { signal, cleanup, didTimeout } = scopedSignal(
-      externalSignal,
-      timeoutMs ?? defaultTimeout,
+    // Dựng URL trước khi tạo signal: queryString có thể ném clientError, nếu muộn hơn sẽ rò timer/listener
+    const url = toUrl(baseUrl, path, query);
+    const token = skipAuth
+      ? null
+      : (internal.retry?.token ?? (await authHooks?.getAccessToken?.()) ?? null);
+    const headers = toHeaders(
+      options.defaultHeaders,
+      customHeaders,
+      requestId,
+      token,
+    );
+    const body = toBody(rawBody, headers);
+    const signal = scopedSignal(externalSignal, timeoutMs ?? defaultTimeout);
+    const res = await send(
+      fetchFn,
+      url,
+      { ...fetchInit, headers, body },
+      signal,
     );
 
-    let res: Response;
-    try {
-      res = await fetchFn(url, {
-        ...fetchInit,
-        headers,
-        body: serializedBody,
-        signal,
-      });
-    } catch (err) {
-      cleanup();
-      if (didTimeout()) {
-        throw new ApiClientError({
-          status: 408,
-          code: 'REQUEST_TIMEOUT',
-          message: 'Request timed out',
-        });
-      }
-      if (externalSignal?.aborted) {
-        throw new ApiClientError({
-          status: 499,
-          code: 'REQUEST_ABORTED',
-          message: 'Request aborted',
-        });
-      }
-      throw new ApiClientError({
-        status: 0,
-        code: 'NETWORK_ERROR',
-        message: err instanceof Error ? err.message : 'Network error',
-      });
-    }
-    cleanup();
-
     if (res.status === 401 && !skipAuth) {
-      const refreshed = !isRetry && (await refreshSingleFlight());
+      const refreshed = !internal.retry && (await refreshSingleFlight());
       if (refreshed) {
+        // Xả body cũ trước khi thử lại để tránh giữ kết nối/stream mở.
         await res.arrayBuffer();
-        return request<T>(
-          path,
-          cfg,
-          true,
-          refreshed === true ? undefined : refreshed,
-        );
+        return request<T>(path, cfg, {
+          retry: { token: refreshed === true ? undefined : refreshed },
+        });
       }
       authHooks?.onUnauthorized?.();
     }
 
-    if (res.status === 204) return undefined as T;
-
-    const headerRequestId = res.headers.get('x-request-id') ?? undefined;
-    const contentType = res.headers.get('content-type') ?? '';
-    if (!contentType.includes('application/json')) {
-      if (!res.ok) {
-        throw new ApiClientError({
-          status: res.status,
-          code: 'HTTP_ERROR',
-          message: `HTTP ${res.status}`,
-          requestId: headerRequestId,
-        });
-      }
-      return (await res.blob()) as unknown as T;
-    }
-
-    const payload = (await res.json()) as unknown;
-    if (isApiEnvelope<T>(payload)) {
-      if (!payload.success) {
-        throw new ApiClientError({
-          status: res.status || 400,
-          code: payload.error.code,
-          message: payload.error.message,
-          details: payload.error.details,
-          requestId: payload.requestId ?? headerRequestId,
-        });
-      }
-      return payload.data;
-    }
-
-    if (!res.ok) {
-      throw new ApiClientError({
-        status: res.status,
-        code: 'HTTP_ERROR',
-        message: `HTTP ${res.status}`,
-        requestId: headerRequestId,
-      });
-    }
-    return payload as T;
+    return readPayload<T>(res);
   }
 
   return {

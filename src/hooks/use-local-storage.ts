@@ -1,8 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-
-const LOCAL_STORAGE_EVENT = 'base-fe-local-storage';
+import { WINDOW_EVENTS } from '@/config/storage-keys';
 
 interface LocalStorageSyncDetail {
   key: string;
@@ -59,10 +58,10 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
     };
 
     window.addEventListener('storage', onStorage);
-    window.addEventListener(LOCAL_STORAGE_EVENT, onSameTabSync);
+    window.addEventListener(WINDOW_EVENTS.localStorage, onSameTabSync);
     return () => {
       window.removeEventListener('storage', onStorage);
-      window.removeEventListener(LOCAL_STORAGE_EVENT, onSameTabSync);
+      window.removeEventListener(WINDOW_EVENTS.localStorage, onSameTabSync);
     };
   }, [key]);
 
@@ -83,7 +82,7 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
       }
       if (typeof window !== 'undefined') {
         window.dispatchEvent(
-          new CustomEvent<LocalStorageSyncDetail>(LOCAL_STORAGE_EVENT, {
+          new CustomEvent<LocalStorageSyncDetail>(WINDOW_EVENTS.localStorage, {
             detail: { key, rawValue: serialized },
           }),
         );

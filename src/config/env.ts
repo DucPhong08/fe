@@ -18,3 +18,10 @@ export const frontendEnv = {
   ),
   appName: process.env.NEXT_PUBLIC_APP_NAME?.trim() || 'Học Tập',
 } as const;
+
+// Chỉ dùng phía server
+export const serverEnv = {
+  apiBaseUrl: (
+    process.env.API_BASE_URL?.trim() || frontendEnv.apiBaseUrl
+  ).replace(/\/+$/, ''),
+} as const;

@@ -1,6 +1,10 @@
 import type { AppTranslator } from '@/i18n/config';
 import { ApiClientError } from './api-client';
 
+export function isUnauthorized(error: unknown): boolean {
+  return error instanceof ApiClientError && error.status === 401;
+}
+
 export function errorMessage(error: unknown, t: AppTranslator) {
   if (!(error instanceof ApiClientError)) return t('common.unexpected');
   switch (error.code) {

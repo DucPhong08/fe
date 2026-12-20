@@ -1,5 +1,6 @@
 import { useFormatter, useTranslations } from 'next-intl';
 import type { DataTableColumn } from '@/components/ui/data-table';
+import { STORAGE_KEYS } from '@/config/storage-keys';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { Identity, Status, RoleBadge } from './components/user-cells';
 import { ColumnSettings } from './components/user-column-settings';
@@ -15,7 +16,10 @@ import {
 export function useUserColumns(onOpen?: (row: AccountRow) => void) {
   const t = useTranslations();
   const format = useFormatter();
-  const [view, setView] = useLocalStorage('users-columns-v1', COLUMN_DEFAULTS);
+  const [view, setView] = useLocalStorage(
+    STORAGE_KEYS.usersColumns,
+    COLUMN_DEFAULTS,
+  );
   const cells: Record<
     ColumnId,
     NonNullable<DataTableColumn<AccountRow>['cell']>

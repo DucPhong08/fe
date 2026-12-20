@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Mở [trang tổng quan](http://localhost:3001). [Trang người dùng](http://localhost:3001/users) sử dụng dữ liệu mẫu. Các thao tác thêm, sửa và xóa trên danh sách này chỉ có hiệu lực trong phiên hiển thị hiện tại.
+Mở [trang tổng quan](http://localhost:3001). [Trang người dùng](http://localhost:3001/users) gọi API backend thật thông qua BFF proxy (`/api/*`) với phiên đăng nhập dùng cookie `HttpOnly`; các thao tác thêm, sửa và xóa được lưu trực tiếp trên backend.
 
 Chức năng kiểm tra kết nối sử dụng địa chỉ mặc định `http://localhost:3000`. Có thể đặt `NEXT_PUBLIC_API_BASE_URL` khi cần dùng địa chỉ khác.
 
@@ -23,4 +23,4 @@ npm run lint
 npm run build
 ```
 
-Tham khảo [quy ước giao diện](./DESIGN.md) khi phát triển màn hình mới.
+Tham khảo các thành phần giao diện mẫu tại [trang thư viện thành phần](http://localhost:3001/components) và token giao diện trong `src/app/globals.css` khi phát triển màn hình mới.
