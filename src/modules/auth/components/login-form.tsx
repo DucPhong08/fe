@@ -7,7 +7,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FormField, Input } from '@/components/ui/input';
-import { errorMessage, isUnauthorized } from '@/lib/api-error';
+import { errorMessage } from '@/lib/api-error';
 import { USER_LIMITS } from '@/modules/users/users.constants';
 import {
   authApi,
@@ -57,14 +57,7 @@ export function LoginForm() {
         </p>
       </div>
       {login.isError && (
-        <Alert
-          tone="error"
-          title={
-            isUnauthorized(login.error)
-              ? t('auth.incorrect')
-              : errorMessage(login.error, t)
-          }
-        />
+        <Alert tone="error" title={errorMessage(login.error, t)} />
       )}
       <FormField label={t('common.email')} error={errors.email?.message}>
         {(props) => (

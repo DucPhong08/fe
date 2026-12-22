@@ -57,6 +57,14 @@ function isSameOrigin(req: NextRequest): boolean {
   return Boolean(origin && origin === `${req.nextUrl.protocol}//${host}`);
 }
 
+/**
+ * IP do reverse proxy gần nhất (hoặc chính Next khi không có proxy) ghi nhận.
+ * Chỉ lấy mục cuối vì các mục đứng trước do trình duyệt tự khai được.
+ */
+function clientIp(request: NextRequest): string | undefined {
+  return request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim();
+}
+
 async function upstreamRequest(
   request: NextRequest,
   path: string,
@@ -66,6 +74,7 @@ async function upstreamRequest(
   const { method, nextUrl } = request;
   const isLogin = path === 'auth/login';
   const isRotate = path === 'auth/refresh';
+  const ip = clientIp(request);
 
   let body: string | undefined;
   if (isRotate) {
@@ -79,6 +88,7 @@ async function upstreamRequest(
     headers: {
       'Content-Type': 'application/json',
       'x-custom-lang': locale,
+      ...(ip && { 'X-Forwarded-For': ip }),
       ...(tokens.access &&
         !isLogin &&
         !isRotate && { Authorization: `Bearer ${tokens.access}` }),
