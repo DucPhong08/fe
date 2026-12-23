@@ -1,6 +1,10 @@
 import type { AppTranslator } from '@/i18n/config';
 import { ApiClientError } from './api-client';
 
+export function isUnauthorized(error: unknown): boolean {
+  return error instanceof ApiClientError && error.status === 401;
+}
+
 export function errorMessage(error: unknown, t: AppTranslator) {
   if (!(error instanceof ApiClientError)) return t('common.unexpected');
   switch (error.code) {
@@ -12,6 +16,8 @@ export function errorMessage(error: unknown, t: AppTranslator) {
       return t('common.network');
     case 'API_UNAVAILABLE':
       return t('common.apiUnavailable');
+    case 'error-invalid-credentials':
+      return t('auth.incorrect');
     case 'QUERY_OPERATOR_NOT_ALLOWED':
       return t('validation.invalidFilter');
     case 'QUERY_SORT_NOT_ALLOWED':

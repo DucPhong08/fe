@@ -7,6 +7,14 @@ import { SessionProvider } from '@/providers/session-provider';
 import { ScrollbarAutohide } from '@/components/ui/scrollbar-autohide';
 import { ToastProvider } from '@/components/ui/toast';
 import { brand } from '@/config/brand';
+import { STORAGE_KEYS } from '@/config/storage-keys';
+import {
+  ACCENT_COLORS,
+  DEFAULT_PREFS,
+  DENSITY_MODES,
+  RADIUS_MODES,
+  VIBE_MODES,
+} from '@/lib/theme';
 import './globals.css';
 
 const inter = Inter({
@@ -50,7 +58,18 @@ export const viewport: Viewport = {
   ],
 };
 
-const PREFS_INIT_SCRIPT = `(function(){try{var root=document.documentElement;var raw=localStorage.getItem('base-fe-prefs');var prefs=null;if(raw){try{prefs=JSON.parse(raw);}catch(e){prefs=null;}}if(!prefs||typeof prefs!=='object'){var legacy=localStorage.getItem('base-fe-theme');prefs={theme:legacy==='dark'?'dark':'light',accent:'${brand.accent}',density:'comfortable',radius:'default',vibe:'studio'};}var t=prefs.theme==='dark'?'dark':'light';var a=['neutral','blue','teal','violet','amber'].indexOf(prefs.accent)!==-1?prefs.accent:'${brand.accent}';var d=['compact','comfortable','spacious'].indexOf(prefs.density)!==-1?prefs.density:'comfortable';var r=['sharp','default','rounded'].indexOf(prefs.radius)!==-1?prefs.radius:'default';var v=['calm','studio','spark'].indexOf(prefs.vibe)!==-1?prefs.vibe:'studio';root.classList.toggle('dark',t==='dark');root.dataset.theme=t;root.dataset.accent=a;root.dataset.density=d;root.dataset.radius=r;root.dataset.vibe=v;}catch(e){}})();`;
+const PREFS_INIT_CONFIG = JSON.stringify({
+  prefsKey: STORAGE_KEYS.prefs,
+  legacyKey: STORAGE_KEYS.legacyTheme,
+  accents: ACCENT_COLORS,
+  densities: DENSITY_MODES,
+  radii: RADIUS_MODES,
+  vibes: VIBE_MODES,
+  defaults: DEFAULT_PREFS,
+});
+
+// Đồng bộ với sanitizePrefs trong src/lib/theme.ts để tránh nháy theme trước khi hydrate
+const PREFS_INIT_SCRIPT = `(function(c){try{var root=document.documentElement;var raw=localStorage.getItem(c.prefsKey);var prefs=null;if(raw){try{prefs=JSON.parse(raw);}catch(e){prefs=null;}}if(!prefs||typeof prefs!=='object'){var legacy=localStorage.getItem(c.legacyKey);prefs={theme:legacy==='dark'?'dark':c.defaults.theme,accent:c.defaults.accent,density:c.defaults.density,radius:c.defaults.radius,vibe:c.defaults.vibe};}var t=prefs.theme==='dark'?'dark':'light';var a=c.accents.indexOf(prefs.accent)!==-1?prefs.accent:c.defaults.accent;var d=c.densities.indexOf(prefs.density)!==-1?prefs.density:c.defaults.density;var r=c.radii.indexOf(prefs.radius)!==-1?prefs.radius:c.defaults.radius;var v=c.vibes.indexOf(prefs.vibe)!==-1?prefs.vibe:c.defaults.vibe;root.classList.toggle('dark',t==='dark');root.dataset.theme=t;root.dataset.accent=a;root.dataset.density=d;root.dataset.radius=r;root.dataset.vibe=v;}catch(e){}})(${PREFS_INIT_CONFIG});`;
 
 export default async function RootLayout({
   children,

@@ -13,6 +13,15 @@ export const USER_FIELDS = [
   'updatedAt',
 ] as const satisfies readonly (keyof UserRecord)[];
 export const USER_FILTER_KEYS = ['role', 'status'] as const;
+
+// Khớp giới hạn độ dài trong back/src/modules/users/entities/user.entity.ts và dto/user.dto.ts
+export const USER_LIMITS = {
+  emailMax: 150,
+  nameMax: 150,
+  passwordMin: 8,
+  passwordMax: 100,
+  avatarMax: 500,
+} as const;
 export const ROLE_KEYS = {
   admin: 'users.rolesAdmin',
   user: 'users.rolesUser',

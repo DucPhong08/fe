@@ -3,15 +3,12 @@
 import { useCallback, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
+  TABLE_DEFAULTS,
   formatSortParam,
-  parseSortParam,
-  parseTableQueryParams,
-  withoutUrlFilters,
-  withUrlFilter,
-  withUrlLimit,
-  withUrlPage,
-  withUrlSearch,
-  withUrlSort,
+  fromSearchParams,
+  nextSearchParams,
+  type TableQueryAction,
+  type TableQueryDefaults,
   type TableQueryState,
 } from '@/lib/table-state';
 import type { SortOrder } from '@/types/api';
@@ -29,9 +26,9 @@ const EMPTY_FILTER_KEYS: readonly string[] = [];
 
 export function useQueryState(options: UseQueryStateOptions = {}) {
   const {
-    defaultLimit = 10,
-    defaultSortField = 'createdAt',
-    defaultSortOrder = 'desc',
+    defaultLimit = TABLE_DEFAULTS.limit,
+    defaultSortField = TABLE_DEFAULTS.sortField,
+    defaultSortOrder = TABLE_DEFAULTS.sortOrder,
     filterKeys = EMPTY_FILTER_KEYS,
   } = options;
 
@@ -49,20 +46,24 @@ export function useQueryState(options: UseQueryStateOptions = {}) {
     pendingParamsRef.current = new URLSearchParams(rawQuery);
   }
 
-  const state: TableQueryState = useMemo(
-    () =>
-      parseTableQueryParams(rawQuery, {
-        defaultLimit,
-        defaultSortField,
-        defaultSortOrder,
-        filterKeys,
-      }),
-    [rawQuery, defaultLimit, defaultSortField, defaultSortOrder, filterKeys],
+  const defaults = useMemo<TableQueryDefaults>(
+    () => ({
+      defaultLimit,
+      defaultSortField,
+      defaultSortOrder,
+      filterKeys,
+    }),
+    [defaultLimit, defaultSortField, defaultSortOrder, filterKeys],
   );
 
-  const commitParams = useCallback(
-    (mutate: (current: URLSearchParams) => URLSearchParams) => {
-      const next = mutate(pendingParamsRef.current);
+  const state: TableQueryState = useMemo(
+    () => fromSearchParams(rawQuery, defaults),
+    [rawQuery, defaults],
+  );
+
+  const dispatch = useCallback(
+    (action: TableQueryAction) => {
+      const next = nextSearchParams(pendingParamsRef.current, action, defaults);
       pendingParamsRef.current = next;
       const qs = next.toString();
       window.history.replaceState(
@@ -71,54 +72,40 @@ export function useQueryState(options: UseQueryStateOptions = {}) {
         qs ? `?${qs}` : window.location.pathname,
       );
     },
-    [],
+    [defaults],
   );
 
   const setPage = useCallback(
-    (page: number) => {
-      commitParams((current) => withUrlPage(current, page));
-    },
-    [commitParams],
+    (page: number) => dispatch({ type: 'page', page }),
+    [dispatch],
   );
 
   const setLimit = useCallback(
-    (limit: number) => {
-      commitParams((current) => withUrlLimit(current, limit, defaultLimit));
-    },
-    [commitParams, defaultLimit],
+    (limit: number) => dispatch({ type: 'limit', limit }),
+    [dispatch],
   );
 
   const setSearch = useCallback(
-    (search: string) => {
-      commitParams((current) => withUrlSearch(current, search));
-    },
-    [commitParams],
+    (search: string) => dispatch({ type: 'search', search }),
+    [dispatch],
   );
 
   const toggleSort = useCallback(
-    (field: string, order?: SortOrder) => {
-      commitParams((current) => {
-        const currentSort = parseSortParam(
-          current.get('sort'),
-          defaultSortField,
-          defaultSortOrder,
-        );
-        return withUrlSort(current, currentSort, field, order);
-      });
-    },
-    [commitParams, defaultSortField, defaultSortOrder],
+    (field: string, order?: SortOrder) =>
+      dispatch({ type: 'sort', field, order }),
+    [dispatch],
   );
 
   const setFilter = useCallback(
-    (key: string, value: string) => {
-      commitParams((current) => withUrlFilter(current, key, value));
-    },
-    [commitParams],
+    (key: string, value: string) =>
+      dispatch({ type: 'filter', key, value }),
+    [dispatch],
   );
 
-  const resetFilters = useCallback(() => {
-    commitParams((current) => withoutUrlFilters(current, filterKeys));
-  }, [commitParams, filterKeys]);
+  const resetFilters = useCallback(
+    () => dispatch({ type: 'reset' }),
+    [dispatch],
+  );
 
   const sortParam = formatSortParam(state.sortField, state.sortOrder);
 

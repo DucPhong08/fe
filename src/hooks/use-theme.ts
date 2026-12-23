@@ -1,77 +1,32 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { brand } from '@/config/brand';
+import { STORAGE_KEYS, WINDOW_EVENTS } from '@/config/storage-keys';
+import {
+  DEFAULT_PREFS,
+  sanitizePrefs,
+  type AccentColor,
+  type DensityMode,
+  type RadiusMode,
+  type ThemeMode,
+  type ThemePreferences,
+  type VibeMode,
+} from '@/lib/theme';
 import { readStorage } from './use-local-storage';
 
-export const THEME_MODES = ['light', 'dark'] as const;
-export type ThemeMode = (typeof THEME_MODES)[number];
-
-export const ACCENT_COLORS = [
-  'neutral',
-  'blue',
-  'teal',
-  'violet',
-  'amber',
-] as const;
-export type AccentColor = (typeof ACCENT_COLORS)[number];
-
-export const DENSITY_MODES = ['compact', 'comfortable', 'spacious'] as const;
-export type DensityMode = (typeof DENSITY_MODES)[number];
-
-export const RADIUS_MODES = ['sharp', 'default', 'rounded'] as const;
-export type RadiusMode = (typeof RADIUS_MODES)[number];
-
-export const VIBE_MODES = ['calm', 'studio', 'spark'] as const;
-export type VibeMode = (typeof VIBE_MODES)[number];
-
-export interface ThemePreferences {
-  theme: ThemeMode;
-  accent: AccentColor;
-  density: DensityMode;
-  radius: RadiusMode;
-  vibe: VibeMode;
-}
-
-const PREFS_STORAGE_KEY = 'base-fe-prefs';
-const LEGACY_THEME_KEY = 'base-fe-theme';
-const AUTOSAVE_PREF_KEY = 'base-fe-pref-autosave';
-const PREFS_EVENT = 'base-fe-prefs-change';
-
-const DEFAULT_PREFS: ThemePreferences = {
-  theme: 'light',
-  accent: brand.accent,
-  density: 'comfortable',
-  radius: 'default',
-  vibe: 'studio',
-};
-
-const VALID_ACCENTS = new Set<AccentColor>(ACCENT_COLORS);
-const VALID_DENSITIES = new Set<DensityMode>(DENSITY_MODES);
-const VALID_RADII = new Set<RadiusMode>(RADIUS_MODES);
-const VALID_VIBES = new Set<VibeMode>(VIBE_MODES);
-
-function sanitizePrefs(raw: Partial<ThemePreferences> | null): ThemePreferences {
-  return {
-    theme: raw?.theme === 'dark' ? 'dark' : 'light',
-    accent:
-      raw?.accent && VALID_ACCENTS.has(raw.accent)
-        ? raw.accent
-        : DEFAULT_PREFS.accent,
-    density:
-      raw?.density && VALID_DENSITIES.has(raw.density)
-        ? raw.density
-        : DEFAULT_PREFS.density,
-    radius:
-      raw?.radius && VALID_RADII.has(raw.radius)
-        ? raw.radius
-        : DEFAULT_PREFS.radius,
-    vibe:
-      raw?.vibe && VALID_VIBES.has(raw.vibe)
-        ? raw.vibe
-        : DEFAULT_PREFS.vibe,
-  };
-}
+export {
+  ACCENT_COLORS,
+  DENSITY_MODES,
+  RADIUS_MODES,
+  THEME_MODES,
+  VIBE_MODES,
+  type AccentColor,
+  type DensityMode,
+  type RadiusMode,
+  type ThemeMode,
+  type ThemePreferences,
+  type VibeMode,
+} from '@/lib/theme';
 
 export function readDomPrefs(): ThemePreferences {
   if (typeof document === 'undefined') return DEFAULT_PREFS;
@@ -88,18 +43,18 @@ export function readDomPrefs(): ThemePreferences {
 function readStoredPrefs(): ThemePreferences {
   if (typeof window === 'undefined') return DEFAULT_PREFS;
   try {
-    const raw = window.localStorage.getItem(PREFS_STORAGE_KEY);
+    const raw = window.localStorage.getItem(STORAGE_KEYS.prefs);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<ThemePreferences> | null;
       if (parsed && typeof parsed === 'object') {
         return sanitizePrefs(parsed);
       }
     }
-    const legacy = window.localStorage.getItem(LEGACY_THEME_KEY);
+    const legacy = window.localStorage.getItem(STORAGE_KEYS.legacyTheme);
     if (legacy === 'dark' || legacy === 'light') {
       const migrated = sanitizePrefs({ theme: legacy });
-      window.localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(migrated));
-      window.localStorage.removeItem(LEGACY_THEME_KEY);
+      window.localStorage.setItem(STORAGE_KEYS.prefs, JSON.stringify(migrated));
+      window.localStorage.removeItem(STORAGE_KEYS.legacyTheme);
       return migrated;
     }
   } catch {
@@ -123,13 +78,15 @@ function broadcastPrefs(prefs: ThemePreferences, shouldPersist: boolean): void {
   if (typeof window === 'undefined') return;
   if (shouldPersist) {
     try {
-      window.localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(prefs));
+      window.localStorage.setItem(STORAGE_KEYS.prefs, JSON.stringify(prefs));
     } catch {
       // Bỏ qua khi trình duyệt chặn localStorage ở chế độ riêng tư
     }
   }
   window.dispatchEvent(
-    new CustomEvent<ThemePreferences>(PREFS_EVENT, { detail: prefs }),
+    new CustomEvent<ThemePreferences>(WINDOW_EVENTS.prefsChange, {
+      detail: prefs,
+    }),
   );
 }
 
@@ -166,17 +123,17 @@ export function useTheme() {
     };
 
     const onStorageSync = (event: StorageEvent) => {
-      if (event.key !== PREFS_STORAGE_KEY) return;
+      if (event.key !== STORAGE_KEYS.prefs) return;
       const next = readStoredPrefs();
       prefsRef.current = next;
       applyDomPrefs(next);
       setPrefs(next);
     };
 
-    window.addEventListener(PREFS_EVENT, onCustomSync);
+    window.addEventListener(WINDOW_EVENTS.prefsChange, onCustomSync);
     window.addEventListener('storage', onStorageSync);
     return () => {
-      window.removeEventListener(PREFS_EVENT, onCustomSync);
+      window.removeEventListener(WINDOW_EVENTS.prefsChange, onCustomSync);
       window.removeEventListener('storage', onStorageSync);
     };
   }, []);
@@ -186,7 +143,7 @@ export function useTheme() {
       const current = mountedRef.current ? prefsRef.current : readStoredPrefs();
       const next = sanitizePrefs(updater(current));
       const autoSave =
-        forcePersist || readStorage(AUTOSAVE_PREF_KEY, true);
+        forcePersist || readStorage(STORAGE_KEYS.autosavePref, true);
       prefsRef.current = next;
       setPrefs(next);
       applyDomPrefs(next);

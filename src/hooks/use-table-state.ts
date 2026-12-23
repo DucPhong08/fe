@@ -1,16 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { STORAGE_KEYS } from '@/config/storage-keys';
 import {
-  applyLocalFilter,
-  applyLocalLimit,
-  applyLocalPage,
-  applyLocalSearch,
-  applyLocalSort,
+  TABLE_DEFAULTS,
   formatSortParam,
   getPageSelectionState,
-  resetLocalQuery,
+  nextQuery,
   togglePageSelection,
+  type TableQueryAction,
   type TableQueryState,
 } from '@/lib/table-state';
 import type { SortOrder } from '@/types/api';
@@ -34,9 +32,9 @@ const EMPTY_HIDDEN_COLUMNS: readonly string[] = [];
 
 export function useTableState(options: UseTableStateOptions = {}) {
   const {
-    defaultLimit = 10,
-    defaultSortField = 'createdAt',
-    defaultSortOrder = 'desc',
+    defaultLimit = TABLE_DEFAULTS.limit,
+    defaultSortField = TABLE_DEFAULTS.sortField,
+    defaultSortOrder = TABLE_DEFAULTS.sortOrder,
     filterKeys = EMPTY_FILTER_KEYS,
     syncUrl: syncUrlOpt,
     defaultHiddenColumns = EMPTY_HIDDEN_COLUMNS,
@@ -45,8 +43,8 @@ export function useTableState(options: UseTableStateOptions = {}) {
   } = options;
 
   const { density: globalDensity } = useTheme();
-  const [syncUrlPref] = useLocalStorage('base-fe-pref-sync-url', true);
-  const [keepPreviousData] = useLocalStorage('base-fe-pref-keep-prev', true);
+  const [syncUrlPref] = useLocalStorage(STORAGE_KEYS.syncUrlPref, true);
+  const [keepPreviousData] = useLocalStorage(STORAGE_KEYS.keepPrevPref, true);
 
   const effectiveSyncUrl =
     syncUrlOpt === false ? false : Boolean(syncUrlOpt ?? true) && syncUrlPref;
@@ -99,29 +97,41 @@ export function useTableState(options: UseTableStateOptions = {}) {
     return map;
   });
 
-  const setLocalPage = useCallback((page: number) => {
-    setLocalQuery((prev) => applyLocalPage(prev, page));
+  const dispatchLocal = useCallback((action: TableQueryAction) => {
+    setLocalQuery((prev) => nextQuery(prev, action));
   }, []);
 
-  const setLocalLimit = useCallback((limit: number) => {
-    setLocalQuery((prev) => applyLocalLimit(prev, limit));
-  }, []);
+  const setLocalPage = useCallback(
+    (page: number) => dispatchLocal({ type: 'page', page }),
+    [dispatchLocal],
+  );
 
-  const setLocalSearch = useCallback((search: string) => {
-    setLocalQuery((prev) => applyLocalSearch(prev, search));
-  }, []);
+  const setLocalLimit = useCallback(
+    (limit: number) => dispatchLocal({ type: 'limit', limit }),
+    [dispatchLocal],
+  );
 
-  const toggleLocalSort = useCallback((field: string, order?: SortOrder) => {
-    setLocalQuery((prev) => applyLocalSort(prev, field, order));
-  }, []);
+  const setLocalSearch = useCallback(
+    (search: string) => dispatchLocal({ type: 'search', search }),
+    [dispatchLocal],
+  );
 
-  const setLocalFilter = useCallback((key: string, value: string) => {
-    setLocalQuery((prev) => applyLocalFilter(prev, key, value));
-  }, []);
+  const toggleLocalSort = useCallback(
+    (field: string, order?: SortOrder) =>
+      dispatchLocal({ type: 'sort', field, order }),
+    [dispatchLocal],
+  );
 
-  const resetLocalFilters = useCallback(() => {
-    setLocalQuery(resetLocalQuery);
-  }, []);
+  const setLocalFilter = useCallback(
+    (key: string, value: string) =>
+      dispatchLocal({ type: 'filter', key, value }),
+    [dispatchLocal],
+  );
+
+  const resetLocalFilters = useCallback(
+    () => dispatchLocal({ type: 'reset' }),
+    [dispatchLocal],
+  );
 
   const toggleRowSelection = useCallback((key: string) => {
     setSelectedKeys((prev) =>
